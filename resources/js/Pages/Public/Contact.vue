@@ -1,6 +1,6 @@
 <script setup>
 import { Link, useForm, usePage } from '@inertiajs/vue3'
-import { computed } from 'vue'
+import { computed, nextTick } from 'vue'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 import PageHero from '@/Components/Public/PageHero.vue'
 import PrivacyFirstLayer from '@/Components/Public/PrivacyFirstLayer.vue'
@@ -28,6 +28,8 @@ function submit() {
     form.post(route('contacto.store'), {
         preserveScroll: true,
         onSuccess: () => form.reset(),
+        // Con errores, el foco va al primer campo con fallo (WCAG 3.3.1)
+        onError: () => nextTick(() => document.querySelector('.sx-form [aria-invalid="true"]')?.focus()),
     })
 }
 
@@ -88,9 +90,9 @@ const contactItems = computed(() => {
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label" for="contacto-name">Nombre *</label>
-                                <input id="contacto-name" v-model="form.name" type="text" class="form-input"
+                                <input id="contacto-name" v-model="form.name" aria-required="true" :aria-invalid="form.errors.name ? 'true' : undefined" :aria-describedby="form.errors.name ? 'contacto-name-error' : undefined" type="text" class="form-input"
                                     :class="{ 'form-input--error': form.errors.name }" placeholder="Tu nombre" autocomplete="name" />
-                                <span v-if="form.errors.name" class="form-error">{{ form.errors.name }}</span>
+                                <span v-if="form.errors.name" id="contacto-name-error" class="form-error" role="alert">{{ form.errors.name }}</span>
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="contacto-phone">Teléfono</label>
@@ -101,36 +103,36 @@ const contactItems = computed(() => {
 
                         <div class="form-group">
                             <label class="form-label" for="contacto-email">Email *</label>
-                            <input id="contacto-email" v-model="form.email" type="email" class="form-input"
+                            <input id="contacto-email" v-model="form.email" aria-required="true" :aria-invalid="form.errors.email ? 'true' : undefined" :aria-describedby="form.errors.email ? 'contacto-email-error' : undefined" type="email" class="form-input"
                                 :class="{ 'form-input--error': form.errors.email }" placeholder="tu@email.com" autocomplete="email" />
-                            <span v-if="form.errors.email" class="form-error">{{ form.errors.email }}</span>
+                            <span v-if="form.errors.email" id="contacto-email-error" class="form-error" role="alert">{{ form.errors.email }}</span>
                         </div>
 
                         <div class="form-group">
                             <label class="form-label" for="contacto-subject">Asunto *</label>
-                            <input id="contacto-subject" v-model="form.subject" type="text" class="form-input"
+                            <input id="contacto-subject" v-model="form.subject" aria-required="true" :aria-invalid="form.errors.subject ? 'true' : undefined" :aria-describedby="form.errors.subject ? 'contacto-subject-error' : undefined" type="text" class="form-input"
                                 :class="{ 'form-input--error': form.errors.subject }" placeholder="¿En qué podemos ayudarte?" />
-                            <span v-if="form.errors.subject" class="form-error">{{ form.errors.subject }}</span>
+                            <span v-if="form.errors.subject" id="contacto-subject-error" class="form-error" role="alert">{{ form.errors.subject }}</span>
                         </div>
 
                         <div class="form-group">
                             <label class="form-label" for="contacto-message">Mensaje *</label>
-                            <textarea id="contacto-message" v-model="form.message" class="form-input form-textarea"
+                            <textarea id="contacto-message" v-model="form.message" aria-required="true" :aria-invalid="form.errors.message ? 'true' : undefined" :aria-describedby="form.errors.message ? 'contacto-message-error' : undefined" class="form-input form-textarea"
                                 :class="{ 'form-input--error': form.errors.message }"
                                 placeholder="Escribe tu consulta aquí…" rows="5"></textarea>
-                            <span v-if="form.errors.message" class="form-error">{{ form.errors.message }}</span>
+                            <span v-if="form.errors.message" id="contacto-message-error" class="form-error" role="alert">{{ form.errors.message }}</span>
                         </div>
 
                         <div class="form-group">
                             <label class="lead-form__consent">
-                                <input v-model="form.consent" type="checkbox" />
+                                <input v-model="form.consent" type="checkbox" aria-required="true" :aria-invalid="form.errors.consent ? 'true' : undefined" :aria-describedby="form.errors.consent ? 'contacto-consent-error' : undefined" />
                                 <span>
                                     He leído la
                                     <Link :href="route('privacy.policy')">política de privacidad</Link>
                                     y acepto que se traten mis datos para responder a mi mensaje. *
                                 </span>
                             </label>
-                            <span v-if="form.errors.consent" class="form-error">{{ form.errors.consent }}</span>
+                            <span v-if="form.errors.consent" id="contacto-consent-error" class="form-error" role="alert">{{ form.errors.consent }}</span>
                         </div>
 
                         <button type="submit" class="form-submit" :disabled="form.processing">

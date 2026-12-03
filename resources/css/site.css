@@ -891,3 +891,30 @@ button.sx-link { background: none; border-width: 0 0 1px; border-style: solid; f
     opacity: 1;
     transform: rotate(3deg) translate(0, -4px);
 }
+
+
+/* ==========================================================================
+   Accesibilidad · enlaces dentro de texto corrido
+   WCAG 1.4.1: un enlace no puede distinguirse solo por el color (el blanco sobre el gris
+   del párrafo no llega a 3:1). Se subrayan. Los botones y enlaces con clase propia no se tocan.
+   ========================================================================== */
+.sx-note a, .sx-aside-note a, .sx-checks a, .sx-prose a, .legal-article a, .legal-highlight a,
+.sx-form .lead-form__consent a, .sx-form .privacy-layer a, .sx-facts-list dd a,
+main dd > a:not([class]), main p > a:not([class]), main li > a:not([class]) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+
+/* ==========================================================================
+   Accesibilidad · salto al contenido (WCAG 2.4.1) y paneles descartables con Esc (1.4.13)
+   ========================================================================== */
+.sx-skip {
+    position: absolute; z-index: 1000; left: 16px; top: -64px;
+    padding: 12px 18px; background: #fff; color: #151F2B; font: 600 14px/1.2 var(--font-sans, Inter, sans-serif);
+    border-radius: 0 0 8px 8px; text-decoration: none; transition: top .15s ease;
+}
+.sx-skip:focus { top: 0; outline: 2px solid var(--sx-gold, #e2cbae); outline-offset: 2px; }
+#contenido:focus { outline: none; }
+.sx-nav--cerrado .sx-nav__panel { opacity: 0 !important; visibility: hidden !important; }

@@ -289,7 +289,7 @@ function enviar() {
                         <Calendario :id="`${idPrefijo}-fecha`" v-model="form.date" :min="manana" sin-fines-de-semana
                             marcador="Elige un día" :error="!!form.errors.date" />
                     </div>
-                    <span v-if="form.errors.date" class="form-error">{{ form.errors.date }}</span>
+                    <span v-if="form.errors.date" class="form-error" role="alert">{{ form.errors.date }}</span>
                 </div>
             </div>
 
@@ -307,7 +307,7 @@ function enviar() {
                     <label class="form-label" :for="`${idPrefijo}-name`">Nombre *</label>
                     <input :id="`${idPrefijo}-name`" v-model="form.name" type="text" class="form-input"
                         :class="{ 'form-input--error': form.errors.name }" placeholder="Tu nombre" autocomplete="name" />
-                    <span v-if="form.errors.name" class="form-error">{{ form.errors.name }}</span>
+                    <span v-if="form.errors.name" class="form-error" role="alert">{{ form.errors.name }}</span>
                 </div>
 
                 <div class="form-group">
@@ -315,14 +315,14 @@ function enviar() {
                     <input :id="`${idPrefijo}-contact`" v-model="form.contact" type="text" class="form-input"
                         :class="{ 'form-input--error': form.errors.contact }" placeholder="600 000 000 o tu@email.com"
                         autocomplete="email" />
-                    <span v-if="form.errors.contact" class="form-error">{{ form.errors.contact }}</span>
+                    <span v-if="form.errors.contact" class="form-error" role="alert">{{ form.errors.contact }}</span>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" :for="`${idPrefijo}-comentario`">Algo más que quieras contarnos <span class="lead-form__opt">(opcional)</span></label>
                     <textarea :id="`${idPrefijo}-comentario`" v-model="comentario" class="form-input form-textarea" rows="3" maxlength="500"
                         placeholder="Describe brevemente tu situación o tus dudas…"></textarea>
-                    <span v-if="form.errors.description" class="form-error">{{ form.errors.description }}</span>
+                    <span v-if="form.errors.description" class="form-error" role="alert">{{ form.errors.description }}</span>
                 </div>
 
                 <div class="form-group">
@@ -334,10 +334,10 @@ function enviar() {
                             y acepto que se traten mis datos para responder a mi solicitud. *
                         </span>
                     </label>
-                    <span v-if="form.errors.consent" class="form-error">{{ form.errors.consent }}</span>
+                    <span v-if="form.errors.consent" class="form-error" role="alert">{{ form.errors.consent }}</span>
                 </div>
 
-                <span v-if="form.errors.reason" class="form-error">{{ form.errors.reason }}</span>
+                <span v-if="form.errors.reason" class="form-error" role="alert">{{ form.errors.reason }}</span>
             </div>
 
             <!-- Campo trampa antispam: fuera de pantalla y oculto a lectores de pantalla y teclado -->

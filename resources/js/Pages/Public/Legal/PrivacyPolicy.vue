@@ -44,7 +44,7 @@ const derechos = [
 
         <article class="legal-article">
             <h2 class="legal-article-title"><span class="legal-article-num">02</span>Qué datos tratamos, para qué y con qué base jurídica</h2>
-            <div class="legal-table-wrap">
+            <div class="legal-table-wrap" tabindex="0" role="region" aria-label="Tabla de tratamientos de datos (se desplaza en horizontal)">
                 <table class="legal-table">
                     <thead>
                         <tr><th>Cuándo</th><th>Datos</th><th>Finalidad</th><th>Base jurídica</th></tr>
@@ -117,7 +117,7 @@ const derechos = [
             <p>Puedes ejercer en cualquier momento los siguientes derechos, así como retirar el consentimiento que nos hayas dado:</p>
             <div class="privacy-rights-grid">
                 <div v-for="d in derechos" :key="d.titulo" class="privacy-right-card">
-                    <h4>{{ d.titulo }}</h4>
+                    <h3>{{ d.titulo }}</h3>
                     <p>{{ d.desc }}</p>
                 </div>
             </div>

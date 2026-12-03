@@ -70,14 +70,14 @@ async function enviar() {
                 <label class="form-label" :for="`${recurso}-name`">Nombre *</label>
                 <input :id="`${recurso}-name`" v-model="datos.name" type="text" class="form-input"
                     :class="{ 'form-input--error': errores.name }" autocomplete="name" />
-                <span v-if="errores.name" class="form-error">{{ errores.name }}</span>
+                <span v-if="errores.name" class="form-error" role="alert">{{ errores.name }}</span>
             </div>
 
             <div class="form-group">
                 <label class="form-label" :for="`${recurso}-contact`">Teléfono o email *</label>
                 <input :id="`${recurso}-contact`" v-model="datos.contact" type="text" class="form-input"
                     :class="{ 'form-input--error': errores.contact }" autocomplete="email" />
-                <span v-if="errores.contact" class="form-error">{{ errores.contact }}</span>
+                <span v-if="errores.contact" class="form-error" role="alert">{{ errores.contact }}</span>
             </div>
 
             <div class="form-group">
@@ -86,7 +86,7 @@ async function enviar() {
                     <span>Quiero que me contactéis para comentar mi resultado. He leído la
                         <a :href="route('privacy.policy')" target="_blank" rel="noopener">política de privacidad</a>. *</span>
                 </label>
-                <span v-if="errores.consent" class="form-error">{{ errores.consent }}</span>
+                <span v-if="errores.consent" class="form-error" role="alert">{{ errores.consent }}</span>
             </div>
 
             <p v-if="errorGeneral" class="form-error" role="alert">{{ errorGeneral }}</p>
