@@ -2,6 +2,7 @@
 import { Link, useForm, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
+import PageHero from '@/Components/Public/PageHero.vue'
 import PrivacyFirstLayer from '@/Components/Public/PrivacyFirstLayer.vue'
 import { obtenerUtm } from '@/analytics'
 
@@ -43,50 +44,41 @@ const contactItems = computed(() => {
 <template>
     <PublicLayout>
 
-        <section class="appointment-hero appointment-hero--art appointment-hero--contacto">
-            <div class="appointment-hero__overlay"></div>
-            <div class="appointment-hero__content">
-                <span class="section-tag">Contacto</span>
-                <h1 class="appointment-hero__title">
-                    Estamos aquí<br>
-                    <em>para ayudarte</em>
-                </h1>
-                <p class="appointment-hero__desc">
-                    Escríbenos o llámanos y te respondemos lo antes posible.
-                </p>
-            </div>
-        </section>
+        <PageHero etiqueta="Contacto" foto="mesa">
+            <template #titulo>Estamos aquí <em>para ayudarte</em></template>
+            <template #lead>Escríbenos o llámanos y te respondemos lo antes posible.</template>
+        </PageHero>
 
-        <section class="contact-section">
-            <div class="contact-wrapper">
+        <section class="sx-section sx-tone-light">
+            <div class="sx-container sx-formpage">
 
-                <div class="contact-info">
-                    <h2 class="contact-info__title">Datos de contacto</h2>
+                <div class="sx-formpage__info">
+                    <span class="sx-kicker">Datos de contacto</span>
+                    <h2 class="sx-title sx-title--sm">Hablemos de tu caso</h2>
 
-                    <div v-for="item in contactItems" :key="item.label" class="contact-info__item">
-                        <span class="contact-info__label">{{ item.label }}</span>
-                        <a :href="item.href" class="contact-info__value"
-                            :target="item.externo ? '_blank' : undefined"
-                            :rel="item.externo ? 'noopener noreferrer' : undefined">{{ item.value }}</a>
-                    </div>
-
-                    <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border);">
-                        <p class="contact-info__label" style="margin-bottom: 12px;">Horario de atención</p>
-                        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.8;">{{ contacto.horario }}</p>
+                    <div class="sx-contact-block">
+                        <div v-for="item in contactItems" :key="item.label">
+                            <span>{{ item.label }}</span>
+                            <a :href="item.href"
+                                :target="item.externo ? '_blank' : undefined"
+                                :rel="item.externo ? 'noopener noreferrer' : undefined">{{ item.value }}</a>
+                        </div>
+                        <div>
+                            <span>Horario de atención</span>
+                            <small>{{ contacto.horario }}</small>
+                        </div>
                     </div>
                 </div>
 
-                <div class="contact-form-wrapper">
-
-                    <div v-if="success" class="appointment-success" role="status">
-                        <span class="appointment-success__icon">✓</span>
+                <div class="sx-form-card">
+                    <div v-if="success" class="sx-success" role="status">
                         <div>
-                            <p class="appointment-success__title">Mensaje enviado</p>
-                            <p class="appointment-success__desc">{{ success }}</p>
+                            <b>Mensaje enviado</b>
+                            <span>{{ success }}</span>
                         </div>
                     </div>
 
-                    <form @submit.prevent="submit" class="appointment-form" novalidate>
+                    <form @submit.prevent="submit" class="sx-form" novalidate>
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label" for="contacto-name">Nombre *</label>

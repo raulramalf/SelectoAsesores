@@ -9,11 +9,11 @@ import '@fontsource/instrument-serif/400-italic.css'
 
 import '../css/app.css'
 import '../css/layout.css'
-import '../css/home.css'
 import '../css/pages.css'
-import '../css/landing.css'
+import '../css/tools.css'
 import './bootstrap'
 import '../css/dashboard.css'
+import '../css/site.css'
 
 
 import { createInertiaApp } from '@inertiajs/vue3';

@@ -149,6 +149,8 @@ npm run test:js
 | Title y description de cada página | `app/Support/Seo.php` |
 | Textos de portada y landings | `resources/js/Pages/Public/` y `resources/js/Components/Public/` |
 | Textos legales | `resources/js/Pages/Public/Legal/` (cambia la fecha con `SELECTO_LEGAL_ACTUALIZADO`) |
+| Fotografías de la web (cambiarlas por fotos propias) | `public/images/fotos/` (ver `docs/FOTOGRAFIAS.md`) |
+| Colores, tipografías y estilo de la web pública | `resources/css/site.css` (variables al principio del fichero) |
 | Parámetros de la calculadora (cuotas, IRPF) | `config/calculadora.php` |
 | Preguntas del test de orden fiscal | `resources/js/data/diagnostico.js` (y `npm run test:js`) |
 
@@ -243,11 +245,15 @@ app/Http/Controllers/          Públicos, recursos (test/calculadora), reserva, 
 config/selecto.php             Datos del negocio, precios, oferta e interruptores (fuente única)
 config/calculadora.php         Parámetros de la calculadora y estado de verificación
 resources/js/Pages/Public/     Páginas de la web (portada, landings, recursos, textos legales)
-resources/js/Components/Public Piezas reutilizables (formulario, FAQ, perfil, privacidad…)
+resources/js/Components/Public Piezas reutilizables (cabecera de página, foto, formulario, FAQ, perfil…)
+resources/js/Layouts/PublicLayout.vue   Cabecera, menú, pie y botón de WhatsApp
+resources/css/site.css         Sistema de diseño de la web pública (prefijo sx-)
+public/images/fotos/           Fotografías en WebP (ver docs/FOTOGRAFIAS.md)
 resources/js/analytics.js      Eventos de analítica sin cookies (sin datos personales)
 resources/js/data/diagnostico.js   Preguntas y puntuación del test de orden fiscal
 tests/                         Pest (PHP) y node:test (JavaScript)
 docs/ACTUALIZACION-AUDITORIA.md    Qué se hizo según la auditoría y qué queda pendiente
+docs/FOTOGRAFIAS.md               Origen, licencia y cómo sustituir las fotografías
 ```
 
 ---

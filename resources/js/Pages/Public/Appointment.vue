@@ -2,6 +2,7 @@
 import { usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
+import PageHero from '@/Components/Public/PageHero.vue'
 import LeadForm from '@/Components/Public/LeadForm.vue'
 
 defineProps({
@@ -32,43 +33,41 @@ const infoItems = computed(() => [
 <template>
     <PublicLayout>
 
-        <section class="appointment-hero appointment-hero--art appointment-hero--reserva">
-            <div class="appointment-hero__overlay"></div>
-            <div class="appointment-hero__content">
-                <span class="section-tag">Primera consulta</span>
-                <h1 class="appointment-hero__title">
-                    Cuéntanos <em>tu caso</em>
-                </h1>
-                <p class="appointment-hero__desc">
-                    Dinos quién eres, cómo contactarte y qué necesitas. Te escribimos para concretar
-                    una primera consulta de 15 minutos, gratuita y sin compromiso.
-                </p>
-            </div>
-        </section>
+        <PageHero etiqueta="Primera consulta">
+            <template #titulo>Cuéntanos <em>tu caso</em></template>
+            <template #lead>
+                Dinos quién eres, cómo contactarte y qué necesitas. Te escribimos para concretar
+                una primera consulta de 15 minutos, gratuita y sin compromiso.
+            </template>
+        </PageHero>
 
-        <section class="appointment-section">
-            <div class="appointment-wrapper">
+        <section class="sx-section sx-tone-light">
+            <div class="sx-container sx-formpage">
 
-                <div class="appointment-info">
-                    <h2 class="appointment-info__title">¿Qué puedes esperar?</h2>
+                <div class="sx-formpage__info">
+                    <span class="sx-kicker">Qué puedes esperar</span>
+                    <h2 class="sx-title sx-title--sm">Un primer contacto sencillo</h2>
 
-                    <div v-for="item in infoItems" :key="item.titulo" class="appointment-info__item">
-                        <div class="appointment-info__icon">—</div>
+                    <ul class="sx-expect">
+                        <li v-for="item in infoItems" :key="item.titulo">
+                            <b>{{ item.titulo }}</b>
+                            <span>{{ item.desc }}</span>
+                        </li>
+                    </ul>
+
+                    <div class="sx-contact-block">
                         <div>
-                            <p class="appointment-info__item-title">{{ item.titulo }}</p>
-                            <p class="appointment-info__item-desc">{{ item.desc }}</p>
+                            <span>¿Prefieres llamarnos?</span>
+                            <a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a>
                         </div>
-                    </div>
-
-                    <div class="appointment-info__contacto">
-                        <p class="appointment-info__contacto-label">¿Prefieres llamarnos?</p>
-                        <a :href="`tel:${contacto.telefono}`" class="appointment-info__contacto-tel">{{ contacto.telefono_visible }}</a>
-                        <p class="appointment-info__contacto-label" style="margin-top:8px;">O escríbenos a</p>
-                        <a :href="`mailto:${contacto.email}`" class="appointment-info__contacto-mail">{{ contacto.email }}</a>
+                        <div>
+                            <span>O escríbenos a</span>
+                            <a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a>
+                        </div>
                     </div>
                 </div>
 
-                <div class="appointment-form-wrapper">
+                <div class="sx-form-card">
                     <LeadForm
                         :origen="origenInicial"
                         formulario="reserva"

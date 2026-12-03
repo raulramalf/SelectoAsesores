@@ -67,15 +67,14 @@ function enviar() {
 
 <template>
     <div class="lead-form">
-        <div v-if="exito" class="appointment-success" role="status">
-            <span class="appointment-success__icon">✓</span>
+        <div v-if="exito" class="sx-success" role="status">
             <div>
-                <p class="appointment-success__title">Solicitud recibida</p>
-                <p class="appointment-success__desc">{{ exito }}</p>
+                <b>Solicitud recibida</b>
+                <span>{{ exito }}</span>
             </div>
         </div>
 
-        <form class="appointment-form" novalidate @submit.prevent="enviar" @focusin="alEmpezar">
+        <form class="sx-form" novalidate @submit.prevent="enviar" @focusin="alEmpezar">
             <div class="form-group">
                 <label class="form-label" :for="`${idPrefijo}-name`">Nombre *</label>
                 <input :id="`${idPrefijo}-name`" v-model="form.name" type="text" class="form-input"

@@ -55,15 +55,14 @@ async function enviar() {
 
 <template>
     <div class="resource-lead">
-        <div v-if="enviado" class="appointment-success" role="status">
-            <span class="appointment-success__icon">✓</span>
+        <div v-if="enviado" class="sx-success" role="status">
             <div>
-                <p class="appointment-success__title">Recibido</p>
-                <p class="appointment-success__desc">Revisaremos tu resultado y te contactaremos.</p>
+                <b>Recibido</b>
+                <span>Revisaremos tu resultado y te contactaremos.</span>
             </div>
         </div>
 
-        <form v-else class="appointment-form" novalidate @submit.prevent="enviar">
+        <form v-else class="sx-form" novalidate @submit.prevent="enviar">
             <h3 class="resource-lead__title">{{ titulo }}</h3>
             <p class="resource-lead__hint">Es opcional: tu resultado ya lo tienes arriba.</p>
 

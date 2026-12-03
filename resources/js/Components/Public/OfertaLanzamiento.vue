@@ -19,15 +19,15 @@ const hasta = computed(() => {
 </script>
 
 <template>
-    <aside v-if="oferta" class="oferta" aria-labelledby="oferta-titulo">
-        <p class="lp-kicker">Oferta de lanzamiento</p>
-        <h2 id="oferta-titulo" class="oferta__titulo">
+    <aside v-if="oferta" class="sx-offer" aria-labelledby="oferta-titulo">
+        <span class="sx-kicker">Oferta de lanzamiento</span>
+        <h2 id="oferta-titulo">
             {{ oferta.precio }} € por los {{ oferta.meses }} primeros meses
         </h2>
-        <p class="oferta__texto">
+        <p>
             Para nuevas altas hasta el {{ hasta }}. Después, {{ regular }} € al mes + IVA.
         </p>
-        <p v-if="oferta.condiciones" class="oferta__condiciones">{{ oferta.condiciones }}</p>
-        <CtaLink posicion="oferta" class="lp-btn" />
+        <p v-if="oferta.condiciones" class="sx-note">{{ oferta.condiciones }}</p>
+        <CtaLink posicion="oferta" class="sx-btn" />
     </aside>
 </template>

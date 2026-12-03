@@ -9,6 +9,7 @@ const user = computed(() => page.props.auth?.user)
 const selecto = computed(() => page.props.selecto)
 const contacto = computed(() => selecto.value.contacto)
 const funciones = computed(() => selecto.value.funciones)
+const titular = computed(() => selecto.value.titular)
 const anio = new Date().getFullYear()
 
 // Mensaje ya escrito del botón flotante de WhatsApp
@@ -17,6 +18,25 @@ const whatsappUrl = computed(() =>
     encodeURIComponent('Hola, me gustaría obtener información sobre sus servicios de asesoría.')
 )
 
+// ---------- Navegación ----------
+// Cuatro entradas y dos desplegables: el visitante encuentra lo que busca sin ver siete enlaces seguidos.
+const servicios = [
+    { href: '/autonomos', titulo: 'Asesoría para autónomos', desc: 'Alta, cuota, IVA e IRPF explicados paso a paso.' },
+    { href: '/ecommerce', titulo: 'Ecommerce y marketplaces', desc: 'IVA, ventas, comisiones y devoluciones de tu tienda online.' },
+    { href: '/servicios', titulo: 'Empresas y particulares', desc: 'Qué incluye cada servicio y desde qué precio.' },
+]
+
+// Solo se muestran las herramientas publicadas; con una sola, es un enlace directo.
+const herramientas = computed(() => [
+    funciones.value.test_fiscal && { href: '/test-orden-fiscal', titulo: 'Test de orden fiscal', corto: 'Test fiscal', desc: 'Dos minutos para saber por dónde empezar.' },
+    funciones.value.calculadora && { href: '/calculadora-autonomos', titulo: 'Calculadora de autónomo', corto: 'Calculadora', desc: 'Tu cuota, el IRPF estimado y lo que te queda al mes.' },
+].filter(Boolean))
+
+const url = computed(() => page.url.split('?')[0])
+const activo = (...prefijos) => prefijos.some((p) => (p === '/' ? url.value === '/' : url.value.startsWith(p)))
+const actual = (...prefijos) => (activo(...prefijos) ? 'page' : undefined)
+
+// ---------- Menú móvil ----------
 const menuOpen = ref(false)
 function toggleMenu() {
     menuOpen.value = !menuOpen.value
@@ -26,140 +46,174 @@ function closeMenu() {
     menuOpen.value = false
     document.body.style.overflow = ''
 }
-function onResize() { if (window.innerWidth > 768) closeMenu() }
-onMounted(() => window.addEventListener('resize', onResize))
-onUnmounted(() => { window.removeEventListener('resize', onResize); document.body.style.overflow = '' })
+function onResize() { if (window.innerWidth > 1099) closeMenu() }
+function onKey(e) { if (e.key === 'Escape' && menuOpen.value) closeMenu() }
+onMounted(() => {
+    window.addEventListener('resize', onResize)
+    window.addEventListener('keydown', onKey)
+})
+onUnmounted(() => {
+    window.removeEventListener('resize', onResize)
+    window.removeEventListener('keydown', onKey)
+    document.body.style.overflow = ''
+})
 </script>
 
 <template>
     <SeoHead />
 
     <div>
-        <nav class="nav">
-            <Link :href="route('home')" class="flex items-center">
-                <img src="/images/logo.png" alt="Selecto Asesores" width="56" height="80" class="h-20 w-auto" />
-            </Link>
-            <ul class="nav__links">
-                <li><Link href="/">Inicio</Link></li>
-                <li><Link href="/servicios">Servicios</Link></li>
-                <li><Link href="/autonomos">Autónomos</Link></li>
-                <li><Link href="/ecommerce">Ecommerce</Link></li>
-                <li v-if="funciones.calculadora"><Link href="/calculadora-autonomos">Calculadora</Link></li>
-                <li><Link href="/nosotros">Nosotros</Link></li>
-                <li v-if="funciones.noticias"><Link href="/noticias">Noticias</Link></li>
-                <li><Link href="/contacto">Contacto</Link></li>
-            </ul>
-            <div class="nav__right">
-                <template v-if="user">
-                    <Link :href="user.role === 'cliente' ? '/dashboard' : '/admin'" class="nav__user">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/>
-                        </svg>
+        <header class="sx-header">
+            <div class="sx-header__bar">
+                <Link :href="route('home')" class="sx-header__logo" aria-label="Selecto Asesores, inicio" @click="closeMenu">
+                    <img src="/images/logo.png" alt="Selecto Asesores" width="56" height="80" />
+                </Link>
+
+                <nav class="sx-nav" aria-label="Principal">
+                    <ul class="sx-nav__list">
+                        <li class="sx-nav__item">
+                            <Link href="/servicios" class="sx-nav__link" :aria-current="actual('/servicios', '/autonomos', '/ecommerce')">
+                                Servicios
+                                <svg class="sx-nav__chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4.5l4 4 4-4" /></svg>
+                            </Link>
+                            <div class="sx-nav__panel">
+                                <Link v-for="s in servicios" :key="s.href" :href="s.href" class="sx-nav__sub">
+                                    <strong>{{ s.titulo }}</strong>
+                                    <span>{{ s.desc }}</span>
+                                </Link>
+                            </div>
+                        </li>
+
+                        <li v-if="herramientas.length === 1" class="sx-nav__item">
+                            <Link :href="herramientas[0].href" class="sx-nav__link" :aria-current="actual(herramientas[0].href)">{{ herramientas[0].corto }}</Link>
+                        </li>
+                        <li v-else-if="herramientas.length > 1" class="sx-nav__item">
+                            <span class="sx-nav__link" tabindex="0" role="button" aria-haspopup="true" :aria-current="actual('/test-orden-fiscal', '/calculadora-autonomos')" style="cursor:default">
+                                Herramientas
+                                <svg class="sx-nav__chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4.5l4 4 4-4" /></svg>
+                            </span>
+                            <div class="sx-nav__panel">
+                                <Link v-for="h in herramientas" :key="h.href" :href="h.href" class="sx-nav__sub">
+                                    <strong>{{ h.titulo }}</strong>
+                                    <span>{{ h.desc }}</span>
+                                </Link>
+                            </div>
+                        </li>
+
+                        <li class="sx-nav__item"><Link href="/nosotros" class="sx-nav__link" :aria-current="actual('/nosotros')">Nosotros</Link></li>
+                        <li v-if="funciones.noticias" class="sx-nav__item"><Link href="/noticias" class="sx-nav__link" :aria-current="actual('/noticias')">Noticias</Link></li>
+                        <li class="sx-nav__item"><Link href="/contacto" class="sx-nav__link" :aria-current="actual('/contacto')">Contacto</Link></li>
+                    </ul>
+                </nav>
+
+                <div class="sx-header__right">
+                    <Link v-if="user" :href="user.role === 'cliente' ? '/dashboard' : '/admin'" class="sx-header__login">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
                         Mi panel
                     </Link>
-                </template>
-                <template v-else>
-                    <Link href="/login" class="nav__login">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/>
-                        </svg>
+                    <Link v-else href="/login" class="sx-header__login">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
                         Acceder
                     </Link>
-                </template>
-                <CtaLink posicion="cabecera" class="nav__cta" />
+                    <CtaLink posicion="cabecera" class="sx-btn" />
+                    <button class="sx-burger" type="button" :aria-expanded="menuOpen" aria-controls="menu-movil" aria-label="Abrir menú" @click="toggleMenu">
+                        <span></span><span></span><span></span>
+                    </button>
+                </div>
             </div>
+        </header>
 
-            <button
-                class="nav__hamburger"
-                :class="{ 'nav__hamburger--open': menuOpen }"
-                @click="toggleMenu"
-                aria-label="Menú"
-            >
-                <span></span><span></span><span></span>
-            </button>
+        <nav id="menu-movil" class="sx-mobile" :class="{ 'sx-mobile--open': menuOpen }" aria-label="Menú móvil">
+            <div class="sx-mobile__group">
+                <Link href="/servicios" class="sx-mobile__top" @click="closeMenu">Servicios</Link>
+                <Link v-for="s in servicios" :key="s.href" :href="s.href" class="sx-mobile__sub" @click="closeMenu">{{ s.titulo }}</Link>
+            </div>
+            <div v-if="herramientas.length" class="sx-mobile__group">
+                <p class="sx-mobile__top">Herramientas</p>
+                <Link v-for="h in herramientas" :key="h.href" :href="h.href" class="sx-mobile__sub" @click="closeMenu">{{ h.titulo }}</Link>
+            </div>
+            <div class="sx-mobile__group"><Link href="/nosotros" class="sx-mobile__top" @click="closeMenu">Nosotros</Link></div>
+            <div v-if="funciones.noticias" class="sx-mobile__group"><Link href="/noticias" class="sx-mobile__top" @click="closeMenu">Noticias</Link></div>
+            <div class="sx-mobile__group"><Link href="/contacto" class="sx-mobile__top" @click="closeMenu">Contacto</Link></div>
+
+            <div class="sx-mobile__foot">
+                <CtaLink posicion="menu-movil" class="sx-btn sx-btn--block" @click="closeMenu" />
+                <!-- «Acceder» va dentro del menú (y en el pie), no junto al botón principal -->
+                <Link v-if="user" :href="user.role === 'cliente' ? '/dashboard' : '/admin'" class="sx-mobile__login" @click="closeMenu">Mi panel</Link>
+                <Link v-else href="/login" class="sx-mobile__login" @click="closeMenu">Acceder (área de clientes)</Link>
+                <p class="sx-mobile__contact">
+                    <a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a><br />
+                    <a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a>
+                </p>
+            </div>
         </nav>
-
-        <div class="nav__mobile-menu" :class="{ 'nav__mobile-menu--open': menuOpen }">
-            <Link href="/" class="nav__mobile-link" @click="closeMenu">Inicio</Link>
-            <Link href="/servicios" class="nav__mobile-link" @click="closeMenu">Servicios</Link>
-            <Link href="/autonomos" class="nav__mobile-link" @click="closeMenu">Autónomos</Link>
-            <Link href="/ecommerce" class="nav__mobile-link" @click="closeMenu">Ecommerce</Link>
-            <Link v-if="funciones.calculadora" href="/calculadora-autonomos" class="nav__mobile-link" @click="closeMenu">Calculadora</Link>
-            <Link href="/nosotros" class="nav__mobile-link" @click="closeMenu">Nosotros</Link>
-            <Link v-if="funciones.noticias" href="/noticias" class="nav__mobile-link" @click="closeMenu">Noticias</Link>
-            <Link href="/contacto" class="nav__mobile-link" @click="closeMenu">Contacto</Link>
-            <div class="nav__mobile-divider"></div>
-            <!-- «Acceder» va dentro del menú (y en el pie), no junto al botón principal -->
-            <Link v-if="user" :href="user.role === 'cliente' ? '/dashboard' : '/admin'" class="nav__mobile-link" @click="closeMenu" style="font-size:18px;">Mi panel</Link>
-            <Link v-else href="/login" class="nav__mobile-link" @click="closeMenu" style="font-size:18px;">Acceder (área de clientes)</Link>
-            <CtaLink posicion="menu-movil" class="nav__mobile-cta" @click="closeMenu" />
-        </div>
 
         <main>
             <slot />
         </main>
 
-        <footer class="footer">
-            <div class="footer__grid">
-                <div>
-                    <Link :href="route('home')" class="inline-block w-fit mb-4">
-                        <img src="/images/logo.png" alt="Selecto Asesores" width="56" height="80" class="h-20 w-auto" />
-                    </Link>
+        <footer class="sx-footer">
+            <div class="sx-container">
+                <div class="sx-footer__grid">
+                    <div class="sx-footer__brand">
+                        <Link :href="route('home')" aria-label="Selecto Asesores, inicio">
+                            <img src="/images/logo.png" alt="Selecto Asesores" width="56" height="80" loading="lazy" />
+                        </Link>
+                        <p>Asesoría fiscal y contable para autónomos y pequeños negocios. Cercana en Sevilla y el Aljarafe, online en toda España.</p>
+                    </div>
+
+                    <div>
+                        <h2>Servicios</h2>
+                        <ul>
+                            <li><Link href="/autonomos">Asesoría para autónomos</Link></li>
+                            <li><Link href="/ecommerce">Ecommerce y marketplaces</Link></li>
+                            <li><Link href="/servicios">Empresas y particulares</Link></li>
+                            <li v-if="funciones.test_fiscal"><Link href="/test-orden-fiscal">Test de orden fiscal</Link></li>
+                            <li v-if="funciones.calculadora"><Link href="/calculadora-autonomos">Calculadora de autónomo</Link></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h2>Empresa</h2>
+                        <ul>
+                            <li><Link href="/nosotros">Nosotros</Link></li>
+                            <li v-if="funciones.noticias"><Link href="/noticias">Noticias</Link></li>
+                            <li><CtaLink posicion="pie" /></li>
+                            <li><Link href="/contacto">Contacto</Link></li>
+                            <li>
+                                <Link v-if="user" :href="user.role === 'cliente' ? '/dashboard' : '/admin'">Mi panel</Link>
+                                <Link v-else href="/login">Acceso clientes</Link>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h2>Contacto</h2>
+                        <ul>
+                            <li><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></li>
+                            <li><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></li>
+                            <li class="sx-footer__text">{{ contacto.horario }}</li>
+                            <li v-if="contacto.instagram"><a :href="contacto.instagram" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+                            <li v-if="contacto.linkedin"><a :href="contacto.linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                        </ul>
+                    </div>
                 </div>
-                <div>
-                    <p class="footer__heading">Servicios</p>
-                    <ul class="footer__list">
-                        <li><Link href="/autonomos">Asesoría para autónomos</Link></li>
-                        <li><Link href="/ecommerce">Ecommerce y marketplaces</Link></li>
-                        <li v-if="funciones.test_fiscal"><Link href="/test-orden-fiscal">Test de orden fiscal</Link></li>
-                        <li v-if="funciones.calculadora"><Link href="/calculadora-autonomos">Calculadora de autónomo</Link></li>
-                        <li><Link href="/servicios">Todos los servicios y precios</Link></li>
-                    </ul>
-                </div>
-                <div>
-                    <p class="footer__heading">Empresa</p>
-                    <ul class="footer__list">
-                        <li><Link href="/nosotros">Nosotros</Link></li>
-                        <li v-if="funciones.noticias"><Link href="/noticias">Noticias</Link></li>
-                        <li><CtaLink posicion="pie" /></li>
-                        <li><Link href="/contacto">Contacto</Link></li>
-                        <li>
-                            <Link v-if="user" :href="user.role === 'cliente' ? '/dashboard' : '/admin'">Mi panel</Link>
-                            <Link v-else href="/login">Acceso clientes</Link>
-                        </li>
-                    </ul>
-                </div>
-                <div>
-                    <p class="footer__heading">Contacto</p>
-                    <ul class="footer__list">
-                        <li><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></li>
-                        <li><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></li>
-                        <li v-if="contacto.instagram"><a :href="contacto.instagram" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-                        <li v-if="contacto.linkedin"><a :href="contacto.linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer__bottom">
-                <span class="footer__copy">© {{ anio }} {{ selecto.titular.nombre_comercial }}. Todos los derechos reservados.</span>
-                <div class="footer__legal">
-                    <Link :href="route('legal.notice')">Aviso Legal</Link>
-                    <Link :href="route('privacy.policy')">Privacidad</Link>
-                    <Link :href="route('cookie.policy')">Cookies</Link>
+
+                <div class="sx-footer__bottom">
+                    <span>© {{ anio }} {{ titular.nombre_comercial }} · {{ titular.nombre }} · NIF {{ titular.nif }}</span>
+                    <div class="sx-footer__legal">
+                        <Link :href="route('legal.notice')">Aviso legal</Link>
+                        <Link :href="route('privacy.policy')">Privacidad</Link>
+                        <Link :href="route('cookie.policy')">Cookies</Link>
+                    </div>
                 </div>
             </div>
         </footer>
 
-        <a
-            :href="whatsappUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="whatsapp-btn"
-            aria-label="Contactar por WhatsApp"
-        >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        <a :href="whatsappUrl" target="_blank" rel="noopener noreferrer" class="sx-whatsapp" aria-label="Escribirnos por WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
             </svg>
-            <span class="whatsapp-btn__text">¿Hablamos?</span>
         </a>
     </div>
 </template>

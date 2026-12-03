@@ -6,6 +6,7 @@
 // terceros, «respuesta inmediata» y cualquier cifra fiscal sin fuente y fecha.
 import { Link, usePage } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
+import PageHero from './PageHero.vue'
 import CtaLink from './CtaLink.vue'
 import FaqList from './FaqList.vue'
 import FounderProfile from './FounderProfile.vue'
@@ -16,6 +17,8 @@ import { computed } from 'vue'
 
 const props = defineProps({
     contenido: { type: Object, required: true },
+    // Fotografía de la cabecera (nombre en public/images/fotos)
+    foto: { type: String, default: '' },
 })
 
 const selecto = computed(() => usePage().props.selecto)
@@ -34,97 +37,128 @@ const secundario = computed(() => {
     <PublicLayout>
 
         <!-- 1. Portada -->
-        <section class="lp-hero lp-hero--art" :class="`lp-hero--${contenido.cierre.origen}`">
-            <div class="lp-hero__content">
-                <span class="lp-kicker">{{ contenido.etiqueta }}</span>
-                <h1 class="lp-hero__title">{{ contenido.h1 }}</h1>
-                <p class="lp-hero__lead">{{ contenido.subtitulo }}</p>
-                <div class="lp-hero__actions">
-                    <CtaLink :href="`/reserva?motivo=${contenido.cierre.motivo}&origen=${contenido.cierre.origen}`" :posicion="`${contenido.cierre.origen}-portada`" class="lp-btn" />
-                    <Link v-if="secundario" :href="secundario.href" class="lp-link">{{ secundario.texto }}</Link>
-                </div>
-            </div>
-        </section>
+        <PageHero :etiqueta="contenido.etiqueta" :foto="foto">
+            <template #titulo>{{ contenido.h1 }}</template>
+            <template #lead>{{ contenido.subtitulo }}</template>
+            <template #actions>
+                <CtaLink :href="`/reserva?motivo=${contenido.cierre.motivo}&origen=${contenido.cierre.origen}`" :posicion="`${contenido.cierre.origen}-portada`" class="sx-btn" />
+                <Link v-if="secundario" :href="secundario.href" class="sx-link">{{ secundario.texto }}</Link>
+            </template>
+        </PageHero>
 
         <!-- 2. Si te suena algo de esto -->
-        <section class="lp-section lp-section--alt">
-            <div class="lp-container lp-container--narrow">
-                <h2 class="lp-title lp-center">Si te suena algo de esto</h2>
-                <ul class="lp-list lp-list--check">
+        <section class="sx-section sx-tone-light">
+            <div class="sx-container sx-faq-layout">
+                <div>
+                    <span class="sx-kicker">Quizá te suene</span>
+                    <h2 class="sx-title">Si te suena <em>algo de esto</em></h2>
+                </div>
+                <ul class="sx-problems">
                     <li v-for="item in contenido.problemas" :key="item">{{ item }}</li>
                 </ul>
             </div>
         </section>
 
         <!-- 3. Cómo trabajamos -->
-        <section class="lp-section">
-            <div class="lp-container lp-container--narrow">
-                <h2 class="lp-title lp-center">Cómo trabajamos</h2>
+        <section class="sx-section sx-tone-white sx-tone-light">
+            <div class="sx-container">
+                <div class="sx-head">
+                    <div>
+                        <span class="sx-kicker">Proceso</span>
+                        <h2 class="sx-title">Cómo trabajamos</h2>
+                    </div>
+                </div>
                 <ProcessSteps :pasos="contenido.pasos" />
             </div>
         </section>
 
         <!-- Bloque extra opcional (p. ej. el umbral de IVA en ecommerce) -->
-        <section v-if="contenido.umbral" class="lp-section lp-section--alt">
-            <div class="lp-container lp-container--narrow">
-                <h2 class="lp-title lp-center">{{ contenido.umbral.titulo }}</h2>
-                <p v-for="parrafo in contenido.umbral.parrafos" :key="parrafo" class="lp-lead">{{ parrafo }}</p>
+        <section v-if="contenido.umbral" class="sx-section sx-tone-light">
+            <div class="sx-container sx-who">
+                <div>
+                    <span class="sx-kicker">Importante</span>
+                    <h2 class="sx-title sx-title--sm">{{ contenido.umbral.titulo }}</h2>
+                </div>
+                <div class="sx-prose">
+                    <p v-for="parrafo in contenido.umbral.parrafos" :key="parrafo">{{ parrafo }}</p>
+                </div>
             </div>
         </section>
 
         <!-- 4. Qué incluye y qué no -->
-        <section class="lp-section" :class="{ 'lp-section--alt': !contenido.umbral }">
-            <div class="lp-container">
-                <h2 class="lp-title lp-center">Qué incluye y qué no</h2>
-                <div class="lp-grid lp-grid--2">
-                    <article class="lp-card">
-                        <h3 class="lp-card__title">Incluye</h3>
-                        <ul class="lp-list lp-list--check">
+        <section class="sx-section sx-tone-light" :class="{ 'sx-tone-white': contenido.umbral }">
+            <div class="sx-container">
+                <div class="sx-head">
+                    <div>
+                        <span class="sx-kicker">Alcance</span>
+                        <h2 class="sx-title">Qué incluye y qué no</h2>
+                    </div>
+                </div>
+                <div class="sx-two">
+                    <div>
+                        <h3>Incluye</h3>
+                        <ul class="sx-checks">
                             <li v-for="item in contenido.incluye" :key="item">{{ item }}</li>
                         </ul>
-                    </article>
-                    <article class="lp-card">
-                        <h3 class="lp-card__title">No incluye</h3>
-                        <ul class="lp-list">
+                    </div>
+                    <div>
+                        <h3>No incluye</h3>
+                        <ul class="sx-plain">
                             <li v-for="item in contenido.noIncluye" :key="item">{{ item }}</li>
                         </ul>
-                        <p v-if="contenido.noIncluyeNota" class="lp-card__text">{{ contenido.noIncluyeNota }}</p>
-                    </article>
+                        <p v-if="contenido.noIncluyeNota" class="sx-note sx-mt">{{ contenido.noIncluyeNota }}</p>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- 5. Precio -->
-        <section class="lp-section" :class="{ 'lp-section--alt': contenido.umbral }">
-            <div class="lp-container lp-container--narrow lp-center">
-                <h2 class="lp-title">Precio</h2>
-                <slot name="precio" />
+        <section class="sx-section sx-tone-dark">
+            <div class="sx-container sx-container--narrow sx-center">
+                <span class="sx-kicker sx-kicker--center">Precio</span>
+                <h2 class="sx-title">Sin letra pequeña</h2>
+                <div class="sx-mt">
+                    <slot name="precio" />
+                </div>
             </div>
         </section>
 
         <!-- 6. Quién te atiende -->
-        <section class="lp-section lp-section--alt">
-            <div class="lp-container lp-container--narrow">
-                <h2 class="lp-title lp-center">Quién te atiende</h2>
+        <section class="sx-section sx-tone-light">
+            <div class="sx-container sx-who">
+                <div>
+                    <span class="sx-kicker">Quién te atiende</span>
+                    <h2 class="sx-title">Una sola persona, <em>tu caso</em></h2>
+                </div>
                 <FounderProfile compacto />
             </div>
         </section>
 
         <!-- 7. Preguntas frecuentes -->
-        <section class="lp-section">
-            <div class="lp-container lp-container--narrow">
-                <h2 class="lp-title lp-center">Preguntas frecuentes</h2>
+        <section class="sx-section sx-tone-paper2 sx-tone-light">
+            <div class="sx-container sx-faq-layout">
+                <div>
+                    <span class="sx-kicker">Preguntas frecuentes</span>
+                    <h2 class="sx-title">Lo que más nos preguntan</h2>
+                </div>
                 <FaqList :items="contenido.faq" />
             </div>
         </section>
 
         <!-- 8. Cierre: formulario de cuatro campos, datos reales y primera capa de privacidad -->
-        <section class="lp-section lp-section--alt" id="cuentanos-tu-caso">
-            <div class="lp-container lp-container--form">
-                <h2 class="lp-title lp-center">Cuéntanos tu caso</h2>
-                <p class="lp-lead lp-center">{{ contenido.cierre.texto }}</p>
-
-                <div class="appointment-form-wrapper">
+        <section class="sx-section sx-tone-light" id="cuentanos-tu-caso">
+            <div class="sx-container sx-formpage">
+                <div class="sx-formpage__info">
+                    <span class="sx-kicker">Cuéntanos tu caso</span>
+                    <h2 class="sx-title">Cuatro datos y <em>empezamos</em></h2>
+                    <p class="sx-lead">{{ contenido.cierre.texto }}</p>
+                    <div class="sx-contact-block">
+                        <div><span>Teléfono</span><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></div>
+                        <div><span>Email</span><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></div>
+                    </div>
+                    <ContenidoOrientativo />
+                </div>
+                <div class="sx-form-card">
                     <LeadForm
                         :origen="contenido.cierre.origen"
                         :formulario="contenido.cierre.origen"
@@ -134,12 +168,6 @@ const secundario = computed(() => {
                         :id-prefijo="contenido.cierre.origen"
                     />
                 </div>
-
-                <p class="lp-center lp-mt">
-                    También puedes llamar al <a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a>
-                    o escribir a <a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a>.
-                </p>
-                <ContenidoOrientativo />
             </div>
         </section>
 

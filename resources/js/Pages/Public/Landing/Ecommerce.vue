@@ -64,9 +64,9 @@ const contenido = {
 </script>
 
 <template>
-    <LandingPage :contenido="contenido">
+    <LandingPage :contenido="contenido" foto="tienda">
         <template #precio>
-            <p class="lp-lead">
+            <p class="sx-lead">
                 Cada tienda es distinta: el precio depende del volumen mensual de pedidos o facturas.
                 Cuéntanos tu caso y te enviamos una propuesta por escrito antes de empezar.
             </p>

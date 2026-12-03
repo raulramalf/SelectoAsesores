@@ -66,13 +66,13 @@ const contenido = {
 </script>
 
 <template>
-    <LandingPage :contenido="contenido">
+    <LandingPage :contenido="contenido" foto="trabajo">
         <template #precio>
-            <p class="lp-price">
-                Desde <strong>{{ precio.desde }} €</strong> al mes <span class="lp-price__iva">+ IVA</span>
+            <p class="sx-price-line">
+                Desde <b>{{ precio.desde }} €</b> al mes <small>+ IVA</small>
             </p>
-            <p class="lp-lead">El plan de autónomos incluye todo lo de la lista de arriba. Lo que no incluye se presupuesta aparte, antes de empezar.</p>
-            <OfertaLanzamiento />
+            <p class="sx-lead">El plan de autónomos incluye todo lo de la lista de arriba. Lo que no incluye se presupuesta aparte, antes de empezar.</p>
+            <div class="sx-mt"><OfertaLanzamiento /></div>
         </template>
     </LandingPage>
 </template>

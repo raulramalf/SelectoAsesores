@@ -6,13 +6,11 @@ defineProps({
 </script>
 
 <template>
-    <ol class="steps">
-        <li v-for="(paso, i) in pasos" :key="paso.titulo" class="steps__item">
-            <span class="steps__num">{{ String(i + 1).padStart(2, '0') }}</span>
-            <div>
-                <h3 class="steps__title">{{ paso.titulo }}</h3>
-                <p class="steps__desc">{{ paso.desc }}</p>
-            </div>
+    <ol class="sx-steps" :style="{ '--cols': pasos.length }">
+        <li v-for="(paso, i) in pasos" :key="paso.titulo">
+            <span class="sx-steps__num">{{ String(i + 1).padStart(2, '0') }}</span>
+            <h3>{{ paso.titulo }}</h3>
+            <p>{{ paso.desc }}</p>
         </li>
     </ol>
 </template>

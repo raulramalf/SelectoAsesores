@@ -7,6 +7,7 @@ import { Link } from '@inertiajs/vue3'
 import { computed, nextTick, reactive, ref } from 'vue'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 import CtaLink from '@/Components/Public/CtaLink.vue'
+import PageHero from '@/Components/Public/PageHero.vue'
 import ContenidoOrientativo from '@/Components/Public/ContenidoOrientativo.vue'
 import ResourceLeadForm from '@/Components/Public/ResourceLeadForm.vue'
 import { track } from '@/analytics'
@@ -121,18 +122,15 @@ const resumen = computed(() => {
 <template>
     <PublicLayout>
 
-        <section class="lp-hero lp-hero--compact lp-hero--art lp-hero--calculadora">
-            <div class="lp-hero__content">
-                <span class="lp-kicker">Calculadora · ejercicio {{ ejercicio }}</span>
-                <h1 class="lp-hero__title">Calcula tu cuota de autónomo y <em>cuánto te queda</em></h1>
-                <p class="lp-hero__lead">
-                    Una estimación orientativa de tu cuota, tu IRPF y lo que te queda al mes. Ves el resultado sin dejar ningún dato.
-                </p>
-            </div>
-        </section>
+        <PageHero :etiqueta="`Calculadora · ejercicio ${ejercicio}`" foto="calculo" foco="50% 55%">
+            <template #titulo>Calcula tu cuota de autónomo y <em>cuánto te queda</em></template>
+            <template #lead>
+                Una estimación orientativa de tu cuota, tu IRPF y lo que te queda al mes. Ves el resultado sin dejar ningún dato.
+            </template>
+        </PageHero>
 
-        <section class="lp-section">
-            <div class="lp-container">
+        <section class="sx-section sx-tone-dark">
+            <div class="sx-container">
                 <div class="calc-layout">
 
                     <!-- ===== 1. Tus datos ===== -->
@@ -184,7 +182,7 @@ const resumen = computed(() => {
                                 Esta calculadora no recoge tu situación, y un número que no la tenga en cuenta podría confundirte.
                                 Cuéntanos tu caso y te hacemos el cálculo a medida.
                             </p>
-                            <CtaLink href="/reserva?motivo=autonomos&origen=calculadora" posicion="calculadora-no-encaja" class="lp-btn" />
+                            <CtaLink href="/reserva?motivo=autonomos&origen=calculadora" posicion="calculadora-no-encaja" class="sx-btn" />
                         </div>
 
                         <template v-else>
@@ -282,8 +280,8 @@ const resumen = computed(() => {
                                 <p>Los importes parten de la normativa vigente en {{ ejercicio }} y pueden cambiar. No sustituye el asesoramiento de un profesional.</p>
                             </div>
 
-                            <p class="lp-center">
-                                <CtaLink href="/reserva?motivo=autonomos&origen=calculadora" posicion="calculadora-resultado" class="lp-btn" />
+                            <p class="sx-center">
+                                <CtaLink href="/reserva?motivo=autonomos&origen=calculadora" posicion="calculadora-resultado" class="sx-btn" />
                             </p>
 
                             <ResourceLeadForm recurso="calculadora" :resumen="resumen" titulo="Recibe este cálculo y revisamos tu caso" />
@@ -291,8 +289,8 @@ const resumen = computed(() => {
                     </div>
                 </div>
 
-                <p class="lp-center lp-mt">
-                    <Link href="/test-orden-fiscal" class="lp-link">¿Tu papeleo está en orden? Haz el test de orden fiscal</Link>
+                <p class="sx-mt">
+                    <Link href="/test-orden-fiscal" class="sx-link">¿Tu papeleo está en orden? Haz el test de orden fiscal</Link>
                 </p>
 
                 <ContenidoOrientativo />

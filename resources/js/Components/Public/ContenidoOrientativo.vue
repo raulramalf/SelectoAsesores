@@ -13,7 +13,7 @@ const fecha = computed(() => {
 </script>
 
 <template>
-    <p class="lp-note">
+    <p class="sx-note">
         <template v-if="fecha">Contenido actualizado el {{ fecha }}. </template>
         Información orientativa: no sustituye el análisis de tu caso.
     </p>

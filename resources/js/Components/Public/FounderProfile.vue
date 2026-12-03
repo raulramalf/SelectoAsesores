@@ -8,6 +8,8 @@ import { computed } from 'vue'
 defineProps({
     // Versión corta para la home y las landings
     compacto: { type: Boolean, default: false },
+    // Solo nombre, cargo y formación (si la hay): para cuando el texto ya está en la página
+    minimo: { type: Boolean, default: false },
 })
 
 const fundador = computed(() => usePage().props.selecto.fundador)
@@ -17,19 +19,19 @@ const iniciales = computed(() =>
 </script>
 
 <template>
-    <div class="founder" :class="{ 'founder--compacto': compacto }">
-        <img v-if="fundador.foto" :src="fundador.foto" :alt="`Foto de ${fundador.nombre}`" class="founder__foto" width="160" height="160" loading="lazy" />
-        <div v-else class="founder__foto founder__foto--iniciales" role="img" :aria-label="`Iniciales de ${fundador.nombre}`">{{ iniciales }}</div>
+    <div class="sx-profile">
+        <img v-if="fundador.foto" :src="fundador.foto" :alt="`Foto de ${fundador.nombre}`" class="sx-monogram" width="76" height="76" loading="lazy" />
+        <span v-else class="sx-monogram" role="img" :aria-label="`Iniciales de ${fundador.nombre}`">{{ iniciales }}</span>
 
-        <div class="founder__texto">
-            <p class="founder__nombre">{{ fundador.nombre }}</p>
-            <p class="founder__cargo">Asesor fiscal y contable · Selecto Asesores</p>
-            <p>
+        <div>
+            <p class="sx-profile__name">{{ fundador.nombre }}</p>
+            <p class="sx-profile__role">Asesor fiscal y contable · Selecto Asesores</p>
+            <p v-if="!minimo">
                 Trabajo yo mismo con cada cliente, desde la primera consulta hasta el cierre del trimestre.
                 No pasas por un ticket ni por un departamento: hablas con la persona que lleva tu caso.
             </p>
-            <p v-if="fundador.formacion" class="founder__formacion">{{ fundador.formacion }}</p>
-            <p v-if="!compacto">
+            <p v-if="fundador.formacion">{{ fundador.formacion }}</p>
+            <p v-if="!compacto && !minimo">
                 Me gusta que entiendas lo que firmas: qué se presenta, por qué y cuánto cuesta. Por eso
                 te explico cada trimestre con números y en un lenguaje sin tecnicismos.
             </p>
