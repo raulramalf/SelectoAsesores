@@ -136,8 +136,11 @@ php artisan test
 npm run test:js
 ```
 
-* `php artisan test` (Pest): SEO (títulos y descripciones únicos), páginas públicas, formularios, calculadora y utilidades.
+* `php artisan test` (Pest): SEO (títulos y descripciones únicos), páginas públicas, formularios, calculadora y utilidades; permisos por rol (matriz rol × ruta), webhook de n8n, documentos privados, autenticación y 2FA, cabeceras de seguridad.
 * `npm run test:js`: lógica del test de orden fiscal (semáforo, prioridades y acciones).
+* `npm run test:e2e` (Playwright + axe, necesita la web en marcha): accesibilidad WCAG 2.2 AA en 43 vistas, CSP sin violaciones y manejo con teclado. Cómo prepararlo, variables y qué cubre cada prueba: [`docs/QA.md`](docs/QA.md).
+
+Todo esto se ejecuta solo en GitHub Actions (`.github/workflows/ci.yml`) en cada *push*.
 
 ---
 
@@ -181,7 +184,12 @@ Requisitos del hosting: **PHP 8.4+**, Composer y Node.js (o compilar en tu PC y 
    APP_URL=https://www.selectoasesores.es
    MAIL_MAILER=smtp          # y MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS
    SELECTO_CALCULADORA=false # hasta verificar los parámetros (sección 8)
+   SESSION_SECURE_COOKIE=true
+   SESSION_ENCRYPT=true
+   N8N_WEBHOOK_TOKEN=<clave larga y aleatoria>   # obligatoria: sin ella el webhook de noticias responde 401
    ```
+
+   **Si usas n8n**, pon la misma clave en la cabecera `Authorization: Bearer …` del nodo HTTP **antes** de subir esta versión ([`docs/N8N.md`](docs/N8N.md)); si no, el flujo deja de publicar noticias.
 
    `APP_URL` importa: se usa en el *canonical*, el sitemap y el aviso legal.
 2. Instala y prepara:
@@ -190,20 +198,22 @@ Requisitos del hosting: **PHP 8.4+**, Composer y Node.js (o compilar en tu PC y 
    composer install --no-dev --optimize-autoloader
    php artisan key:generate --force   # solo la primera vez
    php artisan migrate --force
+   php artisan documentos:privatizar  # una sola vez: mueve los documentos de clientes antiguos al disco privado
    php artisan storage:link
    npm ci && npm run build            # o sube public/build ya compilado
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
-3. Da permisos de escritura a `storage/` y `bootstrap/cache/`.
-4. Activa HTTPS (certificado) y comprueba <https://www.selectoasesores.es/sitemap.xml> y `/robots.txt`.
-5. Envíate a ti mismo una solicitud desde `/reserva` y comprueba que llega el aviso por email.
-6. Registra el sitio en Google Search Console y envía el `sitemap.xml`.
+3. Da permisos de escritura a `storage/` y `bootstrap/cache/` (y solo ahí).
+4. En IIS, apunta la raíz del sitio a **`public/`** y usa el `public/web.config` incluido (HTTPS, cabeceras, rutas internas bloqueadas). Guía completa, variables de las cabeceras de seguridad (CSP, HSTS) y comprobaciones: [`docs/SEGURIDAD-SERVIDOR.md`](docs/SEGURIDAD-SERVIDOR.md). Prueba la CSP primero con `SECURITY_CSP_REPORT_ONLY=true`.
+5. Activa HTTPS (certificado) y comprueba <https://www.selectoasesores.es/sitemap.xml> y `/robots.txt`.
+6. Envíate a ti mismo una solicitud desde `/reserva` y comprueba que llega el aviso por email.
+7. Registra el sitio en Google Search Console y envía el `sitemap.xml`.
 
 La base de datos por defecto es SQLite (un fichero en `database/`). Para MySQL o PostgreSQL cambia las variables `DB_*` del `.env` (la consulta de analíticas que antes solo funcionaba en PostgreSQL se ha hecho portable; el resto del código no se ha probado en esos motores en esta actualización).
 
 ### Docker (opcional)
 
-El repositorio conserva su `docker-compose.yml` (PHP-FPM, Nginx, PostgreSQL, Redis, Node y n8n). **No se ha tocado ni probado en esta actualización.** Ten en cuenta que contiene credenciales de base de datos escritas a mano: cámbialas antes de usarlo fuera de tu PC.
+El repositorio conserva su `docker-compose.yml` (PHP-FPM, Nginx, PostgreSQL, Redis, Node y n8n). La contraseña de la base de datos ya **no está escrita** en el repositorio: define `DB_USERNAME` y `DB_PASSWORD` en el `.env` (el compose se niega a arrancar sin contraseña) y los puertos de la BD, Redis y n8n quedan solo en `127.0.0.1`. La contraseña antigua sigue en el historial de git: si la usaste en algún sitio, cámbiala. El compose y el `nginx` endurecido **no se han ejecutado** en esta actualización.
 
 ---
 
@@ -218,6 +228,7 @@ Resumen (detalle en [`docs/ACTUALIZACION-AUDITORIA.md`](docs/ACTUALIZACION-AUDIT
 * **Precios de empresas (200 €) y particulares (30 €):** se han mantenido los que ya figuraban en la web. Confírmalos.
 * **Redes sociales:** no se enseñan hasta que haya una URL real.
 * **Analítica:** elige Plausible o Umami (sin cookies, no requiere banner) y rellena `ANALITICA_*`.
+* **Seguridad y accesibilidad (auditoría de diciembre de 2026):** hallazgos, lista de despliegue, decisiones pendientes y lo que queda **a verificar** en el servidor en [`docs/AUDITORIA-SEGURIDAD.md`](docs/AUDITORIA-SEGURIDAD.md). Las que más cuentan: registro abierto de clientes (¿lo quieres?), domicilio completo en el Aviso legal, códigos de recuperación del 2FA (no existen) y copias de seguridad.
 
 ---
 
@@ -255,9 +266,16 @@ resources/css/site.css         Sistema de diseño de la web pública (prefijo sx
 public/images/fotos/           Fotografías en WebP (ver docs/FOTOGRAFIAS.md)
 resources/js/analytics.js      Eventos de analítica sin cookies (sin datos personales)
 resources/js/data/diagnostico.js   Preguntas y puntuación del test de orden fiscal
-tests/                         Pest (PHP) y node:test (JavaScript)
+app/Http/Middleware/SecurityHeaders.php   Cabeceras de seguridad y CSP con nonce (config/security.php)
+app/Policies/DocumentPolicy.php   Quién puede descargar cada documento de cliente (disco privado «documentos»)
+public/web.config              IIS: HTTPS, rutas internas bloqueadas, cabeceras y caché de estáticos
+tests/                         Pest (PHP), node:test (JavaScript) y tests/e2e (Playwright + axe)
 docs/ACTUALIZACION-AUDITORIA.md    Qué se hizo según la auditoría y qué queda pendiente
 docs/FOTOGRAFIAS.md               Origen, licencia y cómo sustituir las fotografías
+docs/AUDITORIA-SEGURIDAD.md       Hallazgos de seguridad y accesibilidad, lista de despliegue y decisiones
+docs/SEGURIDAD-SERVIDOR.md        IIS/Windows Server: cabeceras, TLS, cola, copias y comprobaciones
+docs/N8N.md                       Contrato del webhook de noticias y la clave
+docs/QA.md                        Cómo ejecutar Pest, tests JS y Playwright; qué cubre la CI
 ```
 
 ---
