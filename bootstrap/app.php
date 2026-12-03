@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'antispam' => \App\Http\Middleware\Antispam::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

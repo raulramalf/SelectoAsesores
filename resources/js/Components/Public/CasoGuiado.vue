@@ -69,6 +69,7 @@ const form = useForm({
     description: '',
     consent: false,
     origin: props.origen,
+    website: '', // campo trampa del filtro antispam: las personas no lo ven y siempre queda vacío
 })
 
 const preocupaciones = ref([])
@@ -122,7 +123,9 @@ function componerDescripcion() {
 }
 
 // Las UTM de la primera visita viajan con la solicitud (llegan a tu hoja LEADS).
-form.transform((datos) => ({ ...datos, description: componerDescripcion(), ...obtenerUtm() }))
+// website (campo trampa, siempre vacío) y _ts (cuándo se abrió el formulario): filtro antispam del servidor
+const abiertoEn = Date.now()
+form.transform((datos) => ({ ...datos, description: componerDescripcion(), _ts: abiertoEn, ...obtenerUtm() }))
 
 let empezado = false
 function alEmpezar() {
@@ -336,6 +339,9 @@ function enviar() {
 
                 <span v-if="form.errors.reason" class="form-error">{{ form.errors.reason }}</span>
             </div>
+
+            <!-- Campo trampa antispam: fuera de pantalla y oculto a lectores de pantalla y teclado -->
+            <input v-model="form.website" type="text" name="website" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
             <p v-if="avisoPaso" class="form-error sx-wizard__aviso" role="alert">{{ avisoPaso }}</p>
 

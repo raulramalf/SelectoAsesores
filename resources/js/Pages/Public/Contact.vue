@@ -17,9 +17,12 @@ const form = useForm({
     subject: '',
     message: '',
     consent: false,
+    website: '', // campo trampa del filtro antispam: las personas no lo ven y siempre queda vacío
 })
 
-form.transform((datos) => ({ ...datos, ...obtenerUtm() }))
+// website (campo trampa, siempre vacío) y _ts (cuándo se abrió el formulario): filtro antispam del servidor
+const abiertoEn = Date.now()
+form.transform((datos) => ({ ...datos, _ts: abiertoEn, ...obtenerUtm() }))
 
 function submit() {
     form.post(route('contacto.store'), {
@@ -79,6 +82,9 @@ const contactItems = computed(() => {
                     </div>
 
                     <form @submit.prevent="submit" class="sx-form" novalidate>
+                        <!-- Campo trampa antispam: fuera de pantalla y oculto a lectores de pantalla y teclado -->
+                        <input v-model="form.website" type="text" name="website" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label" for="contacto-name">Nombre *</label>

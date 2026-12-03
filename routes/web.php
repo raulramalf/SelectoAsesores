@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\AppointmentController;
@@ -22,15 +23,15 @@ Route::get('/nosotros',        [PublicController::class, 'nosotros'])->name('nos
 Route::get('/autonomos',       [PublicController::class, 'autonomos'])->name('autonomos');
 Route::get('/ecommerce',       [PublicController::class, 'ecommerce'])->name('ecommerce');
 Route::get('/contacto',        [PublicController::class, 'contacto'])->name('contacto');
-Route::post('/contacto',       [ContactController::class, 'store'])->name('contacto.store');
+Route::post('/contacto',       [ContactController::class, 'store'])->name('contacto.store')->middleware(['throttle:formularios', 'antispam']);
 Route::get('/reserva',         [AppointmentController::class, 'create'])->name('reserva');
-Route::post('/reserva',        [AppointmentController::class, 'store'])->name('reserva.store');
+Route::post('/reserva',        [AppointmentController::class, 'store'])->name('reserva.store')->middleware(['throttle:formularios', 'antispam']);
 
 // Recursos gratuitos: test de orden fiscal y calculadora (el resultado se ve sin dejar datos)
 Route::get('/test-orden-fiscal',          [PublicController::class, 'testFiscal'])->name('test.fiscal');
 Route::get('/calculadora-autonomos',      [PublicController::class, 'calculadora'])->name('calculadora');
 Route::post('/calculadora-autonomos/calcular', [RecursoController::class, 'calcular'])->name('calculadora.calcular');
-Route::post('/recursos/lead',             [RecursoController::class, 'lead'])->name('recursos.lead')->middleware('throttle:10,1');
+Route::post('/recursos/lead',             [RecursoController::class, 'lead'])->name('recursos.lead')->middleware('throttle:formularios');
 
 Route::get('/aviso-legal', [PublicController::class, 'legalNotice'])->name('legal.notice');
 Route::get('/politica-de-privacidad', [PublicController::class, 'privacyPolicy'])->name('privacy.policy');
@@ -58,6 +59,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/password',        [ProfileController::class, 'updatePassword'])->name('password.update');
     Route::delete('/profile',      [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+// Destino genérico tras registrarse, verificar el email o confirmar la contraseña
+// (los controladores de Breeze redirigen a «dashboard»): cada rol va a su panel.
+Route::get('/panel', fn (Request $request) => redirect()->route($request->user()->panelRoute()))
+    ->middleware('auth')
+    ->name('dashboard');
 
 // Descarga de documentos (cliente dueño, asesor o admin; lo decide DocumentPolicy)
 Route::get('/documentos/{document}', [DocumentController::class, 'show'])
