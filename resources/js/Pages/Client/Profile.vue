@@ -235,7 +235,10 @@ const avatarOk   = computed(() => page.props.flash?.status === 'avatar-updated')
                             <div v-if="qrData" style="background:rgba(255,255,255,0.05); padding:20px; border-radius:8px;">
                                 <p style="font-size:13px; color:#fff; margin-bottom:12px;">1. Escanea este código con tu aplicación autenticadora:</p>
                                 
-                                <div v-html="qrData.qrCode" style="background:white; padding:16px; border-radius:8px; display:inline-block; margin-bottom:16px;"></div>
+                                <div style="background:white; padding:16px; border-radius:8px; display:inline-block; margin-bottom:16px;">
+                                    <img :src="`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrData.qrCode)}`" width="200" height="200"
+                                        alt="Código QR para añadir esta cuenta a tu aplicación de autenticación" style="display:block;" />
+                                </div>
                                 
                                 <p style="font-size:13px; color:#fff; margin-bottom:12px;">2. Introduce el código de 6 dígitos que genera tu app:</p>
                                 <form @submit.prevent="confirm2FA" style="display:flex; gap:12px; align-items:center;">
