@@ -1,3 +1,4 @@
+# SOLO PARA DESARROLLO LOCAL. Los puertos se publican únicamente en 127.0.0.1 y las credenciales salen del .env.
 services:
   app:
     build:
@@ -19,7 +20,7 @@ services:
     container_name: selecto_nginx
     restart: unless-stopped
     ports:
-      - "8000:80"
+      - "127.0.0.1:8000:80"
     volumes:
       - .:/var/www
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
@@ -33,11 +34,12 @@ services:
     container_name: selecto_postgres
     restart: unless-stopped
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     environment:
-      POSTGRES_DB: selectoasesores
-      POSTGRES_USER: rauldeveloper
-      POSTGRES_PASSWORD: '2d'
+      # Credenciales desde el .env (no se versionan). DB_PASSWORD es obligatoria.
+      POSTGRES_DB: ${DB_DATABASE:-selectoasesores}
+      POSTGRES_USER: ${DB_USERNAME:-selecto}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en el .env antes de levantar Docker}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -48,7 +50,7 @@ services:
     container_name: selecto_redis
     restart: unless-stopped
     ports:
-      - "6380:6379"
+      - "127.0.0.1:6380:6379"
     volumes:
       - redis_data:/data
     networks:
@@ -62,7 +64,7 @@ services:
     volumes:
       - .:/var/www
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     command: sh -c "npm install --legacy-peer-deps && npm run dev -- --host 0.0.0.0"
     depends_on:
       - app
@@ -74,7 +76,7 @@ services:
     container_name: selecto_n8n
     restart: unless-stopped
     ports:
-      - "5678:5678"
+      - "127.0.0.1:5678:5678"
     environment:
       - GENERIC_TIMEZONE=Europe/Madrid
       - WEBHOOK_URL=http://localhost:5678
