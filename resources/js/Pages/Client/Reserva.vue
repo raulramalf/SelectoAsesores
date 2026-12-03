@@ -3,6 +3,7 @@ import ClientLayout from '@/Layouts/ClientLayout.vue'
 import { useForm, usePage, Link } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import Desplegable from '@/Components/Desplegable.vue'
+import Calendario from '@/Components/Calendario.vue'
 
 const page = usePage()
 const flashOk = computed(() => page.props.flash?.status === 'cita-solicitada')
@@ -35,7 +36,8 @@ const horarios = [
 ]
 const opcionesHora = horarios.map((h) => ({ valor: h, etiqueta: h }))
 
-const hoy = new Date().toISOString().split('T')[0]
+const _h = new Date()
+const hoy = `${_h.getFullYear()}-${String(_h.getMonth() + 1).padStart(2, '0')}-${String(_h.getDate()).padStart(2, '0')}`
 </script>
 
 <template>
@@ -74,9 +76,8 @@ const hoy = new Date().toISOString().split('T')[0]
 
                         <div class="form-group">
                             <label class="form-label">Fecha *</label>
-                            <input v-model="form.date" type="date" class="form-input"
-                                :min="hoy"
-                                :class="{ 'form-input--error': form.errors.date }" />
+                            <Calendario v-model="form.date" :min="hoy" sin-fines-de-semana :limpiable="false"
+                                :error="!!form.errors.date" />
                             <span v-if="form.errors.date" class="form-error">{{ form.errors.date }}</span>
                         </div>
 

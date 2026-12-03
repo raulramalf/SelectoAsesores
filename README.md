@@ -163,6 +163,7 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 | `SELECTO_OFERTA_ACTIVA/PRECIO/MESES/HASTA/CONDICIONES` | Oferta de lanzamiento: solo se publica con condiciones y fecha de fin vigente |
 | `SELECTO_TEST_FISCAL` | Activa/desactiva el test de orden fiscal |
 | `SELECTO_CALCULADORA` | Activa la calculadora (**en producción, `false` hasta verificar los parámetros**) |
+| `SELECTO_SUBVENCION` | Muestra u oculta la publicidad de la subvención (logotipos y texto en el pie y en «Nosotros»). Por defecto `true` |
 | `SELECTO_AVISOS_EMAIL` | Quién recibe el aviso de cada solicitud nueva |
 | `ANALITICA_PROVEEDOR/DOMINIO/SCRIPT` | Analítica sin cookies (Plausible o Umami) |
 
@@ -247,6 +248,8 @@ config/calculadora.php         Parámetros de la calculadora y estado de verific
 resources/js/Pages/Public/     Páginas de la web (portada, landings, recursos, textos legales)
 resources/js/Components/Public Piezas reutilizables (cabecera de página, foto, asistente «Cuéntanos tu caso», FAQ, perfil…)
 resources/js/Components/Desplegable.vue   Lista desplegable propia (sustituye al select nativo)
+resources/js/Components/Calendario.vue    Selector de día propio (sustituye al calendario nativo)
+public/images/financiacion/    Logotipos de la subvención (pie y sección de Nosotros)
 resources/js/Layouts/PublicLayout.vue   Cabecera, menú, pie y botón de WhatsApp
 resources/css/site.css         Sistema de diseño de la web pública (prefijo sx-)
 public/images/fotos/           Fotografías en WebP (ver docs/FOTOGRAFIAS.md)

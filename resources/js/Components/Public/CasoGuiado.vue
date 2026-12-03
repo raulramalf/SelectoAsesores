@@ -11,6 +11,7 @@
 import { Link, useForm, usePage } from '@inertiajs/vue3'
 import { computed, nextTick, ref } from 'vue'
 import PrivacyFirstLayer from './PrivacyFirstLayer.vue'
+import Calendario from '@/Components/Calendario.vue'
 import { obtenerUtm, track } from '@/analytics'
 
 const props = defineProps({
@@ -90,10 +91,11 @@ const TOTAL = TITULOS.length
 
 const opcionesPreocupacion = computed(() => (form.reason === 'declaracion_renta' ? PREOCUPACIONES_RENTA : PREOCUPACIONES_GENERALES))
 const etiquetaDe = (lista, valor) => lista.find((o) => o.valor === valor)?.etiqueta ?? ''
+// Mañana en hora local (el backend exige una fecha posterior a hoy)
 const manana = computed(() => {
     const d = new Date()
     d.setDate(d.getDate() + 1)
-    return d.toISOString().slice(0, 10)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 })
 
 // Solo se muestran las respuestas que hay en el resumen del último paso.
@@ -280,8 +282,10 @@ function enviar() {
                 </fieldset>
                 <div class="form-group">
                     <label class="form-label" :for="`${idPrefijo}-fecha`">Día concreto <span class="lead-form__opt">(opcional)</span></label>
-                    <input :id="`${idPrefijo}-fecha`" v-model="form.date" type="date" class="form-input sx-wizard__fecha"
-                        :class="{ 'form-input--error': form.errors.date }" :min="manana" @keydown.enter.prevent="siguiente" />
+                    <div class="sx-wizard__fecha">
+                        <Calendario :id="`${idPrefijo}-fecha`" v-model="form.date" :min="manana" sin-fines-de-semana
+                            marcador="Elige un día" :error="!!form.errors.date" />
+                    </div>
                     <span v-if="form.errors.date" class="form-error">{{ form.errors.date }}</span>
                 </div>
             </div>

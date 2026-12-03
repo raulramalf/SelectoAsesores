@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import SeoHead from '@/Components/Public/SeoHead.vue'
 import CtaLink from '@/Components/Public/CtaLink.vue'
+import FinanciacionLogos from '@/Components/Public/FinanciacionLogos.vue'
 
 const page = usePage()
 const user = computed(() => page.props.auth?.user)
@@ -197,6 +198,16 @@ onUnmounted(() => {
                             <li v-if="contacto.linkedin"><a :href="contacto.linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
                         </ul>
                     </div>
+                </div>
+
+                <div v-if="funciones.subvencion" class="sx-footer__fondos">
+                    <FinanciacionLogos />
+                    <p>
+                        <b>Subvención para el fomento del trabajo autónomo en Andalucía.</b>
+                        Línea 2: Inicio de actividad económica o profesional.
+                        Medida B): Dirigida a hombres trabajadores autónomos menores de 30 años.
+                        <Link href="/nosotros#subvencion">Más información</Link>
+                    </p>
                 </div>
 
                 <div class="sx-footer__bottom">

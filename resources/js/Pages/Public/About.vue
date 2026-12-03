@@ -4,11 +4,13 @@ import { computed } from 'vue'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 import PageHero from '@/Components/Public/PageHero.vue'
 import CierreCta from '@/Components/Public/CierreCta.vue'
+import FinanciacionLogos from '@/Components/Public/FinanciacionLogos.vue'
 import FounderProfile from '@/Components/Public/FounderProfile.vue'
 import ProcessSteps from '@/Components/Public/ProcessSteps.vue'
 
 const selecto = computed(() => usePage().props.selecto)
 const contacto = computed(() => selecto.value.contacto)
+const funciones = computed(() => selecto.value.funciones)
 
 const proceso = [
     { titulo: 'Primera consulta', desc: '15 minutos, gratuita y sin compromiso, para entender tu actividad.' },
@@ -61,6 +63,37 @@ const proceso = [
                     </div>
                 </div>
                 <ProcessSteps :pasos="proceso" />
+            </div>
+        </section>
+
+        <!-- Publicidad de la subvención recibida (el pie la enlaza aquí) -->
+        <section v-if="funciones.subvencion" id="subvencion" class="sx-section sx-tone-mid">
+            <div class="sx-container sx-trust">
+                <div>
+                    <span class="sx-kicker">Financiación pública</span>
+                    <h2 class="sx-title">Una actividad con el apoyo de una <em>subvención pública</em></h2>
+                    <p class="sx-lead">
+                        Selecto Asesores cuenta con la «Subvención para el fomento del trabajo autónomo
+                        en Andalucía». Lo indicamos aquí y en el pie de todas las páginas para dar
+                        publicidad a esta financiación, como corresponde a quien recibe una ayuda pública.
+                    </p>
+                    <p class="sx-aside-note">
+                        Los logotipos son los que figuran en el cartel informativo de la ayuda: la Unión
+                        Europea (cofinanciación), el Ministerio de Trabajo y Economía Social (Fondos
+                        Europeos) y la Consejería de Empleo, Empresa y Trabajo Autónomo de la Junta de Andalucía.
+                    </p>
+                </div>
+                <div>
+                    <dl class="sx-facts-list">
+                        <div><dt>Subvención</dt><dd>Fomento del trabajo autónomo en Andalucía</dd></div>
+                        <div><dt>Línea</dt><dd>2 · Inicio de actividad económica o profesional</dd></div>
+                        <div><dt>Medida</dt><dd>B) Dirigida a hombres trabajadores autónomos menores de 30 años</dd></div>
+                        <div><dt>Cofinanciación</dt><dd>Unión Europea · Fondos Europeos</dd></div>
+                    </dl>
+                </div>
+            </div>
+            <div class="sx-container">
+                <FinanciacionLogos class="sx-mt" />
             </div>
         </section>
 

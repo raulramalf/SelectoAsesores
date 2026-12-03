@@ -81,10 +81,15 @@ return [
     | Interruptores de funcionalidades.
     | La calculadora NO debe publicarse hasta contrastar con el BOE los
     | parámetros marcados como pendientes (ver config/calculadora.php).
+    | La publicidad de la subvención se retira con SELECTO_SUBVENCION=false
+    | cuando ya no haga falta mostrarla (confírmalo en las bases de la ayuda).
     */
     'funciones' => [
         'test_fiscal' => (bool) env('SELECTO_TEST_FISCAL', true),
         'calculadora' => (bool) env('SELECTO_CALCULADORA', false),
+        // Publicidad de la subvención para el fomento del trabajo autónomo en Andalucía
+        // (logotipos y texto en el pie y sección «Financiación pública» de Nosotros).
+        'subvencion'  => (bool) env('SELECTO_SUBVENCION', true),
     ],
 
     /*

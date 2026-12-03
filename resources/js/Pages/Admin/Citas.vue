@@ -3,6 +3,7 @@ import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { useForm, router, usePage } from '@inertiajs/vue3'
 import { ref, computed } from 'vue'
 import Desplegable from '@/Components/Desplegable.vue'
+import Calendario from '@/Components/Calendario.vue'
 
 const props = defineProps({
     citas:    { type: Array, default: () => [] },
@@ -271,8 +272,7 @@ const razonesLabel = {
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Fecha *</label>
-                                    <input v-model="form.date" type="date" class="form-input modal-input"
-                                        :class="{ 'form-input--error': form.errors.date }" />
+                                    <Calendario v-model="form.date" :limpiable="false" :error="!!form.errors.date" />
                                     <span v-if="form.errors.date" class="form-error">{{ form.errors.date }}</span>
                                 </div>
                             </div>
