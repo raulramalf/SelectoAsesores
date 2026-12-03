@@ -143,3 +143,34 @@ it('un asesor solo puede borrar clientes: no administradores, ni asesores, ni a 
     $this->actingAs($asesor)->delete(route('admin.clientes.destroy', $cliente->id))->assertRedirect();
     expect(User::find($cliente->id))->toBeNull();
 });
+
+it('desactivar el 2FA exige confirmar la contraseña', function () {
+    [$usuario] = usuarioCon2fa();
+
+    $this->actingAs($usuario)->delete(route('2fa.disable'))->assertRedirect(route('password.confirm'));
+    expect($usuario->fresh()->two_factor_confirmed_at)->not->toBeNull();
+
+    $this->actingAs($usuario)->withSession(['auth.password_confirmed_at' => time()])
+        ->delete(route('2fa.disable'))->assertRedirect();
+    expect($usuario->fresh()->two_factor_confirmed_at)->toBeNull();
+});
+
+it('confirmar la contraseña ya no da error 500 y devuelve al panel', function () {
+    $usuario = User::factory()->create(['role' => 'cliente', 'password' => Hash::make('Clave-segura-123')]);
+
+    $this->actingAs($usuario)->post('/confirm-password', ['password' => 'Clave-segura-123'])
+        ->assertRedirect(route('dashboard'));
+});
+
+it('las citas creadas por el equipo solo admiten clientes y una hora con formato', function () {
+    $asesor = User::factory()->create(['role' => 'asesor']);
+    $cliente = User::factory()->create(['role' => 'cliente']);
+    $base = ['reason' => 'contabilidad', 'date' => '2027-02-01'];
+
+    $this->actingAs($asesor)->post(route('admin.citas.store'), $base + ['client_id' => $asesor->id, 'time' => '10:00'])
+        ->assertSessionHasErrors('client_id');
+    $this->actingAs($asesor)->post(route('admin.citas.store'), $base + ['client_id' => $cliente->id, 'time' => 'cualquier cosa'])
+        ->assertSessionHasErrors('time');
+    $this->actingAs($asesor)->post(route('admin.citas.store'), $base + ['client_id' => $cliente->id, 'time' => '10:30'])
+        ->assertSessionHasNoErrors();
+});

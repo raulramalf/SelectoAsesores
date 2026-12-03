@@ -7,16 +7,17 @@ use App\Models\Appointment;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class AppointmentController extends Controller
 {
     public function store(Request $request)
     {
         $request->validate([
-            'client_id'   => ['required', 'exists:users,id'],
+            'client_id'   => ['required', Rule::exists('users', 'id')->where('role', 'cliente')],
             'reason'      => ['required', 'in:declaracion_renta,asesoria_fiscal,contabilidad,autonomos,sociedades,consultoria'],
             'date'        => ['required', 'date'],
-            'time'        => ['required'],
+            'time'        => ['required', 'date_format:H:i'],
             'description' => ['nullable', 'string', 'max:500'],
         ]);
 

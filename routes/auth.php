@@ -67,7 +67,9 @@ Route::middleware('auth')->group(function () {
     Route::post('user/confirmed-two-factor-authentication', [TwoFactorController::class, 'confirm'])
         ->name('2fa.confirm');
 
+    // Desactivar el 2FA pide confirmar la contraseña (si alguien se queda con una sesión abierta, no puede quitarlo)
     Route::delete('user/two-factor-authentication', [TwoFactorController::class, 'disable'])
+        ->middleware('password.confirm')
         ->name('2fa.disable');
        
 });
