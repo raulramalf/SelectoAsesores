@@ -28,7 +28,7 @@ function submit() {
             <div class="login-left__overlay"></div>
             <div class="login-left__content">
                 <!-- Marca de agua decorativa: sin enlace ni texto alternativo -->
-                <img src="/favicon.ico" alt="" aria-hidden="true" class="absolute -bottom-20 -left-20 w-[600px] opacity-[0.03] pointer-events-none" />
+                <img src="/images/logo.png" alt="" aria-hidden="true" class="absolute -bottom-20 -left-20 w-[600px] opacity-[0.03] pointer-events-none" />
                 <p class="login-left__title">
                     Tu asesoría fiscal<br>
                     <em>siempre disponible</em>

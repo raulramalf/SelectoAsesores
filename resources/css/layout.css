@@ -33,4 +33,5 @@ body {
 
 body { overflow-x: hidden; }
 @layer base { *, *::before, *::after { max-width: 100%; } }
-img { max-width: 100%; height: auto; }
+/* En capa base para que las utilidades de Tailwind (h-10, w-auto…) puedan fijar el tamaño de una imagen. */
+@layer base { img { max-width: 100%; height: auto; } }

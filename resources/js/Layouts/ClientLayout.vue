@@ -54,7 +54,7 @@ const navItems = [
         <aside class="sidebar" :class="{ 'sidebar--open': sidebarOpen }">
             <div class="sidebar__header">
                 <Link href="/" class="inline-block w-fit px-2">
-                    <img src="/favicon.ico" alt="Selecto Asesores" class="h-8 w-auto" />
+                    <img src="/images/logo.png" alt="Selecto Asesores" width="420" height="441" class="h-10 w-auto" />
                 </Link>
             </div>
 

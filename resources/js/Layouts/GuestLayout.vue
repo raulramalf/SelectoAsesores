@@ -11,11 +11,11 @@ defineProps({
 </script>
 
 <template>
-    <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-[#151F2B]">
+    <div class="min-h-screen flex flex-col sm:justify-center items-center py-8 bg-[#151F2B]">
         <SeoHead />
         <header>
             <Link href="/">
-                <img src="/favicon.ico" alt="Selecto Asesores, ir al inicio" class="h-20 w-auto" />
+                <img src="/images/logo.png" alt="Selecto Asesores, ir al inicio" width="420" height="441" class="h-24 w-auto" />
             </Link>
         </header>
 

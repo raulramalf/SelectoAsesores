@@ -83,7 +83,7 @@ onUnmounted(() => {
         <header class="sx-header">
             <div class="sx-header__bar">
                 <Link :href="route('home')" class="sx-header__logo" aria-label="Selecto Asesores, inicio" @click="closeMenu">
-                    <img src="/images/logo.png" alt="Selecto Asesores" width="56" height="80" />
+                    <img src="/images/logo.png" alt="Selecto Asesores" width="420" height="441" />
                 </Link>
 
                 <nav class="sx-nav" :class="{ 'sx-nav--cerrado': panelesCerrados }" aria-label="Principal" @mousemove="reabrirPaneles" @focusin="reabrirPaneles">
@@ -174,7 +174,7 @@ onUnmounted(() => {
                 <div class="sx-footer__grid">
                     <div class="sx-footer__brand">
                         <Link :href="route('home')" aria-label="Selecto Asesores, inicio">
-                            <img src="/images/logo.png" alt="Selecto Asesores" width="56" height="80" loading="lazy" />
+                            <img src="/images/logo.png" alt="Selecto Asesores" width="420" height="441" loading="lazy" />
                         </Link>
                         <p>Asesoría fiscal y contable para autónomos y pequeños negocios. Cercana en Sevilla y el Aljarafe, online en toda España.</p>
                     </div>

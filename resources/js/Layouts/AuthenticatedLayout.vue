@@ -21,7 +21,7 @@ const showingNavigationDropdown = ref(false);
                         <div class="flex">
                             <div class="flex shrink-0 items-center">
                                 <Link :href="route('dashboard')">
-                                    <img src="/favicon.ico" alt="Selecto Asesores" class="block h-10 w-auto" />
+                                    <img src="/images/logo.png" alt="Selecto Asesores" width="420" height="441" class="block h-10 w-auto" />
                                 </Link>
                             </div>
 
