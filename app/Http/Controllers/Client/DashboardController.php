@@ -44,7 +44,7 @@ class DashboardController extends Controller
             'proxima_cita' => $proximaCita ? [
                 'id'     => $proximaCita->id,
                 'razon'  => $proximaCita->reason,
-                'fecha'  => $proximaCita->date->format('d/m/Y'),
+                'fecha'  => $proximaCita->date?->format('d/m/Y'),
                 'time'   => $proximaCita->time,
                 'estado' => $proximaCita->status,
             ] : null,
@@ -74,7 +74,7 @@ class DashboardController extends Controller
                 ->map(fn($c) => [
                     'id'          => $c->id,
                     'reason'      => $c->reason,
-                    'date'        => $c->date->format('Y-m-d'),
+                    'date'        => $c->date?->format('Y-m-d'),
                     'time'        => $c->time,
                     'status'      => $c->status ?? 'pendiente',
                     'description' => $c->description,

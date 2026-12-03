@@ -11,6 +11,16 @@ class News extends Model
         'image', 'source', 'source_url', 'slug', 'status'
     ];
 
+    /**
+     * Noticias visibles en la web pública: aprobadas y del día.
+     * La página /noticias, el menú y el sitemap usan esta misma regla.
+     */
+    public function scopeVisiblesHoy($query)
+    {
+        return $query->where('status', 'published')
+            ->whereDate('created_at', \Carbon\Carbon::today());
+    }
+
     protected function image(): \Illuminate\Database\Eloquent\Casts\Attribute
     {
         return \Illuminate\Database\Eloquent\Casts\Attribute::make(
@@ -20,12 +30,7 @@ class News extends Model
 
     private function getFallbackImage()
     {
-        $defaults = [
-            'FISCAL'    => 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800',
-            'LABORAL'   => 'https://images.unsplash.com/photo-1521791136364-758a39f3ef0c?w=800',
-            'AUTÓNOMOS' => 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800',
-        ];
-
-        return $defaults[strtoupper($this->category)] ?? 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800';
+        // Imagen propia y ligera (sin depender de servidores de terceros).
+        return '/images/noticia-default.svg';
     }
 }

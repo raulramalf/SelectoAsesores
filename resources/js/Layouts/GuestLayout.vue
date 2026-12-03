@@ -1,9 +1,11 @@
 <script setup>
+import SeoHead from '@/Components/Public/SeoHead.vue'
 import { Link } from '@inertiajs/vue3';
 </script>
 
 <template>
     <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-[#151F2B]">
+        <SeoHead />
         <div>
             <Link href="/">
                 <img src="/favicon.ico" alt="Selecto Asesores" class="h-20 w-auto" />

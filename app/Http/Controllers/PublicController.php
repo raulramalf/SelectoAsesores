@@ -25,7 +25,37 @@ class PublicController extends Controller
     {
         return Inertia::render('Public/Contact');
     }
-    
+
+    /** Landing para autónomos nuevos o que quieren orden (/autonomos). */
+    public function autonomos()
+    {
+        return Inertia::render('Public/Landing/Autonomos');
+    }
+
+    /** Landing para ecommerce y marketplaces (/ecommerce). */
+    public function ecommerce()
+    {
+        return Inertia::render('Public/Landing/Ecommerce');
+    }
+
+    /** Test de orden fiscal: el resultado se calcula en el navegador, sin pedir datos. */
+    public function testFiscal()
+    {
+        abort_unless(config('selecto.funciones.test_fiscal'), 404);
+
+        return Inertia::render('Public/Recursos/TestFiscal');
+    }
+
+    /** Calculadora de cuota y neto. Apagada hasta verificar los parámetros con el BOE. */
+    public function calculadora()
+    {
+        abort_unless(config('selecto.funciones.calculadora'), 404);
+
+        return Inertia::render('Public/Recursos/Calculadora', [
+            'ejercicio' => config('calculadora.ejercicio'),
+        ]);
+    }
+
     public function legalNotice()
     {
         return Inertia::render('Public/Legal/LegalNotice');
@@ -38,6 +68,10 @@ class PublicController extends Controller
 
     public function cookiePolicy()
     {
-        return Inertia::render('Public/Legal/CPInfo');
+        return Inertia::render('Public/Legal/CPInfo', [
+            // Nombre real de la cookie de sesión y su duración, tal y como están configurados.
+            'cookieSesion' => config('session.cookie'),
+            'minutosSesion' => (int) config('session.lifetime'),
+        ]);
     }
 }

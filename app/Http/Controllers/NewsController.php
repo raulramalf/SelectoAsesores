@@ -13,8 +13,7 @@ class NewsController extends Controller
     public function index()
     {
         return Inertia::render('Public/News', [
-            'noticias' => News::where('status', 'published')
-                ->whereDate('created_at', Carbon::today())
+            'noticias' => News::visiblesHoy()
                 ->orderByDesc('created_at')
                 ->get()
         ]);

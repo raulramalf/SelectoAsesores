@@ -1,4 +1,5 @@
 <script setup>
+import SeoHead from '@/Components/Public/SeoHead.vue'
 import { Link, usePage, router } from '@inertiajs/vue3'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 
@@ -41,6 +42,7 @@ const navItems = [
 
 <template>
     <div class="dashboard-layout">
+        <SeoHead />
 
         <div
             class="sidebar-overlay"

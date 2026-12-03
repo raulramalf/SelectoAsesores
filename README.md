@@ -1,59 +1,255 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Selecto Asesores · web y área de clientes
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Web pública y área privada de **Selecto Asesores** (asesoría fiscal y contable para autónomos y pequeños negocios).
+Hecha con **Laravel 12 + Inertia + Vue 3 + Vite + Tailwind 4**.
 
-## About Laravel
+> Esta versión incorpora las mejoras de la *Auditoría web y conversión de Selecto Asesores* (12/11/2026) y el *Aviso legal*.
+> El resumen de lo que se ha hecho, y de lo que queda pendiente de una decisión tuya, está en
+> [`docs/ACTUALIZACION-AUDITORIA.md`](docs/ACTUALIZACION-AUDITORIA.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Qué necesitas en Windows
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Programa | Versión | Para qué | Dónde |
+|---|---|---|---|
+| **PHP** | **8.4 o superior** | Ejecutar Laravel | <https://windows.php.net/download> (o Laragon) |
+| **Composer** | 2.x | Dependencias de PHP | <https://getcomposer.org/download/> |
+| **Node.js** | 20 o superior (recomendado LTS) | Compilar el frontend | <https://nodejs.org> |
+| **Git** | cualquiera | Descargar el código (opcional si usas el ZIP) | <https://git-scm.com> |
 
-## Learning Laravel
+**Opción más cómoda: [Laragon](https://laragon.org) (edición Full).** Incluye PHP, Composer, Node.js y Git ya configurados. Asegúrate de que la versión de PHP activa es la 8.4 o superior (Laragon permite añadir otras versiones de PHP desde su menú). Abre la terminal desde Laragon («Terminal») y los comandos de abajo funcionarán tal cual.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Extensiones de PHP necesarias (casi siempre ya activas): `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip`, `tokenizer`, `xml`, `ctype`. Para comprobarlo:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+php -v
+php -m
+```
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## 2. Descargar la web
 
-### Premium Partners
+**Con Git (recomendado):**
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+git clone https://github.com/raulramalf/SelectoAsesores.git
+cd SelectoAsesores
+git checkout claude/bold-bardeen-t0a0dc
+```
 
-## Contributing
+> La rama `claude/bold-bardeen-t0a0dc` contiene esta actualización. Cuando la fusiones con `main`, basta con `git clone` y ya.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Sin Git:** en GitHub, entra en el repositorio, elige la rama `claude/bold-bardeen-t0a0dc`, pulsa **Code → Download ZIP**, descomprime y abre una terminal dentro de la carpeta.
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 3. Instalar en local (una sola vez)
 
-## Security Vulnerabilities
+### Opción A: automática
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Haz doble clic en **`instalar-windows.bat`**. Comprueba los requisitos, crea el `.env`, instala las dependencias, prepara la base de datos SQLite con los usuarios de prueba y compila la web.
 
-## License
+### Opción B: a mano (PowerShell o CMD)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+copy .env.example .env
+composer install
+php artisan key:generate
+type nul > database\database.sqlite
+php artisan migrate --force
+php artisan db:seed --force
+npm install
+npm run build
+```
+
+> En PowerShell, si `npm` da un error de «la ejecución de scripts está deshabilitada», usa CMD o ejecuta una vez
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+---
+
+## 4. Arrancar la web en local
+
+### Opción A: automática
+
+Doble clic en **`iniciar-windows.bat`**. Abre <http://127.0.0.1:8000> en tu navegador.
+
+### Opción B: a mano
+
+```bash
+php artisan serve
+```
+
+Y abre <http://127.0.0.1:8000>.
+
+### Modo desarrollo (si vas a tocar el código)
+
+Necesitas **dos terminales**, una para cada comando:
+
+```bash
+php artisan serve
+```
+
+```bash
+npm run dev
+```
+
+> En Windows **no uses `composer run dev`**: lanza a la vez cuatro procesos y uno de ellos (`pail`) necesita una extensión de PHP (`pcntl`) que Windows no tiene.
+> Cuando termines, cierra `npm run dev` y, si la web sale en blanco, ejecuta `npm run build` (o borra el fichero `public\hot`).
+
+### Direcciones útiles
+
+| Qué | URL |
+|---|---|
+| Portada | <http://127.0.0.1:8000/> |
+| Autónomos / Ecommerce | `/autonomos` · `/ecommerce` |
+| Servicios y precios | `/servicios` |
+| Cuéntanos tu caso (reserva) | `/reserva` |
+| Test de orden fiscal | `/test-orden-fiscal` |
+| Calculadora de autónomo | `/calculadora-autonomos` (solo si `SELECTO_CALCULADORA=true`) |
+| Aviso legal · privacidad · cookies | `/aviso-legal` · `/politica-de-privacidad` · `/politica-de-cookies` |
+| Acceso clientes / asesor | `/login` |
+| `sitemap.xml` y `robots.txt` | `/sitemap.xml` · `/robots.txt` |
+
+### Usuarios de prueba (solo en local)
+
+Los crea `php artisan db:seed`:
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| Asesor | `asesor@selecto.com` | `admin1234` |
+| Cliente | `cliente@gmail.com` | `cliente1234` |
+
+**No uses estos usuarios en producción.** Crea los reales desde el panel de asesor y elimina los de prueba.
+
+### Dónde caen los mensajes en local
+
+Con `MAIL_MAILER=log` (valor por defecto) los avisos por email de cada solicitud no se envían: se escriben en `storage/logs/laravel.log`. Las solicitudes quedan guardadas igualmente en la base de datos (tablas `appointments` y `contact_messages`).
+
+---
+
+## 5. Pruebas automáticas
+
+```bash
+php artisan test
+npm run test:js
+```
+
+* `php artisan test` (Pest): SEO (títulos y descripciones únicos), páginas públicas, formularios, calculadora y utilidades.
+* `npm run test:js`: lógica del test de orden fiscal (semáforo, prioridades y acciones).
+
+---
+
+## 6. Cambiar textos, datos y precios
+
+| Qué quieres cambiar | Dónde |
+|---|---|
+| Teléfono, email, titular, precios, oferta, interruptores | **`config/selecto.php`** (y el fichero `.env`) |
+| Title y description de cada página | `app/Support/Seo.php` |
+| Textos de portada y landings | `resources/js/Pages/Public/` y `resources/js/Components/Public/` |
+| Textos legales | `resources/js/Pages/Public/Legal/` (cambia la fecha con `SELECTO_LEGAL_ACTUALIZADO`) |
+| Parámetros de la calculadora (cuotas, IRPF) | `config/calculadora.php` |
+| Preguntas del test de orden fiscal | `resources/js/data/diagnostico.js` (y `npm run test:js`) |
+
+Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`):
+
+| Variable | Efecto |
+|---|---|
+| `SELECTO_INSTAGRAM`, `SELECTO_LINKEDIN` | Se muestran en el pie **solo** si pones una URL real |
+| `SELECTO_FUNDADOR_FOTO`, `SELECTO_FUNDADOR_FORMACION` | Foto (ruta en `public/`) y formación (solo si es acreditable) |
+| `SELECTO_OFERTA_ACTIVA/PRECIO/MESES/HASTA/CONDICIONES` | Oferta de lanzamiento: solo se publica con condiciones y fecha de fin vigente |
+| `SELECTO_TEST_FISCAL` | Activa/desactiva el test de orden fiscal |
+| `SELECTO_CALCULADORA` | Activa la calculadora (**en producción, `false` hasta verificar los parámetros**) |
+| `SELECTO_AVISOS_EMAIL` | Quién recibe el aviso de cada solicitud nueva |
+| `ANALITICA_PROVEEDOR/DOMINIO/SCRIPT` | Analítica sin cookies (Plausible o Umami) |
+
+---
+
+## 7. Publicar en el servidor (producción)
+
+Requisitos del hosting: **PHP 8.4+**, Composer y Node.js (o compilar en tu PC y subir `public/build`), con el **document root apuntando a `public/`**.
+
+1. Sube el código y crea el `.env` de producción a partir de `.env.example` con, como mínimo:
+
+   ```ini
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://www.selectoasesores.es
+   MAIL_MAILER=smtp          # y MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS
+   SELECTO_CALCULADORA=false # hasta verificar los parámetros (sección 8)
+   ```
+
+   `APP_URL` importa: se usa en el *canonical*, el sitemap y el aviso legal.
+2. Instala y prepara:
+
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   php artisan key:generate --force   # solo la primera vez
+   php artisan migrate --force
+   php artisan storage:link
+   npm ci && npm run build            # o sube public/build ya compilado
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
+   ```
+3. Da permisos de escritura a `storage/` y `bootstrap/cache/`.
+4. Activa HTTPS (certificado) y comprueba <https://www.selectoasesores.es/sitemap.xml> y `/robots.txt`.
+5. Envíate a ti mismo una solicitud desde `/reserva` y comprueba que llega el aviso por email.
+6. Registra el sitio en Google Search Console y envía el `sitemap.xml`.
+
+La base de datos por defecto es SQLite (un fichero en `database/`). Para MySQL o PostgreSQL cambia las variables `DB_*` del `.env` (la consulta de analíticas que antes solo funcionaba en PostgreSQL se ha hecho portable; el resto del código no se ha probado en esos motores en esta actualización).
+
+### Docker (opcional)
+
+El repositorio conserva su `docker-compose.yml` (PHP-FPM, Nginx, PostgreSQL, Redis, Node y n8n). **No se ha tocado ni probado en esta actualización.** Ten en cuenta que contiene credenciales de base de datos escritas a mano: cámbialas antes de usarlo fuera de tu PC.
+
+---
+
+## 8. Antes de publicar: decisiones que son tuyas
+
+Resumen (detalle en [`docs/ACTUALIZACION-AUDITORIA.md`](docs/ACTUALIZACION-AUDITORIA.md)):
+
+* **Calculadora:** déjala apagada en producción hasta contrastar con el BOE/AEAT los parámetros marcados como pendientes en `config/calculadora.php` (tarifa plana, escala IRPF de Andalucía y mínimos personales; el tipo de cotización y los 15 tramos, confirmarlos también).
+* **Textos legales:** la política de privacidad y la de cookies se han redactado a partir de los datos del Aviso legal. Que las revise quien firma los textos legales (plazos de conservación, proveedores, etc.).
+* **Foto y titulación** de quien da la cara: añádelas solo si puedes acreditarlas.
+* **Oferta de lanzamiento:** si la quieres, redacta condiciones y fecha de fin y actívala en el `.env`. No hay precio tachado ni «plazas limitadas».
+* **Precios de empresas (200 €) y particulares (30 €):** se han mantenido los que ya figuraban en la web. Confírmalos.
+* **Redes sociales:** no se enseñan hasta que haya una URL real.
+* **Analítica:** elige Plausible o Umami (sin cookies, no requiere banner) y rellena `ANALITICA_*`.
+
+---
+
+## 9. Solución de problemas (Windows)
+
+| Síntoma | Qué hacer |
+|---|---|
+| `composer install` dice que PHP no cumple el requisito | Necesitas PHP 8.4+. Comprueba con `php -v` que no usa otra instalación antigua (`where php`). |
+| `could not find driver` | Activa `pdo_sqlite` y `sqlite3` en `php.ini` (quita el `;` de `extension=pdo_sqlite` y `extension=sqlite3`). |
+| La web sale en blanco o «Vite manifest not found» | Ejecuta `npm run build`. Si existe `public\hot`, bórralo. |
+| `The stream or file "storage/logs/laravel.log" could not be opened` | Revisa los permisos de `storage` y `bootstrap\cache`. |
+| El puerto 8000 está ocupado | `php artisan serve --port=8001` |
+| `npm` bloqueado en PowerShell | Usa CMD, o `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
+| Cambié `.env` y no se nota | `php artisan config:clear` |
+| `composer run dev` falla | Es normal en Windows (ver sección 4): usa dos terminales. |
+
+---
+
+## 10. Estructura relevante
+
+```
+app/Support/Seo.php            Title, description, canonical y sitemap de cada página
+app/Support/Leads.php          Motivos del formulario y validación «teléfono o email»
+app/Services/CalculadoraAutonomo.php   Cálculo de cuota, IRPF y neto (sin dependencias del framework)
+app/Http/Controllers/          Públicos, recursos (test/calculadora), reserva, contacto, SEO
+config/selecto.php             Datos del negocio, precios, oferta e interruptores (fuente única)
+config/calculadora.php         Parámetros de la calculadora y estado de verificación
+resources/js/Pages/Public/     Páginas de la web (portada, landings, recursos, textos legales)
+resources/js/Components/Public Piezas reutilizables (formulario, FAQ, perfil, privacidad…)
+resources/js/analytics.js      Eventos de analítica sin cookies (sin datos personales)
+resources/js/data/diagnostico.js   Preguntas y puntuación del test de orden fiscal
+tests/                         Pest (PHP) y node:test (JavaScript)
+docs/ACTUALIZACION-AUDITORIA.md    Qué se hizo según la auditoría y qué queda pendiente
+```
+
+---
+
+*Contenido informativo: los resultados del test y de la calculadora son orientativos y no sustituyen el análisis de un caso concreto.*

@@ -25,6 +25,8 @@ const razonesLabel = {
     asesoria_fiscal:   'Asesoría Fiscal',
     contabilidad:      'Contabilidad',
     autonomos:         'Autónomos',
+    empezar_autonomo: 'Empezar como autónomo',
+    ecommerce:         'Ecommerce / vendo online',
     sociedades:        'Sociedades',
     consultoria:       'Consultoría',
 }

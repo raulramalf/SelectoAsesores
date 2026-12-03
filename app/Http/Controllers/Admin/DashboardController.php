@@ -122,23 +122,23 @@ class DashboardController extends Controller
         $anio = $request->get('anio', now()->year);
         $meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
+        // Se agrupa por mes en PHP (no con EXTRACT) para que funcione igual en SQLite, MySQL y PostgreSQL.
         $clientesPorMes = User::where('role', 'cliente')
             ->whereYear('created_at', $anio)
-            ->selectRaw('EXTRACT(MONTH FROM created_at) as mes, COUNT(*) as total')
-            ->groupBy('mes')->orderBy('mes')->get()->keyBy('mes');
-
-        $clientesData = collect(range(1, 12))->map(fn($m) => $clientesPorMes->get($m)?->total ?? 0);
+            ->get(['created_at'])
+            ->countBy(fn ($u) => (int) $u->created_at->format('n'));
 
         $citasCompletadas = Appointment::whereYear('date', $anio)->where('status', 'completada')
-            ->selectRaw('EXTRACT(MONTH FROM date) as mes, COUNT(*) as total')
-            ->groupBy('mes')->get()->keyBy('mes');
+            ->get(['date'])
+            ->countBy(fn ($c) => (int) $c->date->format('n'));
 
         $citasCanceladas = Appointment::whereYear('date', $anio)->where('status', 'cancelada')
-            ->selectRaw('EXTRACT(MONTH FROM date) as mes, COUNT(*) as total')
-            ->groupBy('mes')->get()->keyBy('mes');
+            ->get(['date'])
+            ->countBy(fn ($c) => (int) $c->date->format('n'));
 
-        $completadasData = collect(range(1, 12))->map(fn($m) => $citasCompletadas->get($m)?->total ?? 0);
-        $canceladasData  = collect(range(1, 12))->map(fn($m) => $citasCanceladas->get($m)?->total ?? 0);
+        $clientesData    = collect(range(1, 12))->map(fn ($m) => $clientesPorMes->get($m, 0));
+        $completadasData = collect(range(1, 12))->map(fn ($m) => $citasCompletadas->get($m, 0));
+        $canceladasData  = collect(range(1, 12))->map(fn ($m) => $citasCanceladas->get($m, 0));
 
         $servicios = Appointment::whereYear('date', $anio)
             ->selectRaw('reason, COUNT(*) as total')

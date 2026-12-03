@@ -1,87 +1,155 @@
 <script setup>
-import PublicLayout from '@/Layouts/PublicLayout.vue'
-import { Link } from '@inertiajs/vue3'
-import '@/../../resources/css/legal.css'
+// Política de privacidad (RGPD y LOPDGDD). Los datos del responsable salen de config/selecto.php.
+// Borrador redactado a partir de los datos del Aviso legal: conviene que la revise quien firma los textos legales.
+import { Link, usePage } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import LegalPage from '@/Components/Public/LegalPage.vue'
+
+const selecto = computed(() => usePage().props.selecto)
+const titular = computed(() => selecto.value.titular)
+const contacto = computed(() => selecto.value.contacto)
+const analiticaActiva = computed(() => !!selecto.value.analitica)
 
 const derechos = [
-    { icono: '◎', titulo: 'Acceso', desc: 'Consulta en cualquier momento qué datos tuyos conservamos en nuestros sistemas.' },
-    { icono: '◈', titulo: 'Rectificación', desc: 'Corrige datos inexactos o incompletos de forma inmediata.' },
-    { icono: '◉', titulo: 'Supresión', desc: 'Solicita la eliminación de tus datos cuando ya no sean necesarios.' },
-    { icono: '◑', titulo: 'Limitación', desc: 'Restringe el tratamiento de tus datos en determinadas circunstancias.' },
-    { icono: '◐', titulo: 'Portabilidad', desc: 'Recibe tus datos en formato estructurado para trasladarlos a otro proveedor.' },
-    { icono: '◒', titulo: 'Oposición', desc: 'Oponte al tratamiento de tus datos en cualquier momento.' },
+    { titulo: 'Acceso', desc: 'Saber qué datos tuyos tratamos y para qué.' },
+    { titulo: 'Rectificación', desc: 'Corregir datos inexactos o incompletos.' },
+    { titulo: 'Supresión', desc: 'Pedir que borremos tus datos cuando ya no sean necesarios.' },
+    { titulo: 'Limitación', desc: 'Pedir que solo los conservemos, sin usarlos, en ciertos casos.' },
+    { titulo: 'Portabilidad', desc: 'Recibir tus datos en un formato estructurado para llevarlos a otro proveedor.' },
+    { titulo: 'Oposición', desc: 'Oponerte al tratamiento de tus datos en determinadas circunstancias.' },
 ]
 </script>
 
 <template>
-    <PublicLayout title="Política de Privacidad">
-        <div class="legal-page">
+    <LegalPage etiqueta="Protección de datos" titulo="Política de" destacado="privacidad"
+        descripcion="Qué datos tratamos, para qué, durante cuánto tiempo y cómo ejercer tus derechos (RGPD y LOPDGDD)">
 
-            <!-- HERO -->
-            <header class="legal-hero">
-                <div class="legal-hero__bg"></div>
-                <div class="legal-hero__content">
-                    <span class="legal-tag">Protocolo de Confidencialidad</span>
-                    <h1 class="legal-title">Protección de <em>Datos</em></h1>
-                    <p class="legal-hero__desc">Cumplimiento RGPD y LOPDGDD — Tu información fiscal, siempre protegida</p>
-                </div>
-            </header>
+        <article class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">01</span>Responsable del tratamiento</h2>
+            <dl class="legal-dl">
+                <dt>Responsable</dt><dd>{{ titular.nombre }}, {{ titular.forma }} (nombre comercial {{ titular.nombre_comercial }}).</dd>
+                <dt>NIF</dt><dd>{{ titular.nif }}.</dd>
+                <dt>Domicilio</dt><dd>{{ titular.domicilio }}</dd>
+                <dt>Contacto</dt>
+                <dd>
+                    <a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a> ·
+                    <a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a>
+                </dd>
+            </dl>
+            <p>
+                Tratamos tus datos conforme al Reglamento (UE) 2016/679 (RGPD) y a la Ley Orgánica 3/2018 (LOPDGDD).
+                Esta política complementa el <Link :href="route('legal.notice')">Aviso legal</Link>.
+            </p>
+        </article>
 
-            <!-- CONTENIDO -->
-            <div class="legal-wrapper">
-                <div class="legal-card">
+        <article class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">02</span>Qué datos tratamos, para qué y con qué base jurídica</h2>
+            <div class="legal-table-wrap">
+                <table class="legal-table">
+                    <thead>
+                        <tr><th>Cuándo</th><th>Datos</th><th>Finalidad</th><th>Base jurídica</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Formulario «Cuéntanos tu caso» (reserva) y formulario de contacto</td>
+                            <td>Nombre, teléfono o email, motivo de la consulta, tipo de actividad, fecha preferida y mensaje (los dos últimos, si los indicas), y la página desde la que escribes.</td>
+                            <td>Responder a tu solicitud y, si lo pides, preparar una primera consulta.</td>
+                            <td>Tu consentimiento (art. 6.1.a RGPD) y la aplicación de medidas precontractuales a petición tuya (art. 6.1.b).</td>
+                        </tr>
+                        <tr>
+                            <td>Test de orden fiscal y calculadora, <strong>solo si decides dejarnos tus datos</strong></td>
+                            <td>Nombre, teléfono o email y un resumen del resultado que acabas de ver.</td>
+                            <td>Contactarte para comentar tu resultado.</td>
+                            <td>Tu consentimiento (art. 6.1.a RGPD), que das con una casilla propia.</td>
+                        </tr>
+                        <tr>
+                            <td>Contratación y prestación del servicio</td>
+                            <td>Datos de identificación, de contacto, fiscales, contables y la documentación que nos entregas para el encargo.</td>
+                            <td>Prestar el servicio de asesoría que contratas y gestionar la relación con el cliente.</td>
+                            <td>Ejecución del contrato (art. 6.1.b RGPD).</td>
+                        </tr>
+                        <tr>
+                            <td>Obligaciones legales</td>
+                            <td>Datos fiscales, contables y de facturación.</td>
+                            <td>Cumplir las obligaciones fiscales, contables y mercantiles del Titular.</td>
+                            <td>Obligación legal (art. 6.1.c RGPD).</td>
+                        </tr>
+                        <tr v-if="analiticaActiva">
+                            <td>Navegación por esta web</td>
+                            <td>Estadísticas agregadas de visitas y de uso de los botones y formularios, sin cookies y sin datos que te identifiquen.</td>
+                            <td>Saber qué páginas funcionan y mejorar la web.</td>
+                            <td>Interés legítimo (art. 6.1.f RGPD).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                Los campos marcados con asterisco (*) son necesarios para poder atender tu solicitud. Si no los facilitas, no podremos hacerlo.
+                No pedimos datos que no necesitemos para responderte.
+            </p>
+        </article>
 
-                    <article class="legal-article">
-                        <h2 class="legal-article-title">
-                            <span class="legal-article-num">01</span>
-                            Compromiso RGPD
-                        </h2>
-                        <p>En Selecto Asesores, la seguridad de la información fiscal y contable de nuestros clientes es el activo más valioso. Cumplimos rigurosamente con el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD).</p>
-                        <p>Cada fragmento de información que usted sube a nuestro panel de control es tratado bajo cifrado de extremo a extremo, garantizando que solo su asesor asignado tenga acceso a la documentación sensible.</p>
-                    </article>
+        <article class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">03</span>Durante cuánto tiempo conservamos tus datos</h2>
+            <ul>
+                <li><strong>Solicitudes que no llegan a contratación:</strong> el tiempo necesario para atenderlas y, como máximo, doce meses desde el último contacto, salvo que nos pidas que los borremos antes.</li>
+                <li><strong>Clientes:</strong> mientras dure la relación profesional y, después, durante los plazos legales aplicables (con carácter general, cuatro años en materia tributaria y seis en materia mercantil), bloqueados y solo para atender posibles responsabilidades.</li>
+                <li><strong>Consentimiento:</strong> puedes retirarlo cuando quieras; no afecta a lo ya tratado antes de retirarlo.</li>
+            </ul>
+        </article>
 
-                    <article class="legal-article">
-                        <h2 class="legal-article-title">
-                            <span class="legal-article-num">02</span>
-                            Gestión de Documentación Tributaria
-                        </h2>
-                        <p>La finalidad principal del tratamiento de sus datos es la correcta ejecución de los servicios de asesoría contratados: presentación de trimestrales de IVA, modelos de IRPF, Impuesto de Sociedades y gestiones ante la Seguridad Social.</p>
-                        <p>Sus datos <strong>nunca serán cedidos a terceros con fines publicitarios</strong>. Su información solo viaja hacia los servidores seguros de la Agencia Tributaria o por requerimiento legal expreso.</p>
-                    </article>
+        <article class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">04</span>A quién comunicamos tus datos</h2>
+            <p>
+                No cedemos tus datos a terceros para fines publicitarios ni los vendemos. Solo los comunicamos cuando hay una obligación
+                legal o cuando es necesario para el encargo que nos haces (por ejemplo, para presentar un impuesto ante la Agencia Tributaria
+                o la Seguridad Social en tu nombre).
+            </p>
+            <p>
+                Para prestar el servicio utilizamos proveedores tecnológicos (alojamiento web y correo electrónico) que acceden a los datos
+                solo por cuenta del Titular y bajo contrato de encargado del tratamiento. Si algún proveedor implicara una transferencia
+                fuera del Espacio Económico Europeo, se haría con las garantías que exige el RGPD.
+            </p>
+        </article>
 
-                    <article class="legal-article">
-                        <h2 class="legal-article-title">
-                            <span class="legal-article-num">03</span>
-                            Tus Derechos
-                        </h2>
-                        <p>Usted mantiene el control total sobre su huella digital en Selecto Asesores. Puede ejercer cualquiera de los siguientes derechos en cualquier momento:</p>
-
-                        <!-- Grid de derechos -->
-                        <div class="privacy-rights-grid">
-                            <div v-for="d in derechos" :key="d.titulo" class="privacy-right-card">
-                                <span class="privacy-right-icon">{{ d.icono }}</span>
-                                <h4>{{ d.titulo }}</h4>
-                                <p>{{ d.desc }}</p>
-                            </div>
-                        </div>
-
-                        <div class="legal-highlight">
-                            <span class="legal-highlight__icon">✉</span>
-                            <p>Para ejercer tus derechos, envía un email a <strong>info@selectoasesores.com</strong> acreditando tu identidad. Nos comprometemos a responder en un plazo máximo de <strong>48 horas laborales</strong>.</p>
-                        </div>
-                    </article>
-
-                </div>
-
-                <!-- CTA -->
-                <div class="legal-cta">
-                    <p class="legal-cta__text">¿Prefieres hablar directamente con nosotros?</p>
-                    <Link :href="route('contacto')" class="legal-cta__btn">
-                        Hablar con un asesor personal
-                    </Link>
+        <article class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">05</span>Tus derechos</h2>
+            <p>Puedes ejercer en cualquier momento los siguientes derechos, así como retirar el consentimiento que nos hayas dado:</p>
+            <div class="privacy-rights-grid">
+                <div v-for="d in derechos" :key="d.titulo" class="privacy-right-card">
+                    <h4>{{ d.titulo }}</h4>
+                    <p>{{ d.desc }}</p>
                 </div>
             </div>
+            <div class="legal-highlight">
+                <span class="legal-highlight__icon">✉</span>
+                <p>
+                    Escribe a <a :href="`mailto:${contacto.email}`"><strong>{{ contacto.email }}</strong></a> indicando el derecho que quieres
+                    ejercer y acreditando tu identidad. Te responderemos en el plazo máximo de <strong>un mes</strong> desde que recibamos
+                    tu solicitud (art. 12 RGPD).
+                </p>
+            </div>
+            <p>
+                Si consideras que no hemos tratado tus datos correctamente, puedes presentar una reclamación ante la Agencia Española de
+                Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">www.aepd.es</a>).
+            </p>
+        </article>
 
-        </div>
-    </PublicLayout>
+        <article class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">06</span>Seguridad</h2>
+            <p>
+                Aplicamos medidas técnicas y organizativas razonables para proteger tus datos frente a accesos no autorizados, pérdida o
+                alteración, como el acceso restringido por usuario y contraseña al área de clientes y la conexión segura (HTTPS).
+                Ningún sistema es infalible; si se produjera una brecha que afectara a tus derechos, te lo comunicaríamos como exige la ley.
+            </p>
+        </article>
+
+        <article class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">07</span>Cookies</h2>
+            <p>
+                Información sobre las cookies de este sitio en la <Link :href="route('cookie.policy')">Política de Cookies</Link>.
+            </p>
+        </article>
+
+    </LegalPage>
 </template>

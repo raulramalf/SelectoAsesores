@@ -19,8 +19,8 @@ const noticiasFiltradas = computed(() => props.noticias.filter(n => {
 
         <section class="news-hero">
             <div style="position:absolute;inset:0;">
-                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1600&q=80"
-                     alt="noticias" style="width:100%;height:100%;object-fit:cover;object-position:center top;filter:grayscale(25%);">
+                <img src="/images/hero.svg" alt="" aria-hidden="true"
+                     style="width:100%;height:100%;object-fit:cover;object-position:center top;">
             </div>
             <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,31,43,.5) 0%,rgba(21,31,43,.92) 100%);"></div>
             <div class="news-hero__content">
@@ -89,8 +89,8 @@ const noticiasFiltradas = computed(() => props.noticias.filter(n => {
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
                     </svg>
                 </div>
-                <h3 style="font-family:'Instrument Serif',serif;font-size:22px;font-weight:400;color:#fff;margin-bottom:10px;">Noticias en camino</h3>
-                <p style="font-size:13px;color:#6a7a9a;line-height:1.75;">Pronto encontrarás aquí las últimas novedades fiscales, actualizadas automáticamente cada día.</p>
+                <h3 style="font-family:'Instrument Serif',serif;font-size:22px;font-weight:400;color:#fff;margin-bottom:10px;">Sin novedades por ahora</h3>
+                <p style="font-size:13px;color:#6a7a9a;line-height:1.75;">Todavía no hemos publicado novedades revisadas. Cuando las haya, las verás aquí.</p>
             </div>
         </section>
 

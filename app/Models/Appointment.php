@@ -17,10 +17,17 @@ class Appointment extends Model
         'time',
         'status',
         'description',
+        'origin',
+        'activity_type',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'consent_at',
     ];
 
     protected $casts = [
-        'date' => 'date',
+        'date'       => 'date',
+        'consent_at' => 'datetime',
     ];
 
     public function client()

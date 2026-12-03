@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ContactMessage;
+use App\Services\AvisoSolicitud;
+use App\Services\CalculadoraAutonomo;
+use App\Support\Leads;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Endpoints JSON de los recursos gratuitos (test de orden fiscal y calculadora).
+ * El resultado de ambos se ve SIN dejar datos; el formulario posterior es opcional.
+ */
+class RecursoController extends Controller
+{
+    private const RECURSOS = [
+        'diagnostico' => 'Test de orden fiscal',
+        'calculadora' => 'Calculadora de autónomo',
+    ];
+
+    /** Calcula cuota, IRPF y neto. No guarda nada. */
+    public function calcular(Request $request): JsonResponse
+    {
+        abort_unless(config('selecto.funciones.calculadora'), 404);
+
+        $datos = $request->validate([
+            'ingresos'     => ['required', 'numeric', 'min:0', 'max:5000000'],
+            'gastos'       => ['required', 'numeric', 'min:0', 'max:5000000'],
+            'tarifa_plana' => ['nullable', 'boolean'],
+        ], [
+            'ingresos.required' => 'Indica tus ingresos anuales previstos.',
+            'ingresos.numeric'  => 'Los ingresos deben ser un número.',
+            'gastos.required'   => 'Indica tus gastos deducibles anuales (0 si no tienes).',
+            'gastos.numeric'    => 'Los gastos deben ser un número.',
+        ]);
+
+        $resultado = CalculadoraAutonomo::desdeConfig()->calcular(
+            (float) $datos['ingresos'],
+            (float) $datos['gastos'],
+            (bool) ($datos['tarifa_plana'] ?? false),
+        );
+
+        return response()->json($resultado);
+    }
+
+    /**
+     * Formulario opcional tras ver el resultado: «Recibe este cálculo y revisamos tu caso».
+     * Guarda el lead con su origen y avisa por email. El consentimiento de contacto es
+     * una casilla propia, sin marcar de inicio.
+     */
+    public function lead(Request $request): JsonResponse
+    {
+        $datos = $request->validate([
+            'recurso'      => ['required', Rule::in(array_keys(self::RECURSOS))],
+            'name'         => ['required', 'string', 'max:100'],
+            'contact'      => ['required', 'string', 'max:150', Leads::reglaContacto()],
+            'consent'      => ['accepted'],
+            'resumen'      => ['nullable', 'string', 'max:1500'],
+            'utm_source'   => ['nullable', 'string', 'max:100'],
+            'utm_medium'   => ['nullable', 'string', 'max:100'],
+            'utm_campaign' => ['nullable', 'string', 'max:100'],
+        ], [
+            'name.required'    => 'Dinos tu nombre.',
+            'contact.required' => 'Indica un teléfono o un email para poder escribirte.',
+            'consent.accepted' => 'Marca la casilla para que podamos contactarte con tu resultado.',
+        ]);
+
+        $contacto = Leads::separarContacto($datos['contact']);
+        $titulo = self::RECURSOS[$datos['recurso']];
+
+        ContactMessage::create([
+            'name'         => $datos['name'],
+            'email'        => $contacto['email'],
+            'phone'        => $contacto['phone'],
+            'subject'      => $titulo,
+            'message'      => $datos['resumen'] ?: 'Sin resumen del resultado.',
+            'origin'       => $datos['recurso'],
+            'utm_source'   => $datos['utm_source'] ?? null,
+            'utm_medium'   => $datos['utm_medium'] ?? null,
+            'utm_campaign' => $datos['utm_campaign'] ?? null,
+            'consent_at'   => now(),
+        ]);
+
+        AvisoSolicitud::enviar([
+            'tipo'           => $titulo,
+            'origen'         => $datos['recurso'],
+            'nombre'         => $datos['name'],
+            'telefono'       => $contacto['phone'],
+            'email'          => $contacto['email'],
+            'motivo'         => $titulo,
+            'mensaje'        => $datos['resumen'] ?? null,
+            'utm'            => AvisoSolicitud::resumenUtm(
+                $datos['utm_source'] ?? null,
+                $datos['utm_medium'] ?? null,
+                $datos['utm_campaign'] ?? null,
+            ),
+            'consentimiento' => now('Europe/Madrid')->format('d/m/Y H:i'),
+        ]);
+
+        return response()->json(['ok' => true], 201);
+    }
+}

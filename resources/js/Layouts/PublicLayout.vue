@@ -1,8 +1,21 @@
 <script setup>
-import { Link, Head, usePage } from '@inertiajs/vue3'
+import { Link, usePage } from '@inertiajs/vue3'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
+import SeoHead from '@/Components/Public/SeoHead.vue'
+import CtaLink from '@/Components/Public/CtaLink.vue'
+
 const page = usePage()
 const user = computed(() => page.props.auth?.user)
+const selecto = computed(() => page.props.selecto)
+const contacto = computed(() => selecto.value.contacto)
+const funciones = computed(() => selecto.value.funciones)
+const anio = new Date().getFullYear()
+
+// Mensaje ya escrito del botón flotante de WhatsApp
+const whatsappUrl = computed(() =>
+    `https://wa.me/${contacto.value.whatsapp}?text=` +
+    encodeURIComponent('Hola, me gustaría obtener información sobre sus servicios de asesoría.')
+)
 
 const menuOpen = ref(false)
 function toggleMenu() {
@@ -19,21 +32,20 @@ onUnmounted(() => { window.removeEventListener('resize', onResize); document.bod
 </script>
 
 <template>
-    <Head>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inria+Serif:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    </Head>
+    <SeoHead />
 
     <div>
         <nav class="nav">
             <Link :href="route('home')" class="flex items-center">
-                <img src="/favicon.ico" alt="Selecto Asesores" class="h-20 w-auto" />
+                <img src="/images/logo.png" alt="Selecto Asesores" width="56" height="80" class="h-20 w-auto" />
             </Link>
             <ul class="nav__links">
                 <li><Link href="/">Inicio</Link></li>
                 <li><Link href="/servicios">Servicios</Link></li>
+                <li><Link href="/autonomos">Autónomos</Link></li>
+                <li><Link href="/ecommerce">Ecommerce</Link></li>
                 <li><Link href="/nosotros">Nosotros</Link></li>
-                <li><Link href="/noticias">Noticias</Link></li>
+                <li v-if="funciones.noticias"><Link href="/noticias">Noticias</Link></li>
                 <li><Link href="/contacto">Contacto</Link></li>
             </ul>
             <div class="nav__right">
@@ -52,8 +64,8 @@ onUnmounted(() => { window.removeEventListener('resize', onResize); document.bod
                         </svg>
                         Acceder
                     </Link>
-                    <Link href="/reserva" class="nav__cta">Reservar cita</Link>
                 </template>
+                <CtaLink posicion="cabecera" class="nav__cta" />
             </div>
 
             <button
@@ -69,17 +81,16 @@ onUnmounted(() => { window.removeEventListener('resize', onResize); document.bod
         <div class="nav__mobile-menu" :class="{ 'nav__mobile-menu--open': menuOpen }">
             <Link href="/" class="nav__mobile-link" @click="closeMenu">Inicio</Link>
             <Link href="/servicios" class="nav__mobile-link" @click="closeMenu">Servicios</Link>
+            <Link href="/autonomos" class="nav__mobile-link" @click="closeMenu">Autónomos</Link>
+            <Link href="/ecommerce" class="nav__mobile-link" @click="closeMenu">Ecommerce</Link>
             <Link href="/nosotros" class="nav__mobile-link" @click="closeMenu">Nosotros</Link>
-            <Link href="/noticias" class="nav__mobile-link" @click="closeMenu">Noticias</Link>
+            <Link v-if="funciones.noticias" href="/noticias" class="nav__mobile-link" @click="closeMenu">Noticias</Link>
             <Link href="/contacto" class="nav__mobile-link" @click="closeMenu">Contacto</Link>
             <div class="nav__mobile-divider"></div>
-            <template v-if="user">
-                <Link :href="user.role === 'cliente' ? '/dashboard' : '/admin'" class="nav__mobile-cta" @click="closeMenu">Mi panel</Link>
-            </template>
-            <template v-else>
-                <Link href="/login" class="nav__mobile-link" @click="closeMenu" style="font-size:18px;">Acceder</Link>
-                <Link href="/reserva" class="nav__mobile-cta" @click="closeMenu">Reservar cita</Link>
-            </template>
+            <!-- «Acceder» va dentro del menú (y en el pie), no junto al botón principal -->
+            <Link v-if="user" :href="user.role === 'cliente' ? '/dashboard' : '/admin'" class="nav__mobile-link" @click="closeMenu" style="font-size:18px;">Mi panel</Link>
+            <Link v-else href="/login" class="nav__mobile-link" @click="closeMenu" style="font-size:18px;">Acceder (área de clientes)</Link>
+            <CtaLink posicion="menu-movil" class="nav__mobile-cta" @click="closeMenu" />
         </div>
 
         <main>
@@ -90,53 +101,54 @@ onUnmounted(() => { window.removeEventListener('resize', onResize); document.bod
             <div class="footer__grid">
                 <div>
                     <Link :href="route('home')" class="inline-block w-fit mb-4">
-                        <img src="/favicon.ico" alt="Selecto Asesores" class="h-20 w-auto" />
+                        <img src="/images/logo.png" alt="Selecto Asesores" width="56" height="80" class="h-20 w-auto" />
                     </Link>
                 </div>
                 <div>
                     <p class="footer__heading">Servicios</p>
                     <ul class="footer__list">
-                        <li><Link href="/servicios">Declaración de la Renta</Link></li>
-                        <li><Link href="/servicios">Asesoría Fiscal</Link></li>
-                        <li><Link href="/servicios">Contabilidad</Link></li>
-                        <li><Link href="/servicios">Autónomos</Link></li>
+                        <li><Link href="/autonomos">Asesoría para autónomos</Link></li>
+                        <li><Link href="/ecommerce">Ecommerce y marketplaces</Link></li>
+                        <li v-if="funciones.test_fiscal"><Link href="/test-orden-fiscal">Test de orden fiscal</Link></li>
+                        <li v-if="funciones.calculadora"><Link href="/calculadora-autonomos">Calculadora de autónomo</Link></li>
+                        <li><Link href="/servicios">Todos los servicios y precios</Link></li>
                     </ul>
                 </div>
                 <div>
                     <p class="footer__heading">Empresa</p>
                     <ul class="footer__list">
                         <li><Link href="/nosotros">Nosotros</Link></li>
-                        <li><Link href="/noticias">Noticias</Link></li>
-                        <li><Link href="/reserva">Reservar cita</Link></li>
+                        <li v-if="funciones.noticias"><Link href="/noticias">Noticias</Link></li>
+                        <li><CtaLink posicion="pie" /></li>
                         <li><Link href="/contacto">Contacto</Link></li>
+                        <li>
+                            <Link v-if="user" :href="user.role === 'cliente' ? '/dashboard' : '/admin'">Mi panel</Link>
+                            <Link v-else href="/login">Acceso clientes</Link>
+                        </li>
                     </ul>
                 </div>
                 <div>
                     <p class="footer__heading">Contacto</p>
                     <ul class="footer__list">
-                        <li><span>684743250</span></li>
-                        <li><span>selectoasesores@contacto.com</span></li>
-                        <li><span>@selectoasesores</span></li>
-                        <li><span>linkedin/selectoasesores</span></li>
+                        <li><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></li>
+                        <li><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></li>
+                        <li v-if="contacto.instagram"><a :href="contacto.instagram" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+                        <li v-if="contacto.linkedin"><a :href="contacto.linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
                     </ul>
                 </div>
             </div>
             <div class="footer__bottom">
-                <span class="footer__copy">© 2026 Selecto Asesores. Todos los derechos reservados.</span>
+                <span class="footer__copy">© {{ anio }} {{ selecto.titular.nombre_comercial }}. Todos los derechos reservados.</span>
                 <div class="footer__legal">
-                    <div class="footer__legal">
-                        <Link :href="route('legal.notice')">Aviso Legal</Link>
-                        <Link :href="route('privacy.policy')">Privacidad</Link>
-                        <Link :href="route('cookie.policy')">Cookies</Link>
-                    </div>
+                    <Link :href="route('legal.notice')">Aviso Legal</Link>
+                    <Link :href="route('privacy.policy')">Privacidad</Link>
+                    <Link :href="route('cookie.policy')">Cookies</Link>
                 </div>
             </div>
-
-            
         </footer>
 
         <a
-            href="https://wa.me/34684743250?text=Hola,%20me%20gustaría%20obtener%20información%20sobre%20sus%20servicios%20de%20asesoría."
+            :href="whatsappUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="whatsapp-btn"

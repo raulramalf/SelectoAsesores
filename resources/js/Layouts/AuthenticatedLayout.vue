@@ -1,4 +1,5 @@
 <script setup>
+import SeoHead from '@/Components/Public/SeoHead.vue'
 import { ref } from 'vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
@@ -11,6 +12,7 @@ const showingNavigationDropdown = ref(false);
 
 <template>
     <div>
+        <SeoHead />
         <div class="min-h-screen bg-gray-100">
             <nav
                 class="border-b border-gray-100 bg-white">

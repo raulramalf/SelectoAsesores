@@ -122,14 +122,14 @@ const hoy = new Date().toISOString().split('T')[0]
                             <div style="width:28px;height:28px;border-radius:50%;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-serif);font-size:13px;color:var(--gold);">2</div>
                             <div>
                                 <p style="font-size:13px;color:#fff;margin-bottom:2px;">Confirmación</p>
-                                <p style="font-size:11px;color:var(--text-muted);">Tu asesor confirmará la cita en menos de 24h</p>
+                                <p style="font-size:11px;color:var(--text-muted);">Tu asesor confirmará la cita lo antes posible</p>
                             </div>
                         </div>
                         <div style="display:flex;gap:14px;align-items:flex-start;">
                             <div style="width:28px;height:28px;border-radius:50%;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-serif);font-size:13px;color:var(--gold);">3</div>
                             <div>
                                 <p style="font-size:13px;color:#fff;margin-bottom:2px;">Reunión</p>
-                                <p style="font-size:11px;color:var(--text-muted);">Presencial en nuestra oficina o videollamada</p>
+                                <p style="font-size:11px;color:var(--text-muted);">Videollamada o teléfono; en Sevilla y el Aljarafe, también en persona si lo acordamos</p>
                             </div>
                         </div>
                     </div>

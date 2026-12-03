@@ -17,6 +17,11 @@ class ContactMessage extends Model
         'message',
         'is_read',
         'read_at',
+        'origin',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'consent_at',
     ];
 
     protected function casts(): array
@@ -24,6 +29,7 @@ class ContactMessage extends Model
         return [
             'is_read' => 'boolean',
             'read_at' => 'datetime',
+            'consent_at' => 'datetime',
         ];
     }
 }

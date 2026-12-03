@@ -1,70 +1,46 @@
+@php
+    // Metadatos SEO de la ruta (los comparte HandleInertiaRequests). Valor de respaldo por si
+    // esta vista se renderiza sin pasar por ese middleware.
+    $seo = $seo ?? \App\Support\Seo::para(null);
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title inertia>{{ config('app.name', 'Selecto Asesores') }}</title>
+        <title inertia>{{ $seo['title'] }}</title>
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="icon" href="/favicon.ico" type="image/x-icon">
-        <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+        {{-- SEO: las etiquetas con el atributo "inertia" las sustituye SeoHead.vue al navegar sin recargar --}}
+        @if (! empty($seo['description']))
+            <meta inertia="description" name="description" content="{{ $seo['description'] }}">
+        @endif
+        <meta inertia="robots" name="robots" content="{{ $seo['robots'] }}">
+        @if (! empty($seo['canonical']))
+            <link inertia="canonical" rel="canonical" href="{{ $seo['canonical'] }}">
+            <meta inertia="og:url" property="og:url" content="{{ $seo['canonical'] }}">
+        @endif
+        <meta inertia="og:type" property="og:type" content="{{ $seo['type'] }}">
+        <meta inertia="og:site_name" property="og:site_name" content="Selecto Asesores">
+        <meta inertia="og:locale" property="og:locale" content="es_ES">
+        <meta inertia="og:title" property="og:title" content="{{ $seo['title'] }}">
+        @if (! empty($seo['description']))
+            <meta inertia="og:description" property="og:description" content="{{ $seo['description'] }}">
+        @endif
+        <meta inertia="og:image" property="og:image" content="{{ $seo['image'] }}">
+        <meta inertia="twitter:card" name="twitter:card" content="summary_large_image">
+
+        {{-- Iconos propios y ligeros (antes el logo era un favicon.ico de 1,4 MB) --}}
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/favicon.png" type="image/png">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+        @if (! empty($seo['jsonld']))
+            <script type="application/ld+json">{!! json_encode($seo['jsonld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+        @endif
 
         @routes
         @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
         @inertiaHead
-       <script>
-        window.addEventListener('load', function() {
-            const logoUrl = '/favicon.ico'; 
-            const img = new Image();
-            img.src = logoUrl;
-            img.crossOrigin = "Anonymous";
-
-            img.onload = function() {
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
-                canvas.width = img.width;
-                canvas.height = img.height;
-                ctx.drawImage(img, 0, 0);
-
-                const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                let minX = canvas.width, minY = canvas.height, maxX = 0, maxY = 0;
-
-                for (let y = 0; y < canvas.height; y++) {
-                    for (let x = 0; x < canvas.width; x++) {
-                        const alpha = pixels.data[(y * canvas.width + x) * 4 + 3];
-                        if (alpha > 0) { 
-                            if (x < minX) minX = x;
-                            if (y < minY) minY = y;
-                            if (x > maxX) maxX = x;
-                            if (y > maxY) maxY = y;
-                        }
-                    }
-                }
-
-                const width = (maxX - minX) + 1;
-                const height = (maxY - minY) + 1;
-                
-                const size = Math.max(width, height);
-                const croppedCanvas = document.createElement('canvas');
-                const croppedCtx = croppedCanvas.getContext('2d');
-                
-                croppedCanvas.width = size;
-                croppedCanvas.height = size;
-
-                const offsetX = (size - width) / 2;
-                const offsetY = (size - height) / 2;
-
-                croppedCtx.drawImage(img, minX, minY, width, height, offsetX, offsetY, width, height);
-
-                const link = document.querySelector("link[rel*='icon']") || document.createElement('link');
-                link.type = 'image/png'; // Usamos PNG para mantener la transparencia generada
-                link.rel = 'shortcut icon';
-                link.href = croppedCanvas.toDataURL("image/png");
-                document.getElementsByTagName('head')[0].appendChild(link);
-            };
-        });
-    </script>
     </head>
     <body class="font-sans antialiased bg-brand-dark text-white selection:bg-brand-gold selection:text-brand-dark">
         @inertia

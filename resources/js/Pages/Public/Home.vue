@@ -1,152 +1,162 @@
 <script setup>
+import { Link, usePage } from '@inertiajs/vue3'
+import { computed } from 'vue'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
-import Promopopup from './Promopopup.vue'
-import TrustpilotWidget from './TrustpilotWidget.vue'
+import CtaLink from '@/Components/Public/CtaLink.vue'
+import FounderProfile from '@/Components/Public/FounderProfile.vue'
+import ProcessSteps from '@/Components/Public/ProcessSteps.vue'
+import FaqList from '@/Components/Public/FaqList.vue'
+import OfertaLanzamiento from '@/Components/Public/OfertaLanzamiento.vue'
 
-const testimonios = [
+const selecto = computed(() => usePage().props.selecto)
+const precios = computed(() => selecto.value.precios)
+
+// Enlace secundario de la portada: la calculadora si está publicada; si no, el test de orden fiscal.
+const secundario = computed(() => {
+    if (selecto.value.funciones.calculadora) {
+        return { href: '/calculadora-autonomos', texto: 'Calcula tu cuota de autónomo' }
+    }
+    if (selecto.value.funciones.test_fiscal) {
+        return { href: '/test-orden-fiscal', texto: 'Haz el test de orden fiscal' }
+    }
+    return null
+})
+
+const razones = [
+    { titulo: 'Te explicamos lo que firmas', desc: 'Qué se presenta, por qué y cuánto cuesta.' },
+    { titulo: 'Calendario y documentación al día', desc: 'Sabes qué vence cada trimestre y qué papeles preparar.' },
+    { titulo: 'Una persona que conoce tu caso', desc: 'Sin pasar por un ticket.' },
+]
+
+const pasos = [
+    { titulo: 'Primera consulta', desc: '15 minutos, gratuita y sin compromiso, para entender tu actividad.' },
+    { titulo: 'Plan de obligaciones', desc: 'Qué presentas, cuándo y qué documentos preparar.' },
+    { titulo: 'Gestión trimestral', desc: 'Presentamos tus impuestos y te contamos qué sale y por qué.' },
+    { titulo: 'Seguimiento', desc: 'Resolvemos tus dudas dentro del alcance de tu plan.' },
+]
+
+const preguntas = [
     {
-        nombre: 'Marco Ramírez',
-        imagen: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&q=80',
-        texto: '"Lo que más valoro es la agilidad. Tener un asesor personal asignado que conoce mi histórico y responde en menos de 24 horas marca la diferencia entre un gestor común y un servicio de élite."'
+        pregunta: '¿Qué necesito para empezar?',
+        respuesta: 'Tu DNI, tu actividad y una estimación de lo que vas a facturar. En la primera consulta lo vemos.',
     },
     {
-        nombre: 'Marta Ramírez',
-        imagen: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&h=150&fit=crop&q=80',
-        texto: '"La planificación fiscal estratégica que ofrecen no es un gasto, es una inversión. Gracias a su análisis, hemos optimizado costes que ni siquiera habíamos detectado. Son el socio que toda gran empresa necesita."'
-    }
+        pregunta: '¿Cada cuánto presento impuestos?',
+        respuesta: 'Depende de tu actividad. Lo habitual es cada trimestre; lo confirmamos en tu plan de obligaciones.',
+    },
+    {
+        pregunta: '¿Puedo cambiarme de gestor a mitad de año?',
+        respuesta: 'Sí. Te decimos qué documentos pedirle.',
+    },
 ]
 </script>
 
 <template>
     <PublicLayout>
 
-        <Promopopup />
-
-        <section class="home-hero">
-            <div style="position:absolute;inset:0;">
-                <!--
-                    VIDEO DE PORTADA
-                    Sustituye el "src" de abajo por la ruta o URL de tu video (por ejemplo /videos/hero.mp4
-                    dentro de public/, o una URL externa). El "poster" es la imagen que se ve mientras carga
-                    o si el video falla; puedes dejarla o cambiarla también.
-                -->
-                <video autoplay muted loop playsinline
-                     poster="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=1600&q=85"
-                     style="width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:grayscale(30%);">
-                    <source src="/videos/hero-placeholder.mp4" type="video/mp4">
-                </video>
-            </div>
-            <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,31,43,0.80) 0%,rgba(21,31,43,0.95) 100%);"></div>
-
-            <div class="home-hero__content">
-                <span style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#E2CBAE;display:block;margin-bottom:16px;">SELECTO ASESORES</span>
-                <h1 style="font-family:'Instrument Serif',serif;font-size:clamp(32px,5vw,64px);font-weight:400;color:#fff;line-height:1.1;margin-bottom:24px;">
-                    Todo lo que tu empresa<br>
-                    <em style="color:#E2CBAE;">necesita en un solo lugar</em>
+        <section class="lp-hero">
+            <div class="lp-hero__content">
+                <span class="lp-kicker">Selecto Asesores</span>
+                <h1 class="lp-hero__title">
+                    Entiende tus impuestos y <em>ten tu negocio en orden</em>
                 </h1>
-                <p style="font-size:15px;color:#a0aabf;line-height:1.85;max-width:600px;margin:0 auto 36px;font-weight:300;">
-                    Asesoría fiscal integral para autónomos, pymes y empresas. Gestionamos tu fiscalidad para que tú te centres en crecer.
+                <p class="lp-hero__lead">
+                    Asesoría fiscal y contable para autónomos y pequeños negocios.
+                    Online en toda España y cercana en Sevilla y el Aljarafe.
                 </p>
-                <a href="/reserva" class="home-hero__btn"
-                    onmouseover="this.style.background='#E2CBAE'; this.style.color='#151F2B';"
-                    onmouseout="this.style.background='transparent'; this.style.color='#E2CBAE';">
-                    SOLICITA TU PLAZA
-                </a>
-            </div>
-        </section>
-
-        <section id="seccion-oferta" class="home-oferta">
-            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:1000px;height:500px;background:radial-gradient(circle, rgba(226,203,174,0.04) 0%, transparent 70%);pointer-events:none;"></div>
-
-            <div class="home-oferta__inner">
-                <div class="promo-premium-modal" style="box-shadow:0 30px 60px -15px rgba(0,0,0,0.5);border:1px solid rgba(226,203,174,0.15);border-radius:16px;max-width:100%;overflow:hidden;">
-                    <div class="promo-premium-grid">
-
-                        <div class="promo-premium-content">
-                            <span class="promo-premium-badge" style="letter-spacing:0.25em;margin-bottom:16px;">Tarifa Especial Nuevos Autónomos</span>
-
-                            <h2 class="promo-premium-title" style="margin-bottom:24px;">
-                                Servicio Fiscal y Contable<br>
-                                <em style="color:#E2CBAE;">Integral</em>
-                            </h2>
-
-                            <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:24px;border-bottom:1px solid rgba(255,255,255,0.05);padding-bottom:24px;">
-                                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
-                                    <span style="font-size:11px;color:#6a7a9a;text-transform:uppercase;letter-spacing:0.1em;">Desde</span>
-                                    <span style="text-decoration:line-through;font-size:16px;color:#4a5a72;">300 €</span>
-                                </div>
-                                <span class="promo-premium-price" style="font-size:clamp(36px,6vw,56px);font-family:'Instrument Serif',serif;line-height:1;color:#fff;">200 €</span>
-                                <span class="promo-premium-period" style="font-size:14px;color:#8a9ab5;">Único</span>
-                            </div>
-
-                            <p class="promo-premium-desc" style="font-size:15px;color:#a0aabf;line-height:1.7;margin-bottom:32px;">
-                                Tu tranquilidad no tiene precio, pero ahora sí tiene descuento. Únete a Selecto Asesores este mes y accede a nuestra gestión contable y tributaria completa.
-                            </p>
-
-                            <ul style="display:flex;flex-direction:column;gap:14px;margin-bottom:40px;padding:0;list-style:none;">
-                                <li style="display:flex;align-items:center;gap:12px;font-size:14px;color:#fff;">
-                                    <span style="color:#E2CBAE;font-size:16px;">✓</span> Asesor personal asignado
-                                </li>
-                                <li style="display:flex;align-items:center;gap:12px;font-size:14px;color:#fff;">
-                                    <span style="color:#E2CBAE;font-size:16px;">✓</span> Presentación de impuestos (IVA, IRPF)
-                                </li>
-                                <li style="display:flex;align-items:center;gap:12px;font-size:14px;color:#fff;">
-                                    <span style="color:#E2CBAE;font-size:16px;">✓</span> Contabilidad completa al día
-                                </li>
-                            </ul>
-
-                            <a href="/reserva" class="promo-premium-btn" style="display:block;text-align:center;text-decoration:none;border:none;width:100%;padding:18px;font-size:13px;letter-spacing:0.15em;border-radius:8px;">
-                                RECLAMAR MI PLAZA
-                            </a>
-
-                            <p class="promo-premium-disclaimer" style="margin-top:20px;font-size:12px;color:#6a7a9a;">
-                                Plazas limitadas. Promoción válida únicamente para nuevas altas sin permanencia.
-                            </p>
-                        </div>
-
-                        <!-- Imagen (oculta en mobile via CSS) -->
-                        <div class="promo-premium-image" style="background-image:url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&q=80');background-size:cover;background-position:center;position:relative;">
-                            <div style="position:absolute;inset:0;background:linear-gradient(to left, rgba(21,31,43,0.1), rgba(28,45,63,1) 98%);"></div>
-                        </div>
-
-                    </div>
+                <div class="lp-hero__actions">
+                    <CtaLink posicion="home-portada" class="lp-btn" />
+                    <Link v-if="secundario" :href="secundario.href" class="lp-link">{{ secundario.texto }}</Link>
                 </div>
             </div>
         </section>
 
-        <section class="home-testimonios">
-            <div class="home-testimonios__inner">
-                <div style="text-align:center;margin-bottom:48px;">
-                    <span style="font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#8a9ab5;display:block;">NUESTROS CLIENTES</span>
-                </div>
-
-                <div class="home-testimonios__grid">
-                    <div v-for="t in testimonios" :key="t.nombre" class="home-testimonio-card">
-                        <img :src="t.imagen" :alt="t.nombre" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #E2CBAE;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.2);">
-                        <div>
-                            <h4 style="font-size:16px;color:#fff;font-weight:600;margin-bottom:8px;">{{ t.nombre }}</h4>
-                            <p style="font-size:14px;color:#a0aabf;line-height:1.7;font-style:italic;">{{ t.texto }}</p>
-                        </div>
-                    </div>
+        <section class="lp-section lp-section--alt">
+            <div class="lp-container">
+                <p class="lp-kicker lp-center">Por qué Selecto Asesores</p>
+                <h2 class="lp-title lp-center">Tres razones que puedo cumplir cada día</h2>
+                <div class="lp-grid lp-grid--3">
+                    <article v-for="razon in razones" :key="razon.titulo" class="lp-card">
+                        <h3 class="lp-card__title">{{ razon.titulo }}</h3>
+                        <p class="lp-card__text">{{ razon.desc }}</p>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <TrustpilotWidget />
+        <section class="lp-section">
+            <div class="lp-container">
+                <p class="lp-kicker lp-center">¿Cuál es tu caso?</p>
+                <h2 class="lp-title lp-center">Dos puertas de entrada</h2>
+                <div class="lp-grid lp-grid--2">
+                    <article class="lp-card lp-card--link">
+                        <h3 class="lp-card__title">Soy autónomo o voy a serlo</h3>
+                        <p class="lp-card__text">
+                            Alta, cuota, IVA e IRPF explicados paso a paso. Presentamos cada trimestre sin sorpresas.
+                        </p>
+                        <Link href="/autonomos" class="lp-link">Ver cómo trabajamos con autónomos</Link>
+                    </article>
+                    <article class="lp-card lp-card--link">
+                        <h3 class="lp-card__title">Vendo online</h3>
+                        <p class="lp-card__text">
+                            Ordenamos IVA, ventas, comisiones y devoluciones de tu tienda o marketplace con tus declaraciones.
+                        </p>
+                        <Link href="/ecommerce" class="lp-link">Ver asesoría para ecommerce</Link>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="lp-section lp-section--alt">
+            <div class="lp-container lp-container--narrow">
+                <p class="lp-kicker lp-center">Cómo trabajamos</p>
+                <h2 class="lp-title lp-center">Un proceso en cuatro pasos</h2>
+                <ProcessSteps :pasos="pasos" />
+            </div>
+        </section>
+
+        <section class="lp-section">
+            <div class="lp-container lp-container--narrow">
+                <p class="lp-kicker lp-center">Quién te atiende</p>
+                <FounderProfile compacto />
+                <p class="lp-center lp-mt">
+                    <Link href="/nosotros" class="lp-link">Conocer cómo trabajo</Link>
+                </p>
+            </div>
+        </section>
+
+        <section class="lp-section lp-section--alt">
+            <div class="lp-container lp-container--narrow lp-center">
+                <p class="lp-kicker">Precio</p>
+                <h2 class="lp-title">Precios claros, sin letra pequeña</h2>
+                <p class="lp-lead">
+                    Asesoría para autónomos desde <strong>{{ precios.autonomos.desde }} € al mes + IVA</strong>.
+                    Empresas desde {{ precios.empresas.desde }} € al mes + IVA.
+                </p>
+                <p><Link href="/servicios" class="lp-link">Ver qué incluye cada servicio</Link></p>
+            </div>
+        </section>
+
+        <section v-if="selecto.oferta" class="lp-section">
+            <div class="lp-container lp-container--narrow">
+                <OfertaLanzamiento />
+            </div>
+        </section>
+
+        <section class="lp-section">
+            <div class="lp-container lp-container--narrow">
+                <p class="lp-kicker lp-center">Preguntas frecuentes</p>
+                <h2 class="lp-title lp-center">Lo que más nos preguntan</h2>
+                <FaqList :items="preguntas" />
+            </div>
+        </section>
 
         <section class="home-cta">
-            <h2 style="font-family:'Instrument Serif',serif;font-size:clamp(26px,4vw,48px);font-weight:400;color:#fff;line-height:1.2;margin-bottom:12px;">
-                ¿No sabes si esto es para ti?<br>
-                <em style="color:#E2CBAE;">Cuéntanos tu situación y te asesoramos</em>
-            </h2>
-            <p style="font-size:14px;color:#a0aabf;margin:16px auto 36px;max-width:480px;line-height:1.75;">
-                Primera consulta gratuita. En menos de 24 horas analizamos tu caso para ver si nuestra metodología encaja con tu negocio.
+            <h2 class="lp-title">¿No sabes si esto es para ti?</h2>
+            <p class="lp-lead">
+                Cuéntanos tu situación y te decimos si podemos ayudarte y cómo.
             </p>
-            <a href="/reserva" class="home-cta__btn"
-                onmouseover="this.style.opacity='0.85'"
-                onmouseout="this.style.opacity='1'">
-                SOLICITAR CONSULTA GRATUITA
-            </a>
+            <CtaLink posicion="home-final" class="home-cta__btn" />
         </section>
 
     </PublicLayout>

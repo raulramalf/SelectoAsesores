@@ -1,81 +1,98 @@
 <script setup>
-import PublicLayout from '@/Layouts/PublicLayout.vue'
-import { Link } from '@inertiajs/vue3'
-import '@/../../resources/css/legal.css'
-const cookies = [
-    { nombre: 'XSRF-TOKEN', funcion: 'Protección técnica ante ataques CSRF. Impide que terceros ejecuten acciones en tu nombre.', persistencia: '2 Horas' },
-    { nombre: 'laravel_session', funcion: 'Identificador de sesión para el área privada. Mantiene tu inicio de sesión activo.', persistencia: 'Sesión' },
-]
+// Política de cookies. Solo cookies técnicas; la analítica, si se activa, es sin cookies.
+import { Link, usePage } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import LegalPage from '@/Components/Public/LegalPage.vue'
+
+const props = defineProps({
+    cookieSesion: { type: String, default: 'laravel_session' },
+    minutosSesion: { type: Number, default: 120 },
+})
+
+const selecto = computed(() => usePage().props.selecto)
+const analiticaActiva = computed(() => !!selecto.value.analitica)
+
+const duracionSesion = computed(() => {
+    const horas = props.minutosSesion / 60
+    return Number.isInteger(horas)
+        ? `${horas} ${horas === 1 ? 'hora' : 'horas'} de inactividad`
+        : `${props.minutosSesion} minutos de inactividad`
+})
+
+const cookies = computed(() => [
+    {
+        nombre: 'XSRF-TOKEN',
+        funcion: 'Protege los formularios frente a envíos que no has hecho tú (seguridad).',
+        persistencia: duracionSesion.value,
+    },
+    {
+        nombre: props.cookieSesion,
+        funcion: 'Mantiene tu sesión iniciada en el área de clientes y recuerda los avisos de los formularios.',
+        persistencia: duracionSesion.value,
+    },
+])
 </script>
 
 <template>
-    <PublicLayout title="Política de Cookies">
-        <div class="legal-page">
+    <LegalPage etiqueta="Cookies" titulo="Política de" destacado="cookies"
+        descripcion="Solo usamos las cookies técnicas imprescindibles para que la web y el área de clientes funcionen">
 
-            <!-- HERO -->
-            <header class="legal-hero">
-                <div class="legal-hero__bg"></div>
-                <div class="legal-hero__content">
-                    <span class="legal-tag">Configuración de Seguridad</span>
-                    <h1 class="legal-title">Política de <em>Cookies</em></h1>
-                    <p class="legal-hero__desc">Solo usamos las cookies estrictamente necesarias para que el portal funcione de forma segura</p>
-                </div>
-            </header>
+        <article class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">01</span>Qué cookies usamos</h2>
+            <p>
+                Esta web utiliza únicamente cookies propias de carácter técnico, necesarias para su funcionamiento seguro. No utilizamos
+                cookies publicitarias, de seguimiento ni de perfilado, y no cargamos servicios de terceros que instalen cookies.
+            </p>
+        </article>
 
-            <!-- CONTENIDO -->
-            <div class="legal-wrapper">
-                <div class="legal-card">
-
-                    <article class="legal-article">
-                        <h2 class="legal-article-title">
-                            <span class="legal-article-num">01</span>
-                            Uso de Tecnologías de Sesión
-                        </h2>
-                        <p>Esta plataforma utiliza cookies propias de carácter estrictamente técnico para permitir la navegación segura. Sin estas cookies, funciones críticas como el acceso al historial de facturas o la reserva de citas en tiempo real no podrían ejecutarse de forma segura.</p>
-                    </article>
-
-                    <!-- Tabla de cookies -->
-                    <div class="cookies-table-wrap">
-                        <div class="cookies-table-header">
-                            <span>Cookies activas en esta plataforma</span>
-                            <span class="cookies-badge">Solo técnicas</span>
-                        </div>
-                        <div class="cookies-list">
-                            <div v-for="c in cookies" :key="c.nombre" class="cookie-row">
-                                <div class="cookie-row__name">{{ c.nombre }}</div>
-                                <div class="cookie-row__desc">{{ c.funcion }}</div>
-                                <div class="cookie-row__time">
-                                    <span class="cookie-row__time-label">Persistencia</span>
-                                    {{ c.persistencia }}
-                                </div>
-                            </div>
-                        </div>
+        <div class="cookies-table-wrap">
+            <div class="cookies-table-header">
+                <span>Cookies activas en esta web</span>
+                <span class="cookies-badge">Solo técnicas</span>
+            </div>
+            <div class="cookies-list">
+                <div v-for="c in cookies" :key="c.nombre" class="cookie-row">
+                    <div class="cookie-row__name">{{ c.nombre }}</div>
+                    <div class="cookie-row__desc">{{ c.funcion }}</div>
+                    <div class="cookie-row__time">
+                        <span class="cookie-row__time-label">Duración</span>
+                        {{ c.persistencia }}
                     </div>
-
-                    <article class="legal-article">
-                        <h2 class="legal-article-title">
-                            <span class="legal-article-num">02</span>
-                            Base Legal
-                        </h2>
-                        <p>De conformidad con la LSSI, al tratarse de cookies necesarias para la prestación de un servicio solicitado por el usuario, su uso no requiere consentimiento previo. No obstante, en Selecto Asesores preferimos informar detalladamente para tu tranquilidad.</p>
-
-                        <div class="legal-highlight">
-                            <span class="legal-highlight__icon">✓</span>
-                            <p><strong>No utilizamos cookies de seguimiento, analíticas ni publicitarias.</strong> Tu actividad en el portal no es monitorizada por terceros bajo ningún concepto.</p>
-                        </div>
-                    </article>
-
-                </div>
-
-                <!-- CTA -->
-                <div class="legal-cta">
-                    <p class="legal-cta__text">¿Tienes dudas sobre el uso de tus datos?</p>
-                    <Link :href="route('home')" class="legal-cta__btn">
-                        Volver al portal principal
-                    </Link>
                 </div>
             </div>
-
         </div>
-    </PublicLayout>
+
+        <article v-if="analiticaActiva" class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">02</span>Medición de visitas sin cookies</h2>
+            <p>
+                Para saber qué páginas se visitan y qué botones se usan, empleamos una herramienta de estadísticas
+                <strong>que no instala cookies ni guarda información en tu dispositivo</strong> y que mide de forma agregada, sin identificarte.
+                No recogemos tu nombre, tu email, tu teléfono ni los importes que escribas en la calculadora.
+            </p>
+        </article>
+
+        <article class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">{{ analiticaActiva ? '03' : '02' }}</span>Base legal y cómo gestionarlas</h2>
+            <p>
+                Al ser cookies necesarias para prestar un servicio que has solicitado o para la seguridad del sitio, su uso está exento de
+                consentimiento según el artículo 22.2 de la Ley 34/2002 (LSSI-CE). Por eso no mostramos un banner de cookies.
+            </p>
+            <p>
+                Puedes bloquearlas o borrarlas desde la configuración de tu navegador; si lo haces, es posible que el área de clientes
+                y los formularios dejen de funcionar correctamente.
+            </p>
+            <div class="legal-highlight">
+                <span class="legal-highlight__icon">✓</span>
+                <p>
+                    <strong>Si en el futuro añadimos cookies de analítica o publicidad, te pediremos tu consentimiento antes de instalarlas</strong>
+                    y actualizaremos esta página.
+                </p>
+            </div>
+            <p>
+                Para más información sobre el tratamiento de tus datos, consulta la
+                <Link :href="route('privacy.policy')">Política de Privacidad</Link>.
+            </p>
+        </article>
+
+    </LegalPage>
 </template>

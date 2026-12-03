@@ -5,6 +5,8 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\RecursoController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Client\DashboardController as ClientDashboard;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
@@ -16,13 +18,26 @@ use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentControll
 Route::get('/',                [PublicController::class, 'home'])->name('home');
 Route::get('/servicios',       [PublicController::class, 'servicios'])->name('servicios');
 Route::get('/nosotros',        [PublicController::class, 'nosotros'])->name('nosotros');
+Route::get('/autonomos',       [PublicController::class, 'autonomos'])->name('autonomos');
+Route::get('/ecommerce',       [PublicController::class, 'ecommerce'])->name('ecommerce');
 Route::get('/contacto',        [PublicController::class, 'contacto'])->name('contacto');
 Route::post('/contacto',       [ContactController::class, 'store'])->name('contacto.store');
 Route::get('/reserva',         [AppointmentController::class, 'create'])->name('reserva');
 Route::post('/reserva',        [AppointmentController::class, 'store'])->name('reserva.store');
+
+// Recursos gratuitos: test de orden fiscal y calculadora (el resultado se ve sin dejar datos)
+Route::get('/test-orden-fiscal',          [PublicController::class, 'testFiscal'])->name('test.fiscal');
+Route::get('/calculadora-autonomos',      [PublicController::class, 'calculadora'])->name('calculadora');
+Route::post('/calculadora-autonomos/calcular', [RecursoController::class, 'calcular'])->name('calculadora.calcular');
+Route::post('/recursos/lead',             [RecursoController::class, 'lead'])->name('recursos.lead')->middleware('throttle:10,1');
+
 Route::get('/aviso-legal', [PublicController::class, 'legalNotice'])->name('legal.notice');
 Route::get('/politica-de-privacidad', [PublicController::class, 'privacyPolicy'])->name('privacy.policy');
 Route::get('/politica-de-cookies', [PublicController::class, 'cookiePolicy'])->name('cookie.policy');
+
+// SEO: sitemap y robots dinámicos (usan APP_URL como dominio canónico)
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt',  [SeoController::class, 'robots'])->name('robots');
 
 // Actualidad Fiscal 
 Route::get('/noticias',        [NewsController::class, 'index'])->name('noticias');
