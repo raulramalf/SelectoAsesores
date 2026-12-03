@@ -1,0 +1,138 @@
+name: CI
+
+# Qué comprueba cada trabajo (detalle en docs/QA.md):
+#  · php   → tests Pest (autorización, formularios, webhook, cabeceras…) y composer audit de PRODUCCIÓN
+#  · node  → npm audit (nivel alto), tests JS y compilación
+#  · e2e   → navegador real: axe-core (WCAG 2.2 AA), CSP sin violaciones y operabilidad con teclado
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP (Pest + composer audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, sqlite3, gd, zip, bcmath, intl
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Dependencias PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      # Solo dependencias de producción: symfony/yaml (solo desarrollo) tiene un aviso conocido
+      # que no llega al servidor. Si aparece algo en producción, la CI falla.
+      - name: composer audit (producción)
+        run: composer audit --locked --no-dev
+
+      - name: Recursos compilados (las pruebas pintan páginas completas)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Entorno
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Pest
+        run: vendor/bin/pest
+
+  node:
+    name: Node (npm audit + tests JS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: npm audit (falla con vulnerabilidades altas o críticas)
+        run: npm audit --audit-level=high
+      - run: npm run test:js
+      - run: npm run build
+
+  e2e:
+    name: Navegador (axe + CSP + teclado)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1:8000
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/e2e.sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+      E2E_BASE_URL: http://127.0.0.1:8000
+      E2E_ADMIN_EMAIL: admin@e2e.test
+      E2E_CLIENT_EMAIL: cliente@e2e.test
+      E2E_PASSWORD: Passw0rd!xyz
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, sqlite3, gd, zip, bcmath, intl
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: |
+          npm ci
+          npm run build
+
+      - name: Aplicación y usuarios de prueba (administración y cliente)
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/e2e.sqlite
+          php artisan migrate --force
+          php artisan tinker --execute='foreach ([["admin","admin@e2e.test"],["cliente","cliente@e2e.test"]] as [$rol,$email]) { \App\Models\User::forceCreate(["name"=>ucfirst($rol),"email"=>$email,"password"=>bcrypt(getenv("E2E_PASSWORD")),"role"=>$rol,"email_verified_at"=>now()]); }'
+          nohup php artisan serve --host=127.0.0.1 --port=8000 > serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/up >/dev/null && break; sleep 1; done
+
+      - run: npx playwright install --with-deps chromium
+
+      - name: Pruebas de navegador
+        run: npx playwright test
+
+      - name: Informe y registro del servidor si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-informe
+          path: |
+            playwright-report
+            test-results
+            serve.log
+          if-no-files-found: ignore
+          retention-days: 7
