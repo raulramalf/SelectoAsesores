@@ -8,7 +8,6 @@ import FounderProfile from '@/Components/Public/FounderProfile.vue'
 import ProcessSteps from '@/Components/Public/ProcessSteps.vue'
 
 const selecto = computed(() => usePage().props.selecto)
-const titular = computed(() => selecto.value.titular)
 const contacto = computed(() => selecto.value.contacto)
 
 const proceso = [
@@ -30,7 +29,7 @@ const proceso = [
             </template>
         </PageHero>
 
-        <section class="sx-section sx-tone-light">
+        <section class="sx-section sx-tone-mid">
             <div class="sx-container sx-trust">
                 <div>
                     <span class="sx-kicker">Quién te atiende</span>
@@ -39,9 +38,7 @@ const proceso = [
                 </div>
                 <div>
                     <dl class="sx-facts-list">
-                        <div><dt>Titular</dt><dd>{{ titular.nombre }}, {{ titular.forma }}</dd></div>
-                        <div><dt>NIF</dt><dd>{{ titular.nif }}</dd></div>
-                        <div><dt>Domicilio</dt><dd>{{ titular.domicilio }}</dd></div>
+                        <div><dt>Zona</dt><dd>Sevilla, el Aljarafe y online en toda España</dd></div>
                         <div><dt>Teléfono</dt><dd><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></dd></div>
                         <div><dt>Email</dt><dd><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></dd></div>
                         <div><dt>Horario</dt><dd>{{ contacto.horario }}</dd></div>
@@ -55,7 +52,7 @@ const proceso = [
             </div>
         </section>
 
-        <section class="sx-section sx-tone-arena sx-tone-light">
+        <section class="sx-section sx-tone-lift">
             <div class="sx-container">
                 <div class="sx-head">
                     <div>

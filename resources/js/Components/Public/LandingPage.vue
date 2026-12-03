@@ -1,7 +1,7 @@
 <script setup>
 // Plantilla común de las landings (/autonomos y /ecommerce), según la estrategia comercial:
 // portada · «si te suena» · cómo trabajamos · qué incluye y qué no · precio · quién te atiende ·
-// preguntas frecuentes · cierre con formulario de cuatro campos.
+// preguntas frecuentes · cierre con el asistente «Cuéntanos tu caso» (cinco preguntas cortas).
 // Fuera de estas páginas: porcentajes de ahorro, «miles de clientes», testimonios, logos de
 // terceros, «respuesta inmediata» y cualquier cifra fiscal sin fuente y fecha.
 import { Link, usePage } from '@inertiajs/vue3'
@@ -11,7 +11,7 @@ import CtaLink from './CtaLink.vue'
 import FaqList from './FaqList.vue'
 import FounderProfile from './FounderProfile.vue'
 import ProcessSteps from './ProcessSteps.vue'
-import LeadForm from './LeadForm.vue'
+import CasoGuiado from './CasoGuiado.vue'
 import ContenidoOrientativo from './ContenidoOrientativo.vue'
 import { computed } from 'vue'
 
@@ -22,7 +22,6 @@ const props = defineProps({
 })
 
 const selecto = computed(() => usePage().props.selecto)
-const contacto = computed(() => selecto.value.contacto)
 
 // Solo enlazamos recursos que están publicados.
 const secundario = computed(() => {
@@ -47,7 +46,7 @@ const secundario = computed(() => {
         </PageHero>
 
         <!-- 2. Si te suena algo de esto -->
-        <section class="sx-section sx-tone-light">
+        <section class="sx-section sx-tone-mid">
             <div class="sx-container sx-faq-layout">
                 <div>
                     <span class="sx-kicker">Quizá te suene</span>
@@ -60,7 +59,7 @@ const secundario = computed(() => {
         </section>
 
         <!-- 3. Cómo trabajamos -->
-        <section class="sx-section sx-tone-arena sx-tone-light">
+        <section class="sx-section sx-tone-lift">
             <div class="sx-container">
                 <div class="sx-head">
                     <div>
@@ -73,7 +72,7 @@ const secundario = computed(() => {
         </section>
 
         <!-- Bloque extra opcional (p. ej. el umbral de IVA en ecommerce) -->
-        <section v-if="contenido.umbral" class="sx-section sx-tone-light">
+        <section v-if="contenido.umbral" class="sx-section sx-tone-mid">
             <div class="sx-container sx-who">
                 <div>
                     <span class="sx-kicker">Importante</span>
@@ -86,7 +85,7 @@ const secundario = computed(() => {
         </section>
 
         <!-- 4. Qué incluye y qué no -->
-        <section class="sx-section sx-tone-light" :class="{ 'sx-tone-arena': contenido.umbral }">
+        <section class="sx-section sx-tone-mid" :class="{ 'sx-tone-lift': contenido.umbral }">
             <div class="sx-container">
                 <div class="sx-head">
                     <div>
@@ -124,7 +123,7 @@ const secundario = computed(() => {
         </section>
 
         <!-- 6. Quién te atiende -->
-        <section class="sx-section sx-tone-light">
+        <section class="sx-section sx-tone-mid">
             <div class="sx-container sx-who">
                 <div>
                     <span class="sx-kicker">Quién te atiende</span>
@@ -135,7 +134,7 @@ const secundario = computed(() => {
         </section>
 
         <!-- 7. Preguntas frecuentes -->
-        <section class="sx-section sx-tone-paper2 sx-tone-light">
+        <section class="sx-section sx-tone-lift">
             <div class="sx-container sx-faq-layout">
                 <div>
                     <span class="sx-kicker">Preguntas frecuentes</span>
@@ -145,21 +144,21 @@ const secundario = computed(() => {
             </div>
         </section>
 
-        <!-- 8. Cierre: formulario de cuatro campos, datos reales y primera capa de privacidad -->
-        <section class="sx-section sx-tone-light" id="cuentanos-tu-caso">
+        <!-- 8. Cierre: asistente de preguntas «Cuéntanos tu caso» (con primera capa de privacidad) -->
+        <section class="sx-section sx-tone-dark" id="cuentanos-tu-caso">
             <div class="sx-container sx-formpage">
                 <div class="sx-formpage__info">
                     <span class="sx-kicker">Cuéntanos tu caso</span>
-                    <h2 class="sx-title">Cuatro datos y <em>empezamos</em></h2>
+                    <h2 class="sx-title">Unas preguntas y <em>empezamos</em></h2>
                     <p class="sx-lead">{{ contenido.cierre.texto }}</p>
-                    <div class="sx-contact-block">
-                        <div><span>Teléfono</span><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></div>
-                        <div><span>Email</span><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></div>
-                    </div>
+                    <p class="sx-note sx-mt">
+                        ¿Prefieres llamar o escribir?
+                        <Link href="/contacto">Ve a la página de contacto</Link>.
+                    </p>
                     <ContenidoOrientativo />
                 </div>
                 <div class="sx-form-card">
-                    <LeadForm
+                    <CasoGuiado
                         :origen="contenido.cierre.origen"
                         :formulario="contenido.cierre.origen"
                         :segmento="contenido.cierre.segmento"

@@ -108,7 +108,7 @@ const servicios = [
             <template #lead>Mira qué incluye cada servicio y desde qué precio, antes de empezar.</template>
         </PageHero>
 
-        <section class="sx-section sx-tone-light">
+        <section class="sx-section sx-tone-mid">
             <div class="sx-container">
                 <div class="sx-plans">
                     <article v-for="plan in planes" :id="plan.id" :key="plan.nombre" class="sx-plan" :class="{ 'sx-plan--main': plan.destacado }">
@@ -139,7 +139,7 @@ const servicios = [
             </div>
         </section>
 
-        <section class="sx-section sx-tone-arena sx-tone-light">
+        <section class="sx-section sx-tone-lift">
             <div class="sx-container">
                 <div class="sx-head">
                     <div>

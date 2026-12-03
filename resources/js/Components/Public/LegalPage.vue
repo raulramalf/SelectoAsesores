@@ -30,7 +30,7 @@ const fecha = computed(() => {
             <template v-if="descripcion" #lead>{{ descripcion }}</template>
         </PageHero>
 
-        <section class="sx-section sx-tone-light sx-legal">
+        <section class="sx-section sx-tone-mid sx-legal">
             <div class="legal-wrapper">
                 <div class="legal-card">
                     <slot />

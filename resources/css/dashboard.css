@@ -1095,26 +1095,6 @@ select.modal-input option {
     margin-top: 2px;
 }
 
-.estado-select {
-    background: transparent;
-    border: 1px solid;
-    border-radius: 100px;
-    padding: 3px 10px;
-    font-size: 11px;
-    font-weight: 500;
-    font-family: var(--font-sans);
-    cursor: pointer;
-    outline: none;
-    letter-spacing: .06em;
-    transition: opacity .2s;
-}
-
-.estado-select option {
-    background: #0d1520;
-    color: #fff;
-}
-
-.estado-select:hover { opacity: .8; }
 
 .sidebar-toggle {
     display: none;

@@ -49,7 +49,7 @@ const contactItems = computed(() => {
             <template #lead>Escríbenos o llámanos y te respondemos lo antes posible.</template>
         </PageHero>
 
-        <section class="sx-section sx-tone-light">
+        <section class="sx-section sx-tone-mid">
             <div class="sx-container sx-formpage">
 
                 <div class="sx-formpage__info">

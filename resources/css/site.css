@@ -1,16 +1,15 @@
 /* ==========================================================================
    Selecto Asesores · sistema visual de la web pública
    --------------------------------------------------------------------------
-   Identidad intacta: azul marino #151F2B, dorado #e2cbae, Instrument Serif (títulos)
+   Identidad intacta: la paleta de azules de siempre (marino #151F2B, azul tarjeta #1c2d3f,
+   azul medio #243345), el beige-dorado #e2cbae como único acento, Instrument Serif (títulos)
    e Inter (texto), y el logotipo actual. Lo que cambia es cómo se aplican:
 
-   · Dos «tonos» de sección: oscuro (marino) y claro (papel, un tinte muy suave del dorado
-     sobre blanco). Cada tono define sus variables y todo lo que hay dentro (texto, líneas,
-     botones, formularios) se adapta solo.
-   · Un dorado más profundo (--sx-gold-deep) para texto pequeño sobre fondo claro: el dorado
-     de marca no alcanza contraste suficiente sobre papel.
+   · Tres «tonos» de sección, todos azules (marino, medio y alto). Cada tono define sus
+     variables y todo lo que hay dentro (texto, líneas, botones, formularios) se adapta solo.
+   · El dorado #e2cbae es el único beige de la web: acentos, números, botones y precios.
    · Composición editorial: filas con filetes finos en lugar de tarjetas repetidas, fotografía
-     a sangre en la portada y secciones con ritmo (oscuro · claro · blanco).
+     a sangre en la portada y secciones con ritmo de azules.
 
    Este fichero va el último en app.js: los prefijos sx- no chocan con el panel de clientes.
    ========================================================================== */
@@ -19,12 +18,10 @@
     --sx-navy: #151F2B;
     --sx-navy-2: #1d2b3a;
     --sx-navy-deep: #0f1822;
+    --sx-card: #1c2d3f;
+    --sx-mid: #243345;
+    --sx-lift: #2c3e54;
     --sx-gold: #e2cbae;
-    --sx-gold-deep: #6e5430;
-    --sx-paper: #f5efe5;
-    --sx-arena: #ebe2d2;
-    --sx-paper-2: #e3d8c5;
-    --sx-ivory: #fbf8f2;
     --sx-gutter: clamp(20px, 4.2vw, 56px);
     --sx-max: 1240px;
     --sx-header: 84px;
@@ -35,39 +32,23 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 [id] { scroll-margin-top: calc(var(--sx-header) + 16px); }
 
-/* ---------- Tonos ---------- */
-.sx-tone-dark {
-    --bg: var(--sx-navy);
-    --surface: var(--sx-navy-2);
+/* ---------- Tonos (todos azules) ---------- */
+.sx-tone-dark, .sx-tone-mid, .sx-tone-lift {
     --fg: #ffffff;
     --fg-soft: #cdd5e0;
-    --fg-mute: #9fadc2;
+    --fg-mute: #a3b1c6;
     --accent: var(--sx-gold);
-    --line: rgba(255, 255, 255, .14);
-    --line-strong: rgba(255, 255, 255, .32);
+    --line: rgba(255, 255, 255, .13);
+    --line-strong: rgba(255, 255, 255, .3);
     --btn-bg: var(--sx-gold);
     --btn-fg: var(--sx-navy);
-    --field-bg: var(--sx-navy-2);
+    --field-bg: rgba(10, 17, 26, .5);
     --field-line: rgba(255, 255, 255, .22);
     --danger: #ff9b9b;
 }
-.sx-tone-light {
-    --bg: var(--sx-paper);
-    --surface: var(--sx-ivory);
-    --fg: var(--sx-navy);
-    --fg-soft: #3b4859;
-    --fg-mute: #4f5b6b;
-    --accent: var(--sx-gold-deep);
-    --line: rgba(21, 31, 43, .14);
-    --line-strong: rgba(21, 31, 43, .34);
-    --btn-bg: var(--sx-navy);
-    --btn-fg: #ffffff;
-    --field-bg: var(--sx-ivory);
-    --field-line: rgba(21, 31, 43, .28);
-    --danger: #a12626;
-}
-.sx-tone-arena { --bg: var(--sx-arena); --surface: var(--sx-ivory); }
-.sx-tone-paper2 { --bg: var(--sx-paper-2); --surface: var(--sx-ivory); }
+.sx-tone-dark { --bg: var(--sx-navy); --surface: var(--sx-card); }
+.sx-tone-mid { --bg: var(--sx-card); --surface: var(--sx-mid); }
+.sx-tone-lift { --bg: var(--sx-mid); --surface: var(--sx-lift); }
 
 /* ---------- Estructura ---------- */
 .sx-section {
@@ -117,6 +98,8 @@ html { scroll-behavior: smooth; }
 .sx-prose p { font-size: 17px; line-height: 1.8; color: var(--fg-soft); max-width: 62ch; }
 .sx-prose p + p { margin-top: 18px; }
 .sx-note { font-size: 13.5px; line-height: 1.7; color: var(--fg-mute); max-width: 70ch; }
+.sx-note a { color: var(--fg); text-underline-offset: 3px; }
+.sx-note a:hover { color: var(--accent); }
 .sx-center { text-align: center; }
 .sx-center .sx-lead, .sx-center .sx-note { margin-inline: auto; }
 * + .sx-note { margin-top: 22px; }
@@ -227,6 +210,7 @@ html { scroll-behavior: smooth; }
     top: calc(100% - 10px);
     left: -24px;
     width: 360px;
+    max-width: none; /* layout.css limita todo a max-width:100% y el panel quedaba del ancho del enlace */
     padding: 10px;
     background: var(--sx-navy-2);
     border: 1px solid rgba(255, 255, 255, .1);
@@ -576,8 +560,7 @@ html { scroll-behavior: smooth; }
 /* ==========================================================================
    FORMULARIOS (reserva, contacto y recursos) — se adaptan al tono
    ========================================================================== */
-.sx-form-card { background: var(--surface); border: 1px solid var(--line); padding: clamp(24px, 3.4vw, 48px); box-shadow: 0 24px 60px rgba(21, 31, 43, .08); }
-.sx-tone-dark .sx-form-card { box-shadow: none; }
+.sx-form-card { background: var(--surface); border: 1px solid var(--line); padding: clamp(24px, 3.4vw, 48px); }
 .sx-form { display: grid; gap: 20px; }
 .sx-form .form-row, .sx-form .sx-form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .sx-form .form-group { display: grid; gap: 8px; }
@@ -600,6 +583,7 @@ html { scroll-behavior: smooth; }
     background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
 }
 .sx-form .form-textarea { min-height: 128px; resize: vertical; }
+.sx-form .form-input[type="date"] { color-scheme: dark; }
 .sx-form .form-input::placeholder { color: var(--fg-mute); opacity: .8; }
 .sx-form .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
 .sx-form .form-input--error { border-color: var(--danger); }
@@ -724,7 +708,7 @@ html { scroll-behavior: smooth; }
 .sx-news-search input:focus { outline: none; border-color: var(--accent); }
 .sx-news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) clamp(24px, 3vw, 44px); }
 .sx-news-item { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-top: 22px; border-top: 1px solid var(--line-strong); }
-.sx-news-item__img { display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--sx-paper-2); margin-bottom: 6px; }
+.sx-news-item__img { display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--surface); margin-bottom: 6px; }
 .sx-news-item__img img { width: 100%; height: 100%; object-fit: cover; }
 .sx-news-item h2 { font: 400 clamp(22px, 2vw, 27px)/1.2 var(--font-serif); }
 .sx-news-item h2 a { color: var(--fg); text-decoration: none; }
@@ -735,3 +719,95 @@ html { scroll-behavior: smooth; }
 @media (max-width: 960px) { .sx-news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .sx-news-grid { grid-template-columns: 1fr; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- Lista desplegable propia (Desplegable.vue) ----------
+   Sustituye al <select> nativo. Usa las variables del tono si existen y, si no (paneles de
+   clientes y asesor), los azules de siempre. El menú va en <body>, por eso no depende del tono. */
+.sx-select { position: relative; width: 100%; }
+.sx-select__boton {
+    width: 100%; min-height: 52px; padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--field-bg, rgba(10, 17, 26, .5)); color: var(--fg, #fff);
+    border: 1px solid var(--field-line, rgba(255, 255, 255, .22)); border-radius: var(--sx-radius);
+    font: 400 15.5px/1.3 var(--font-sans); text-align: left; cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.sx-select__boton:hover:not(:disabled) { border-color: rgba(226, 203, 174, .6); }
+.sx-select__boton:focus-visible, .sx-select--abierto .sx-select__boton {
+    outline: none; border-color: var(--sx-gold); box-shadow: 0 0 0 3px rgba(226, 203, 174, .22);
+}
+.sx-select__boton:disabled { opacity: .55; cursor: not-allowed; }
+.sx-select__valor { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sx-select__valor--vacio { color: var(--fg-mute, #a3b1c6); }
+.sx-select__flecha { width: 12px; height: 8px; flex: none; color: var(--sx-gold); transition: transform .18s ease; }
+.sx-select--abierto .sx-select__flecha { transform: rotate(180deg); }
+.sx-select--error .sx-select__boton { border-color: var(--danger, #ff9b9b); }
+.sx-select--compacto .sx-select__boton { min-height: 38px; padding: 0 12px; font-size: 13px; font-weight: 500; gap: 8px; }
+
+.sx-select__lista {
+    position: fixed; z-index: 2000; margin: 0; padding: 6px; list-style: none;
+    max-height: min(320px, 50vh); overflow-y: auto; overscroll-behavior: contain;
+    background: #1d2b3a; border: 1px solid rgba(255, 255, 255, .16); border-top: 2px solid var(--sx-gold);
+    border-radius: var(--sx-radius); box-shadow: 0 24px 48px rgba(0, 0, 0, .45);
+    font-family: var(--font-sans); color: #fff;
+}
+.sx-select__lista--arriba { transform: translateY(-100%); border-top-width: 1px; border-bottom: 2px solid var(--sx-gold); }
+.sx-select__opcion {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 11px 12px; border-radius: 2px; cursor: pointer;
+    font-size: 15px; line-height: 1.4; color: #e6ebf2;
+}
+.sx-select__opcion--activa { background: rgba(226, 203, 174, .13); color: #fff; }
+.sx-select__opcion--elegida { color: var(--sx-gold); font-weight: 500; }
+.sx-select__marca { width: 14px; height: 11px; flex: none; color: var(--sx-gold); }
+
+/* ---------- «Cuéntanos tu caso»: asistente por pasos (CasoGuiado.vue) ---------- */
+button.sx-link { background: none; border-width: 0 0 1px; border-style: solid; font-family: inherit; cursor: pointer; }
+.sx-btn:disabled { opacity: .6; cursor: progress; transform: none; filter: none; }
+.sx-wizard__progreso { display: flex; flex-direction: column; gap: 12px; }
+.sx-wizard__paso { font: 500 11px/1 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
+.sx-wizard__barra { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.sx-wizard__barra span { height: 3px; background: var(--line); transition: background .25s ease; }
+.sx-wizard__barra span.is-hecho { background: var(--accent); }
+.sx-wizard__titulo { margin-top: 30px; font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--font-serif); color: var(--fg); letter-spacing: -.01em; text-wrap: balance; }
+.sx-wizard__titulo:focus { outline: none; }
+.sx-wizard__ayuda { margin-top: 12px; font-size: 15.5px; line-height: 1.65; color: var(--fg-soft); max-width: 56ch; }
+.sx-wizard__opciones { display: grid; gap: 10px; margin-top: 26px; }
+.sx-wizard__cuerpo { margin-top: 26px; }
+.sx-wizard__aviso { margin-top: 16px; }
+@media (min-width: 700px) { .sx-wizard__opciones--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.sx-opcion {
+    position: relative; display: flex; align-items: center; gap: 14px;
+    padding: 15px 18px; min-height: 54px;
+    background: var(--field-bg); border: 1px solid var(--field-line); border-radius: var(--sx-radius);
+    color: var(--fg); font-size: 15.5px; line-height: 1.4; cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+}
+.sx-opcion input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.sx-opcion:hover { border-color: rgba(226, 203, 174, .6); }
+.sx-opcion:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sx-opcion.is-on { border-color: var(--accent); background: rgba(226, 203, 174, .1); }
+.sx-opcion__marca { position: relative; width: 20px; height: 20px; flex: none; border: 1.5px solid var(--line-strong); border-radius: 50%; transition: border-color .15s ease, background .15s ease; }
+.sx-opcion--check .sx-opcion__marca { border-radius: 4px; }
+.sx-opcion.is-on .sx-opcion__marca { border-color: var(--accent); background: var(--accent); }
+.sx-opcion.is-on .sx-opcion__marca::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--sx-navy); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.sx-opcion--chip { padding: 11px 16px; min-height: 0; font-size: 14.5px; }
+.sx-wizard__grupo { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+.sx-wizard__grupo legend { padding: 0; margin-bottom: 10px; font: 600 11px/1.4 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
+.sx-wizard__chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.sx-wizard__fecha { max-width: 260px; }
+
+.sx-wizard__nav { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--line); }
+.sx-wizard__der { display: flex; align-items: center; gap: 24px; }
+.sx-arrow--atras { width: 16px; height: 16px; }
+.sx-wizard__nav .sx-link:hover .sx-arrow--atras { transform: translateX(-3px); }
+
+.sx-resumen { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.sx-resumen > div { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sx-resumen dt { font: 500 10.5px/1.4 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--fg-mute); }
+.sx-resumen dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--fg); }
+.sx-resumen__editar { background: none; border: 0; padding: 0; font: 500 13px/1 var(--font-sans); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 520px) { .sx-resumen > div { grid-template-columns: 1fr auto; } .sx-resumen dt { grid-column: 1 / -1; } .sx-wizard__der { gap: 16px; } }
+.sx-wizard__hecho .sx-title { margin-top: 18px; }
+.sx-wizard__hecho .sx-title:focus { outline: none; }

@@ -2,6 +2,7 @@
 import ClientLayout from '@/Layouts/ClientLayout.vue'
 import { useForm, usePage, Link } from '@inertiajs/vue3'
 import { computed } from 'vue'
+import Desplegable from '@/Components/Desplegable.vue'
 
 const page = usePage()
 const flashOk = computed(() => page.props.flash?.status === 'cita-solicitada')
@@ -26,10 +27,13 @@ const razones = [
     { value: 'consultoria',       label: 'Consultoría General' },
 ]
 
+const opcionesRazon = razones.map((r) => ({ valor: r.value, etiqueta: r.label }))
+
 const horarios = [
     '09:00','09:30','10:00','10:30','11:00','11:30',
     '12:00','12:30','13:00','16:00','16:30','17:00','17:30','18:00'
 ]
+const opcionesHora = horarios.map((h) => ({ valor: h, etiqueta: h }))
 
 const hoy = new Date().toISOString().split('T')[0]
 </script>
@@ -64,10 +68,7 @@ const hoy = new Date().toISOString().split('T')[0]
 
                         <div class="form-group">
                             <label class="form-label">Servicio *</label>
-                            <select v-model="form.reason" class="form-input"
-                                :class="{ 'form-input--error': form.errors.reason }">
-                                <option v-for="r in razones" :key="r.value" :value="r.value">{{ r.label }}</option>
-                            </select>
+                            <Desplegable v-model="form.reason" :opciones="opcionesRazon" :error="!!form.errors.reason" />
                             <span v-if="form.errors.reason" class="form-error">{{ form.errors.reason }}</span>
                         </div>
 
@@ -81,10 +82,7 @@ const hoy = new Date().toISOString().split('T')[0]
 
                         <div class="form-group">
                             <label class="form-label">Hora preferida *</label>
-                            <select v-model="form.time" class="form-input"
-                                :class="{ 'form-input--error': form.errors.time }">
-                                <option v-for="h in horarios" :key="h" :value="h">{{ h }}</option>
-                            </select>
+                            <Desplegable v-model="form.time" :opciones="opcionesHora" :error="!!form.errors.time" />
                             <span v-if="form.errors.time" class="form-error">{{ form.errors.time }}</span>
                         </div>
 

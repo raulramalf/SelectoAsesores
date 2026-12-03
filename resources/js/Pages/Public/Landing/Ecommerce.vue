@@ -58,7 +58,7 @@ const contenido = {
         segmento: 'ecommerce',
         motivo: 'ecommerce',
         actividad: 'tienda_propia',
-        texto: 'Cuatro datos y te respondemos. Elige si vendes con tienda propia o en marketplaces.',
+        texto: 'Cinco preguntas cortas y te respondemos. Dinos si vendes con tienda propia o en marketplaces.',
     },
 }
 </script>

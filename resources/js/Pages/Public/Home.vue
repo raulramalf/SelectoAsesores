@@ -13,7 +13,6 @@ import CierreCta from '@/Components/Public/CierreCta.vue'
 const selecto = computed(() => usePage().props.selecto)
 const precios = computed(() => selecto.value.precios)
 const contacto = computed(() => selecto.value.contacto)
-const titular = computed(() => selecto.value.titular)
 const fundador = computed(() => selecto.value.fundador)
 
 // Enlace secundario de la portada: la calculadora si está publicada; si no, el test de orden fiscal.
@@ -139,7 +138,7 @@ const preguntas = [
         </section>
 
         <!-- 2 · Quiénes somos -->
-        <section class="sx-section sx-tone-light">
+        <section class="sx-section sx-tone-mid">
             <div class="sx-container sx-split">
                 <div class="sx-split__media">
                     <Foto nombre="despacho" :anchos="[900, 1600]" sizes="(max-width: 860px) 100vw, 42vw" />
@@ -176,7 +175,7 @@ const preguntas = [
         </section>
 
         <!-- 3 · Servicios -->
-        <section class="sx-section sx-tone-arena sx-tone-light" id="servicios">
+        <section class="sx-section sx-tone-lift" id="servicios">
             <div class="sx-container">
                 <div class="sx-head">
                     <div>
@@ -220,7 +219,7 @@ const preguntas = [
         </section>
 
         <!-- 5 · Cómo trabajamos y herramientas -->
-        <section class="sx-section sx-tone-light">
+        <section class="sx-section sx-tone-mid">
             <div class="sx-container">
                 <div class="sx-head">
                     <div>
@@ -252,22 +251,20 @@ const preguntas = [
         </section>
 
         <!-- 6 · Confianza -->
-        <section class="sx-section sx-tone-arena sx-tone-light">
+        <section class="sx-section sx-tone-lift">
             <div class="sx-container sx-trust">
                 <div>
                     <span class="sx-kicker">Confianza</span>
                     <h2 class="sx-title">Quién está detrás y <em>qué puedes comprobar</em></h2>
                     <p class="sx-lead">
-                        Selecto Asesores es el nombre comercial de un autónomo: quien firma estos textos
-                        es la misma persona que atiende tu caso.
+                        Quien firma estos textos es la misma persona que atiende tu caso.
+                        Lo que prometemos está publicado y lo que no incluye cada plan se dice antes de empezar.
                     </p>
                     <FounderProfile minimo />
                 </div>
                 <div>
                     <dl class="sx-facts-list">
-                        <div><dt>Titular</dt><dd>{{ titular.nombre }}, {{ titular.forma }}</dd></div>
-                        <div><dt>NIF</dt><dd>{{ titular.nif }}</dd></div>
-                        <div><dt>Domicilio</dt><dd>{{ titular.domicilio }}</dd></div>
+                        <div><dt>Zona</dt><dd>Sevilla, el Aljarafe y online en toda España</dd></div>
                         <div><dt>Teléfono</dt><dd><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></dd></div>
                         <div><dt>Email</dt><dd><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></dd></div>
                         <div><dt>Horario</dt><dd>{{ contacto.horario }}</dd></div>
@@ -287,7 +284,7 @@ const preguntas = [
         </section>
 
         <!-- 7 · Preguntas frecuentes -->
-        <section class="sx-section sx-tone-light">
+        <section class="sx-section sx-tone-mid">
             <div class="sx-container sx-faq-layout">
                 <div>
                     <span class="sx-kicker">Preguntas frecuentes</span>

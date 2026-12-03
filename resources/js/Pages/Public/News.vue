@@ -25,7 +25,7 @@ const noticiasFiltradas = computed(() => props.noticias.filter(n => {
             </template>
         </PageHero>
 
-        <section class="sx-section sx-tone-light">
+        <section class="sx-section sx-tone-mid">
             <div class="sx-container">
                 <div class="sx-news-bar">
                     <div class="sx-news-tabs" role="group" aria-label="Filtrar por tema">

@@ -2,8 +2,9 @@
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { useForm, usePage, router } from '@inertiajs/vue3'
 import { ref, computed } from 'vue'
+import Desplegable from '@/Components/Desplegable.vue'
 
-defineProps({
+const props = defineProps({
     documentos: { type: Array, default: () => [] },
     clientes:   { type: Array, default: () => [] },
 })
@@ -21,6 +22,15 @@ const filtros = [
     { key: 'factura',     label: 'Factura' },
     { key: 'informe',     label: 'Informe' },
     { key: 'otro',        label: 'Otro' },
+]
+
+const opcionesClientes = computed(() => props.clientes.map((c) => ({ valor: c.id, etiqueta: c.name })))
+const opcionesTipo = [
+    { valor: 'declaracion', etiqueta: 'Declaración' },
+    { valor: 'contrato', etiqueta: 'Contrato' },
+    { valor: 'factura', etiqueta: 'Factura' },
+    { valor: 'informe', etiqueta: 'Informe' },
+    { valor: 'otro', etiqueta: 'Otro' },
 ]
 
 const tipoColor = {
@@ -226,11 +236,7 @@ const flashDel = computed(() => page.props.flash?.status === 'documento-eliminad
 
                             <div class="form-group">
                                 <label class="form-label">Asignar a cliente *</label>
-                                <select v-model="form.user_id" class="form-input modal-input"
-                                    :class="{ 'form-input--error': form.errors.user_id }">
-                                    <option value="" disabled>Selecciona un cliente</option>
-                                    <option v-for="c in clientes" :key="c.id" :value="c.id">{{ c.name }}</option>
-                                </select>
+                                <Desplegable v-model="form.user_id" :opciones="opcionesClientes" marcador="Selecciona un cliente" :error="!!form.errors.user_id" />
                                 <span v-if="form.errors.user_id" class="form-error">{{ form.errors.user_id }}</span>
                             </div>
 
@@ -245,14 +251,7 @@ const flashDel = computed(() => page.props.flash?.status === 'documento-eliminad
                             <div class="modal-form-grid">
                                 <div class="form-group">
                                     <label class="form-label">Categoría *</label>
-                                    <select v-model="form.type" class="form-input modal-input"
-                                        :class="{ 'form-input--error': form.errors.type }">
-                                        <option value="declaracion">Declaración</option>
-                                        <option value="contrato">Contrato</option>
-                                        <option value="factura">Factura</option>
-                                        <option value="informe">Informe</option>
-                                        <option value="otro">Otro</option>
-                                    </select>
+                                    <Desplegable v-model="form.type" :opciones="opcionesTipo" :error="!!form.errors.type" />
                                     <span v-if="form.errors.type" class="form-error">{{ form.errors.type }}</span>
                                 </div>
 

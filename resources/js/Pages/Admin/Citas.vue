@@ -2,6 +2,7 @@
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { useForm, router, usePage } from '@inertiajs/vue3'
 import { ref, computed } from 'vue'
+import Desplegable from '@/Components/Desplegable.vue'
 
 const props = defineProps({
     citas:    { type: Array, default: () => [] },
@@ -60,6 +61,22 @@ const estadoColor = {
     cancelada:  { bg: 'rgba(229,115,115,.15)', color: '#e57373' },
     completada: { bg: 'rgba(100,181,246,.15)', color: '#64b5f6' },
 }
+
+const opcionesEstado = [
+    { valor: 'pendiente', etiqueta: 'Pendiente' },
+    { valor: 'confirmada', etiqueta: 'Confirmada' },
+    { valor: 'cancelada', etiqueta: 'Cancelada' },
+    { valor: 'completada', etiqueta: 'Completada' },
+]
+const opcionesMotivo = [
+    { valor: 'declaracion_renta', etiqueta: 'Declaración Renta' },
+    { valor: 'asesoria_fiscal', etiqueta: 'Asesoría Fiscal' },
+    { valor: 'contabilidad', etiqueta: 'Contabilidad' },
+    { valor: 'autonomos', etiqueta: 'Autónomos' },
+    { valor: 'sociedades', etiqueta: 'Sociedades' },
+    { valor: 'consultoria', etiqueta: 'Consultoría' },
+]
+const opcionesClientes = computed(() => props.clientes.map((c) => ({ valor: c.id, etiqueta: c.name })))
 
 const modalOpen = ref(false)
 const form = useForm({
@@ -207,16 +224,12 @@ const razonesLabel = {
                         </td>
                         <td style="font-size:13px;color:var(--text-light);">{{ razonesLabel[cita.razon] ?? cita.razon }}</td>
                         <td>
-                            <select
-                                :value="cita.estado"
-                                @change="cambiarEstado(cita, $event.target.value)"
-                                class="estado-select"
-                                :style="`color:${estadoColor[cita.estado]?.color};border-color:${estadoColor[cita.estado]?.color}44`">
-                                <option value="pendiente">Pendiente</option>
-                                <option value="confirmada">Confirmada</option>
-                                <option value="cancelada">Cancelada</option>
-                                <option value="completada">Completada</option>
-                            </select>
+                            <Desplegable
+                                :model-value="cita.estado"
+                                :opciones="opcionesEstado"
+                                :color="estadoColor[cita.estado]?.color"
+                                compacto
+                                @update:model-value="(v) => cambiarEstado(cita, v)" />
                         </td>
                         <td>
                             <button @click="confirmarEliminar(cita)" class="btn-eliminar">Eliminar</button>
@@ -246,26 +259,14 @@ const razonesLabel = {
 
                             <div class="form-group">
                                 <label class="form-label">Cliente *</label>
-                                <select v-model="form.client_id" class="form-input modal-input"
-                                    :class="{ 'form-input--error': form.errors.client_id }">
-                                    <option value="" disabled>Selecciona un cliente</option>
-                                    <option v-for="c in clientes" :key="c.id" :value="c.id">{{ c.name }}</option>
-                                </select>
+                                <Desplegable v-model="form.client_id" :opciones="opcionesClientes" marcador="Selecciona un cliente" :error="!!form.errors.client_id" />
                                 <span v-if="form.errors.client_id" class="form-error">{{ form.errors.client_id }}</span>
                             </div>
 
                             <div class="modal-form-grid">
                                 <div class="form-group">
                                     <label class="form-label">Motivo *</label>
-                                    <select v-model="form.reason" class="form-input modal-input"
-                                        :class="{ 'form-input--error': form.errors.reason }">
-                                        <option value="declaracion_renta">Declaración Renta</option>
-                                        <option value="asesoria_fiscal">Asesoría Fiscal</option>
-                                        <option value="contabilidad">Contabilidad</option>
-                                        <option value="autonomos">Autónomos</option>
-                                        <option value="sociedades">Sociedades</option>
-                                        <option value="consultoria">Consultoría</option>
-                                    </select>
+                                    <Desplegable v-model="form.reason" :opciones="opcionesMotivo" :error="!!form.errors.reason" />
                                     <span v-if="form.errors.reason" class="form-error">{{ form.errors.reason }}</span>
                                 </div>
                                 <div class="form-group">

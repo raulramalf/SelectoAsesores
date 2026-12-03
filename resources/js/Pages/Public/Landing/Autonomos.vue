@@ -60,7 +60,7 @@ const contenido = {
         segmento: 'autonomo',
         motivo: 'empezar_autonomo',
         actividad: '',
-        texto: 'Cuatro datos y te respondemos para concretar una primera consulta gratuita.',
+        texto: 'Cinco preguntas cortas y te respondemos para concretar una primera consulta gratuita.',
     },
 }
 </script>

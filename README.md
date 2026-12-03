@@ -245,7 +245,8 @@ app/Http/Controllers/          Públicos, recursos (test/calculadora), reserva, 
 config/selecto.php             Datos del negocio, precios, oferta e interruptores (fuente única)
 config/calculadora.php         Parámetros de la calculadora y estado de verificación
 resources/js/Pages/Public/     Páginas de la web (portada, landings, recursos, textos legales)
-resources/js/Components/Public Piezas reutilizables (cabecera de página, foto, formulario, FAQ, perfil…)
+resources/js/Components/Public Piezas reutilizables (cabecera de página, foto, asistente «Cuéntanos tu caso», FAQ, perfil…)
+resources/js/Components/Desplegable.vue   Lista desplegable propia (sustituye al select nativo)
 resources/js/Layouts/PublicLayout.vue   Cabecera, menú, pie y botón de WhatsApp
 resources/css/site.css         Sistema de diseño de la web pública (prefijo sx-)
 public/images/fotos/           Fotografías en WebP (ver docs/FOTOGRAFIAS.md)

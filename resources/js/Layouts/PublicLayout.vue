@@ -200,7 +200,7 @@ onUnmounted(() => {
                 </div>
 
                 <div class="sx-footer__bottom">
-                    <span>© {{ anio }} {{ titular.nombre_comercial }} · {{ titular.nombre }} · NIF {{ titular.nif }}</span>
+                    <span>© {{ anio }} {{ titular.nombre_comercial }}</span>
                     <div class="sx-footer__legal">
                         <Link :href="route('legal.notice')">Aviso legal</Link>
                         <Link :href="route('privacy.policy')">Privacidad</Link>
