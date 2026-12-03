@@ -1,7 +1,7 @@
 <script setup>
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { router } from '@inertiajs/vue3'
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { Chart, registerables } from 'chart.js'
 Chart.register(...registerables)
 
@@ -17,6 +17,17 @@ const props = defineProps({
 })
 
 const anioSeleccionado = ref(props.anio)
+
+// Alternativa textual de los gráficos (WCAG 1.1.1): un <canvas> es una imagen para un lector de
+// pantalla, así que el aria-label lleva los mismos datos que se dibujan.
+const lista = (etiquetas, valores) => etiquetas.map((e, i) => `${e}: ${valores[i] ?? 0}`).join('; ')
+const textoClientes = computed(() =>
+    `Gráfico de barras: clientes nuevos por mes en ${anioSeleccionado.value}. ${lista(props.meses, props.clientes_data)}.`)
+const textoCitas = computed(() =>
+    `Gráfico de líneas: citas completadas y canceladas por mes en ${anioSeleccionado.value}. `
+    + `Completadas, ${lista(props.meses, props.completadas_data)}. Canceladas, ${lista(props.meses, props.canceladas_data)}.`)
+const textoServicios = computed(() =>
+    `Gráfico de barras: servicios más demandados. ${props.servicios.map(s => `${razonesLabel[s.label] ?? s.label}: ${s.total}`).join('; ')}.`)
 
 function cambiarAnio(anio) {
     anioSeleccionado.value = anio
@@ -260,7 +271,7 @@ onMounted(() => initCharts())
                     <span style="font-size:11px;color:var(--text-dim);">{{ anioSeleccionado }}</span>
                 </div>
                 <div style="padding:20px;height:240px;">
-                    <canvas ref="chartClientesRef"></canvas>
+                    <canvas ref="chartClientesRef" role="img" :aria-label="textoClientes"></canvas>
                 </div>
             </div>
 
@@ -270,7 +281,7 @@ onMounted(() => initCharts())
                     <span style="font-size:11px;color:var(--text-dim);">{{ anioSeleccionado }}</span>
                 </div>
                 <div style="padding:20px;height:240px;">
-                    <canvas ref="chartCitasRef"></canvas>
+                    <canvas ref="chartCitasRef" role="img" :aria-label="textoCitas"></canvas>
                 </div>
             </div>
 
@@ -283,7 +294,7 @@ onMounted(() => initCharts())
                     <h2 class="dash-panel__title">Servicios más demandados</h2>
                 </div>
                 <div style="padding:20px;height:240px;">
-                    <canvas v-if="servicios.length" ref="chartServiciosRef"></canvas>
+                    <canvas v-if="servicios.length" ref="chartServiciosRef" role="img" :aria-label="textoServicios"></canvas>
                     <div v-else style="height:100%;display:flex;align-items:center;justify-content:center;">
                         <p style="font-size:13px;color:var(--text-muted);">Sin datos todavía</p>
                     </div>
