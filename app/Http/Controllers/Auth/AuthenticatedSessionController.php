@@ -37,11 +37,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        if ($user->role === 'admin') {
-            return redirect()->route('admin.index');
-        }
-        
-        return redirect()->route('client.index');
+        // Asesor y admin al panel de administración; cliente al suyo (antes el asesor iba al del cliente y recibía un 403)
+        return redirect()->route($user->panelRoute());
     }
 
     public function destroy(Request $request): RedirectResponse

@@ -64,6 +64,12 @@ class User extends Authenticatable
     }
 
     // Helpers de rol
+    /** Nombre de la ruta del panel que corresponde al rol (asesor y admin: /admin; cliente: /dashboard). */
+    public function panelRoute(): string
+    {
+        return in_array($this->role, ['admin', 'asesor'], true) ? 'admin.index' : 'client.index';
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

@@ -68,7 +68,8 @@ class UserController extends Controller
 
     public function destroy(string $id)
     {
-        $user = User::findOrFail($id);
+        // Solo clientes: un asesor no puede borrar a un administrador, a otro asesor ni a sí mismo
+        $user = User::where('role', 'cliente')->findOrFail($id);
         $user->delete();
 
         // Redirigimos a la lista de clientes tras borrar

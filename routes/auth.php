@@ -14,11 +14,11 @@ use App\Http\Controllers\Auth\TwoFactorController;
 
 Route::middleware('guest')->group(function () {
     Route::get('2fa-challenge', [TwoFactorController::class, 'challenge'])->name('2fa.challenge');
-    Route::post('2fa-challenge', [TwoFactorController::class, 'verify'])->name('2fa.verify');   
+    Route::post('2fa-challenge', [TwoFactorController::class, 'verify'])->middleware('throttle:20,1')->name('2fa.verify');
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', [RegisteredUserController::class, 'store'])->middleware('throttle:registro');
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
@@ -29,6 +29,7 @@ Route::middleware('guest')->group(function () {
         ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:5,1')
         ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])

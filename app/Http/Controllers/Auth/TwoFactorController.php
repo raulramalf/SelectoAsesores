@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Inertia;
 use PragmaRX\Google2FA\Google2FA;
 use BaconQrCode\Renderer\ImageRenderer;
@@ -75,25 +78,54 @@ class TwoFactorController extends Controller
 
     public function verify(Request $request)
     {
-        $request->validate(['code' => 'required|string']);
+        $request->validate(['code' => ['required', 'string', 'max:12']]);
         $userId = $request->session()->get('2fa:user:id');
 
-        if (!$userId) return redirect()->route('login');
+        if (! $userId) {
+            return redirect()->route('login');
+        }
+
+        // Límite por usuario (no por sesión): quien conoce la contraseña no puede reiniciar el
+        // login para obtener cinco intentos nuevos del código de seis cifras.
+        $clave = "2fa:usuario:{$userId}";
+        if (RateLimiter::tooManyAttempts($clave, 5)) {
+            $request->session()->forget(['2fa:user:id', '2fa:auth:remember']);
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Demasiados intentos con el código. Espera unos minutos y vuelve a iniciar sesión.',
+            ]);
+        }
 
         $user = User::find($userId);
-        $google2fa = new \PragmaRX\Google2FA\Google2FA();
-        
-        if ($google2fa->verifyKey(decrypt($user->two_factor_secret), $request->code)) {
+        $codigo = preg_replace('/\s+/', '', (string) $request->code);
+        $secreto = null;
+
+        try {
+            $secreto = $user?->two_factor_secret ? decrypt($user->two_factor_secret) : null;
+        } catch (DecryptException) {
+            // clave de la aplicación cambiada o dato dañado: se trata como fallo
+        }
+
+        if (! $user || ! $secreto) {
+            $request->session()->forget(['2fa:user:id', '2fa:auth:remember']);
+
+            return redirect()->route('login');
+        }
+
+        // Un mismo código solo vale una vez (evita reutilizar un código visto por encima del hombro)
+        $valido = (new Google2FA())->verifyKey($secreto, $codigo)
+            && Cache::add("2fa:usado:{$user->id}:{$codigo}", true, 120);
+
+        if ($valido) {
+            RateLimiter::clear($clave);
             Auth::loginUsingId($user->id, $request->session()->get('2fa:auth:remember', false));
             $request->session()->forget(['2fa:user:id', '2fa:auth:remember']);
             $request->session()->regenerate();
 
-            if (in_array($user->role, ['admin', 'asesor'])) {
-                return redirect()->route('admin.index');
-            }
-            
-            return redirect()->route('client.index');
+            return redirect()->route($user->panelRoute());
         }
+
+        RateLimiter::hit($clave, 900);
 
         return back()->withErrors(['code' => 'El código de autenticación es inválido.']);
     }
