@@ -35,7 +35,9 @@ createInertiaApp({
             .use(ZiggyVue)
             .mount(el);
     },
+    // La barra de progreso trae su CSS en el propio fichero (css/site.css): Inertia lo inyectaría
+    // en un <style> en línea, que la política CSP (style-src 'self') bloquea.
     progress: {
-        color: '#4B5563',
+        includeCSS: false,
     },
 });

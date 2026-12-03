@@ -20,9 +20,8 @@ const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov'
         <template #header>Detalle de cliente</template>
 
         <div style="margin-bottom:24px;">
-            <Link href="/admin/clientes"
-                style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);text-decoration:none;letter-spacing:.1em;text-transform:uppercase;transition:color .2s;"
-                onmouseover="this.style.color='#fff'" onmouseout="this.style.color=''">
+            <Link class="dash-enlace-tenue" href="/admin/clientes"
+                style="display:inline-flex;align-items:center;gap:6px;font-size:11px;text-decoration:none;letter-spacing:.1em;text-transform:uppercase;">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
                 </svg>

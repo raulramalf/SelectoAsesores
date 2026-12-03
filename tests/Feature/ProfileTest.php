@@ -3,13 +3,10 @@
 use App\Models\User;
 
 test('profile page is displayed', function () {
-    $user = User::factory()->create();
+    // El perfil no tiene una página /profile propia: vive dentro del panel de cada rol.
+    $user = User::factory()->create(['role' => 'cliente']);
 
-    $response = $this
-        ->actingAs($user)
-        ->get('/profile');
-
-    $response->assertOk();
+    $this->actingAs($user)->get('/dashboard/perfil')->assertOk();
 });
 
 test('profile information can be updated', function () {
@@ -17,6 +14,7 @@ test('profile information can be updated', function () {
 
     $response = $this
         ->actingAs($user)
+        ->from('/dashboard/perfil')
         ->patch('/profile', [
             'name' => 'Test User',
             'email' => 'test@example.com',
@@ -24,7 +22,7 @@ test('profile information can be updated', function () {
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+        ->assertRedirect('/dashboard/perfil');
 
     $user->refresh();
 
@@ -38,6 +36,7 @@ test('email verification status is unchanged when the email address is unchanged
 
     $response = $this
         ->actingAs($user)
+        ->from('/dashboard/perfil')
         ->patch('/profile', [
             'name' => 'Test User',
             'email' => $user->email,
@@ -45,7 +44,7 @@ test('email verification status is unchanged when the email address is unchanged
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+        ->assertRedirect('/dashboard/perfil');
 
     $this->assertNotNull($user->refresh()->email_verified_at);
 });

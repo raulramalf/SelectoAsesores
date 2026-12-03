@@ -1333,3 +1333,9 @@ select.modal-input option {
         min-width: 38px;
     }
 }
+
+
+/* Enlace discreto de los paneles («Volver…», «Ver todas…»): gris que se aclara al pasar el ratón.
+   Va en CSS y no con onmouseover en línea, que la CSP (script-src sin 'unsafe-inline') bloquea. */
+.dash-enlace-tenue { color: var(--text-muted); transition: color .2s; }
+.dash-enlace-tenue:hover, .dash-enlace-tenue:focus-visible { color: #fff; }

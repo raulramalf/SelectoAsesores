@@ -38,7 +38,8 @@
             <script type="application/ld+json">{!! json_encode($seo['jsonld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
         @endif
 
-        @routes
+        {{-- El nonce de la CSP lo pone App\Http\Middleware\SecurityHeaders (null si la CSP está desactivada) --}}
+        @routes(null, \Illuminate\Support\Facades\Vite::cspNonce())
         @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
         @inertiaHead
     </head>

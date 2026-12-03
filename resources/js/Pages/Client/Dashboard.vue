@@ -99,8 +99,7 @@ const tipoColor = {
                             {{ proxima_cita.estado }}
                         </span>
                     </div>
-                    <Link href="/dashboard/citas" style="display:block;text-align:center;margin-top:14px;font-size:11px;color:var(--text-muted);text-decoration:none;letter-spacing:.08em;text-transform:uppercase;transition:color .2s;"
-                        onmouseover="this.style.color='#fff'" onmouseout="this.style.color=''">
+                    <Link class="dash-enlace-tenue" href="/dashboard/citas" style="display:block;text-align:center;margin-top:14px;font-size:11px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase;">
                         Ver todas mis citas 
                     </Link>
                 </div>

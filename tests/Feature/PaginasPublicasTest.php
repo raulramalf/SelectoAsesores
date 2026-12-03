@@ -40,7 +40,7 @@ it('no publica oferta ni precio tachado por defecto', function () {
 it('pinta title, description, canonical y robots en el HTML del servidor', function () {
     $this->get('/autonomos')
         ->assertOk()
-        ->assertSee('<link rel="canonical"', false)
+        ->assertSee('<link inertia="canonical" rel="canonical"', false)
         ->assertSee('name="description"', false)
         ->assertSee('Alta y gestión fiscal para autónomos', false);
 });

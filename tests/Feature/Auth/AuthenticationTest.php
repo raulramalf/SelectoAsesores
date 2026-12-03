@@ -17,7 +17,8 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    // Cada rol entra en su panel (aquí el rol por defecto: cliente).
+    $response->assertRedirect(route('client.index', absolute: false));
 });
 
 test('users can not authenticate with invalid password', function () {

@@ -49,8 +49,7 @@ const hoy = `${_h.getFullYear()}-${String(_h.getMonth() + 1).padStart(2, '0')}-$
                 <h1 class="dash-welcome__title">Solicitar Cita</h1>
                 <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">Selecciona el servicio, fecha y hora que prefieras</p>
             </div>
-            <Link href="/dashboard/citas" style="font-size:11px;color:var(--text-muted);text-decoration:none;letter-spacing:.08em;text-transform:uppercase;transition:color .2s;"
-                onmouseover="this.style.color='#fff'" onmouseout="this.style.color=''">
+            <Link class="dash-enlace-tenue" href="/dashboard/citas" style="font-size:11px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase;">
                 Volver a mis citas
             </Link>
         </div>

@@ -864,3 +864,30 @@ button.sx-link { background: none; border-width: 0 0 1px; border-style: solid; f
 @media (max-width: 520px) { .sx-resumen > div { grid-template-columns: 1fr auto; } .sx-resumen dt { grid-column: 1 / -1; } .sx-wizard__der { gap: 16px; } }
 .sx-wizard__hecho .sx-title { margin-top: 18px; }
 .sx-wizard__hecho .sx-title:focus { outline: none; }
+
+
+/* ==========================================================================
+   Barra de progreso de Inertia (la que se ve al navegar entre páginas).
+   Equivale al CSS que Inertia inyectaría en línea; aquí va en la hoja de estilos
+   para que la CSP (style-src 'self') no la bloquee. Color: dorado de la marca.
+   ========================================================================== */
+#nprogress { pointer-events: none; }
+#nprogress .bar {
+    position: fixed;
+    z-index: 1031;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #e2cbae;
+}
+#nprogress .peg {
+    display: block;
+    position: absolute;
+    right: 0;
+    width: 100px;
+    height: 100%;
+    box-shadow: 0 0 10px #e2cbae, 0 0 5px #e2cbae;
+    opacity: 1;
+    transform: rotate(3deg) translate(0, -4px);
+}
