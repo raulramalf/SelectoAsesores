@@ -60,7 +60,7 @@ const secundario = computed(() => {
         </section>
 
         <!-- 3. Cómo trabajamos -->
-        <section class="sx-section sx-tone-white sx-tone-light">
+        <section class="sx-section sx-tone-arena sx-tone-light">
             <div class="sx-container">
                 <div class="sx-head">
                     <div>
@@ -86,7 +86,7 @@ const secundario = computed(() => {
         </section>
 
         <!-- 4. Qué incluye y qué no -->
-        <section class="sx-section sx-tone-light" :class="{ 'sx-tone-white': contenido.umbral }">
+        <section class="sx-section sx-tone-light" :class="{ 'sx-tone-arena': contenido.umbral }">
             <div class="sx-container">
                 <div class="sx-head">
                     <div>

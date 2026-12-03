@@ -55,7 +55,7 @@ const proceso = [
             </div>
         </section>
 
-        <section class="sx-section sx-tone-white sx-tone-light">
+        <section class="sx-section sx-tone-arena sx-tone-light">
             <div class="sx-container">
                 <div class="sx-head">
                     <div>

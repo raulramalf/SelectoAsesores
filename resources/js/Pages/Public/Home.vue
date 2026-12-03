@@ -176,7 +176,7 @@ const preguntas = [
         </section>
 
         <!-- 3 · Servicios -->
-        <section class="sx-section sx-tone-white sx-tone-light" id="servicios">
+        <section class="sx-section sx-tone-arena sx-tone-light" id="servicios">
             <div class="sx-container">
                 <div class="sx-head">
                     <div>
@@ -252,7 +252,7 @@ const preguntas = [
         </section>
 
         <!-- 6 · Confianza -->
-        <section class="sx-section sx-tone-white sx-tone-light">
+        <section class="sx-section sx-tone-arena sx-tone-light">
             <div class="sx-container sx-trust">
                 <div>
                     <span class="sx-kicker">Confianza</span>
@@ -287,7 +287,7 @@ const preguntas = [
         </section>
 
         <!-- 7 · Preguntas frecuentes -->
-        <section class="sx-section sx-tone-paper2 sx-tone-light">
+        <section class="sx-section sx-tone-light">
             <div class="sx-container sx-faq-layout">
                 <div>
                     <span class="sx-kicker">Preguntas frecuentes</span>
