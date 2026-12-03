@@ -120,6 +120,16 @@ class NewsBlogTest extends TestCase
         $this->assertSame('Resumen', $n->fresh()->summary);
     }
 
+    public function test_el_webhook_solo_acepta_enlaces_http_o_https(): void
+    {
+        $this->postJson('/noticias/n8n', [
+            'titulo' => 'Enlace peligroso',
+            'url'    => 'javascript://example.com/%0Aalert(1)',
+            'imagen' => 'ftp://example.com/foto.jpg',
+        ], ['Authorization' => 'Bearer clave-de-prueba'])
+            ->assertStatus(422)->assertJsonValidationErrors(['url', 'imagen']);
+    }
+
     public function test_el_webhook_valida_los_datos(): void
     {
         $this->postJson('/noticias/n8n', ['resumen' => 'sin titulo', 'url' => 'no-es-url'], ['Authorization' => 'Bearer clave-de-prueba'])

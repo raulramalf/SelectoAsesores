@@ -106,12 +106,12 @@ class NewsController extends Controller
             'resumen'   => ['nullable', 'string', 'max:3000'],
             'contenido' => ['nullable', 'string', 'max:60000'],
             'fuente'    => ['nullable', 'string', 'max:255'],
-            'url'       => ['nullable', 'url', 'max:2048'],
+            'url'       => ['nullable', 'url:http,https', 'max:2048'],
             'fecha'     => ['nullable', 'date'],
             'afecta_a'  => ['nullable', 'string', 'max:1500'],
             'impacto'   => ['nullable', 'string', 'max:3000'],
             'categoria' => ['nullable', 'string', 'max:100'],
-            'imagen'    => ['nullable', 'url', 'max:2048'],
+            'imagen'    => ['nullable', 'url:http,https', 'max:2048'],
         ]);
 
         if ($validator->fails()) {

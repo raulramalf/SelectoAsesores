@@ -41,7 +41,7 @@ const datosClave = [
                     </div>
                 </div>
                 <figure class="hx-hero__figure">
-                    <img :src="heroImagen" alt="Reunión de asesoramiento en despacho" width="700" height="860"
+                    <img :src="heroImagen" alt="Estatua de la justicia con una balanza" width="700" height="860"
                          fetchpriority="high" decoding="async"
                          onerror="this.closest('.hx-hero').classList.add('no-photo')">
                 </figure>
