@@ -41,10 +41,12 @@ Route::get('/robots.txt',  [SeoController::class, 'robots'])->name('robots');
 
 // Actualidad Fiscal 
 Route::get('/noticias',        [NewsController::class, 'index'])->name('noticias');
-Route::get('/noticias/{slug}', [NewsController::class, 'show'])->name('noticias.show');
+// Las noticias enlazan a su fuente: no hay página individual. Las URLs antiguas llevan al listado
+// (antes esta ruta apuntaba a un método inexistente y daba un error 500).
+Route::get('/noticias/{slug}', fn () => redirect()->route('noticias', [], 301))->name('noticias.show');
 
 // WEBHOOK n8n: Recepción automatizada (Sin CSRF)
-Route::post('/noticias/n8n',   [NewsController::class, 'storeFromN8n']);
+Route::post('/noticias/n8n',   [NewsController::class, 'storeFromN8n'])->middleware('throttle:n8n');
 
 require __DIR__.'/auth.php';
 
