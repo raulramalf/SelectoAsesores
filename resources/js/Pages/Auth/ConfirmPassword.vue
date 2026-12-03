@@ -18,17 +18,15 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Confirm Password" />
-
-        <div class="mb-4 text-sm text-gray-600">
-            This is a secure area of the application. Please confirm your
-            password before continuing.
-        </div>
+    <GuestLayout
+        titulo="Confirma tu contraseña"
+        subtitulo="Es una acción delicada: por seguridad, vuelve a escribir tu contraseña para continuar."
+    >
+        <Head title="Confirma tu contraseña" />
 
         <form @submit.prevent="submit">
             <div>
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" value="Contraseña" />
                 <TextInput
                     id="password"
                     type="password"
@@ -41,13 +39,9 @@ const submit = () => {
                 <InputError class="mt-2" :message="form.errors.password" />
             </div>
 
-            <div class="mt-4 flex justify-end">
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Confirm
+            <div class="mt-6 flex justify-end">
+                <PrimaryButton :class="{ 'opacity-60': form.processing }" :disabled="form.processing">
+                    Confirmar
                 </PrimaryButton>
             </div>
         </form>

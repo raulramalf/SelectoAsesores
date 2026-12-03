@@ -22,25 +22,19 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Forgot Password" />
+    <GuestLayout
+        titulo="Recuperar contraseña"
+        subtitulo="Escribe tu correo y, si hay una cuenta con ese correo, te enviaremos un enlace para elegir una contraseña nueva."
+    >
+        <Head title="Recuperar contraseña" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            ¿Has olvidado tu contraseña? No te preocupes dejanos tu correo
-            y te responderemos con un enlace para restablecerla o una contraseña 
-            provisional para su posterior cambio.
-        </div>
-
-        <div
-            v-if="status"
-            class="mb-4 text-sm font-medium text-green-600"
-        >
+        <div v-if="status" class="mb-4 text-sm font-medium text-emerald-300" role="status">
             {{ status }}
         </div>
 
         <form @submit.prevent="submit">
             <div>
-                <InputLabel for="email" value="Email" />
+                <InputLabel for="email" value="Correo electrónico" />
 
                 <TextInput
                     id="email"
@@ -55,13 +49,10 @@ const submit = () => {
                 <InputError class="mt-2" :message="form.errors.email" />
             </div>
 
-            <div class="mt-4 flex items-center justify-end">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                Enlace para restablecer contraseña
-            </PrimaryButton>
+            <div class="mt-6 flex items-center justify-end">
+                <PrimaryButton :class="{ 'opacity-60': form.processing }" :disabled="form.processing">
+                    Enviar enlace
+                </PrimaryButton>
             </div>
         </form>
     </GuestLayout>

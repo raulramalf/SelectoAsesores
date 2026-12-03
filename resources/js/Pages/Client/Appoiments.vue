@@ -88,7 +88,7 @@ const razonesLabel = {
             <div class="dash-panel">
                 <div class="dash-panel__header" style="display:flex;align-items:center;justify-content:space-between;">
                     <button @click="prevMes" class="cal-nav-btn">‹</button>
-                    <h3 class="dash-panel__title">{{ meses[mesActual] }} {{ anioActual }}</h3>
+                    <h2 class="dash-panel__title">{{ meses[mesActual] }} {{ anioActual }}</h2>
                     <button @click="nextMes" class="cal-nav-btn">›</button>
                 </div>
                 <div style="padding:16px;">
@@ -131,7 +131,7 @@ const razonesLabel = {
 
         <div class="dash-panel">
             <div class="dash-panel__header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-                <h3 class="dash-panel__title">Historial de citas</h3>
+                <h2 class="dash-panel__title">Historial de citas</h2>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button v-for="f in ['todas','pendiente','confirmada','completada','cancelada']" :key="f"
                         @click="filtro = f"

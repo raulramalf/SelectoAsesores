@@ -7,16 +7,20 @@
     --gold-bg:    rgba(226, 203, 174, 0.1);
     --text-muted: #8a9ab5;
     --text-light: #a0aabf;
-    --text-dim:   #7f8fab;
+    --text-dim:   #8d9cb6;
     --border:     rgba(255, 255, 255, 0.07);
     --font-serif: 'Instrument Serif', 'Inria Serif', serif;
     --font-sans:  'Inter', sans-serif;
 }
 
-*, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+/* En @layer base (y no suelto): un reset sin capa gana a TODAS las utilidades de Tailwind
+   (p-*, m-*, max-w-*…), que quedaban anuladas en las pantallas de acceso y registro. */
+@layer base {
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
 }
 
 body {
@@ -28,5 +32,5 @@ body {
 }
 
 body { overflow-x: hidden; }
-*, *::before, *::after { max-width: 100%; }
+@layer base { *, *::before, *::after { max-width: 100%; } }
 img { max-width: 100%; height: auto; }

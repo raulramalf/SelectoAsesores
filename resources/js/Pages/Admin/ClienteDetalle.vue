@@ -99,7 +99,7 @@ const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov'
 
             <div class="dash-panel">
                 <div class="dash-panel__header" style="display:flex;justify-content:space-between;align-items:center;">
-                    <h3 class="dash-panel__title">Historial de citas</h3>
+                    <h2 class="dash-panel__title">Historial de citas</h2>
                     <span style="font-size:11px;color:var(--text-dim);">{{ cliente.citas?.length ?? 0 }} total</span>
                 </div>
 
@@ -127,7 +127,7 @@ const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov'
 
             <div class="dash-panel">
                 <div class="dash-panel__header" style="display:flex;justify-content:space-between;align-items:center;">
-                    <h3 class="dash-panel__title">Documentos</h3>
+                    <h2 class="dash-panel__title">Documentos</h2>
                     <span style="font-size:11px;color:var(--text-dim);">{{ cliente.documentos?.length ?? 0 }} total</span>
                 </div>
 

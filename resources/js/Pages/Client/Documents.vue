@@ -78,7 +78,7 @@ const documentosFiltrados = computed(() =>
 
         <div class="dash-panel">
             <div class="dash-panel__header">
-                <h3 class="dash-panel__title">{{ documentosFiltrados.length }} documento{{ documentosFiltrados.length !== 1 ? 's' : '' }}</h3>
+                <h2 class="dash-panel__title">{{ documentosFiltrados.length }} documento{{ documentosFiltrados.length !== 1 ? 's' : '' }}</h2>
             </div>
 
             <div v-if="documentos.length === 0" style="padding:56px 20px;text-align:center;">

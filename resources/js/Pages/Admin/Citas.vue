@@ -140,7 +140,7 @@ const razonesLabel = {
             <div class="dash-panel">
                 <div class="dash-panel__header" style="display:flex;align-items:center;justify-content:space-between;">
                     <button @click="prevMes" class="cal-nav-btn">‹</button>
-                    <h3 class="dash-panel__title">{{ meses[mesActual] }} {{ anioActual }}</h3>
+                    <h2 class="dash-panel__title">{{ meses[mesActual] }} {{ anioActual }}</h2>
                     <button @click="nextMes" class="cal-nav-btn">›</button>
                 </div>
                 <div style="padding:16px;">
@@ -242,7 +242,7 @@ const razonesLabel = {
 
         <Teleport to="body">
             <div v-if="modalOpen" class="modal-backdrop" @click.self="cerrarModal">
-                <div class="modal">
+                <div class="modal" v-dialogo="cerrarModal">
                     <div class="modal__header">
                         <div>
                             <h2 class="modal__title">Nueva Cita</h2>
@@ -259,34 +259,34 @@ const razonesLabel = {
                         <div style="display:flex;flex-direction:column;gap:14px;">
 
                             <div class="form-group">
-                                <label class="form-label">Cliente *</label>
-                                <Desplegable v-model="form.client_id" :opciones="opcionesClientes" marcador="Selecciona un cliente" :error="!!form.errors.client_id" />
+                                <label class="form-label" for="citas-form-client-id">Cliente *</label>
+                                <Desplegable id="citas-form-client-id" v-model="form.client_id" :opciones="opcionesClientes" marcador="Selecciona un cliente" :error="!!form.errors.client_id" />
                                 <span v-if="form.errors.client_id" class="form-error">{{ form.errors.client_id }}</span>
                             </div>
 
                             <div class="modal-form-grid">
                                 <div class="form-group">
-                                    <label class="form-label">Motivo *</label>
-                                    <Desplegable v-model="form.reason" :opciones="opcionesMotivo" :error="!!form.errors.reason" />
+                                    <label class="form-label" for="citas-form-reason">Motivo *</label>
+                                    <Desplegable id="citas-form-reason" v-model="form.reason" :opciones="opcionesMotivo" :error="!!form.errors.reason" />
                                     <span v-if="form.errors.reason" class="form-error">{{ form.errors.reason }}</span>
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">Fecha *</label>
-                                    <Calendario v-model="form.date" :limpiable="false" :error="!!form.errors.date" />
+                                    <label class="form-label" for="citas-fecha">Fecha *</label>
+                                    <Calendario v-model="form.date" id="citas-fecha" :limpiable="false" :error="!!form.errors.date" />
                                     <span v-if="form.errors.date" class="form-error">{{ form.errors.date }}</span>
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label">Hora *</label>
-                                <input v-model="form.time" type="time" class="form-input modal-input"
+                                <label class="form-label" for="citas-form-time">Hora *</label>
+                                <input id="citas-form-time" v-model="form.time" type="time" class="form-input modal-input"
                                     :class="{ 'form-input--error': form.errors.time }" />
                                 <span v-if="form.errors.time" class="form-error">{{ form.errors.time }}</span>
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label">Descripción</label>
-                                <input v-model="form.description" type="text" class="form-input modal-input"
+                                <label class="form-label" for="citas-form-description">Descripción</label>
+                                <input id="citas-form-description" v-model="form.description" type="text" class="form-input modal-input"
                                     placeholder="Notas adicionales (opcional)" />
                             </div>
 
@@ -305,7 +305,7 @@ const razonesLabel = {
 
         <Teleport to="body">
             <div v-if="citaAEliminar" class="modal-backdrop" @click.self="cancelarEliminar">
-                <div class="modal modal--confirm">
+                <div class="modal modal--confirm" v-dialogo="cancelarEliminar">
                     <div class="modal__icon">
                         <svg width="26" height="26" fill="none" stroke="#e57373" stroke-width="1.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>

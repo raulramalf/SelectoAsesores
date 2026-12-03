@@ -32,12 +32,12 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Reset Password" />
+    <GuestLayout titulo="Nueva contraseña" subtitulo="Elige una contraseña de al menos 10 caracteres, con letras y números.">
+        <Head title="Nueva contraseña" />
 
         <form @submit.prevent="submit">
             <div>
-                <InputLabel for="email" value="Email" />
+                <InputLabel for="email" value="Correo electrónico" />
 
                 <TextInput
                     id="email"
@@ -53,7 +53,7 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" value="Contraseña nueva" />
 
                 <TextInput
                     id="password"
@@ -61,6 +61,7 @@ const submit = () => {
                     class="mt-1 block w-full"
                     v-model="form.password"
                     required
+                    minlength="10"
                     autocomplete="new-password"
                 />
 
@@ -68,10 +69,7 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirm Password"
-                />
+                <InputLabel for="password_confirmation" value="Repite la contraseña" />
 
                 <TextInput
                     id="password_confirmation"
@@ -82,18 +80,12 @@ const submit = () => {
                     autocomplete="new-password"
                 />
 
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
+                <InputError class="mt-2" :message="form.errors.password_confirmation" />
             </div>
 
-            <div class="mt-4 flex items-center justify-end">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Reset Password
+            <div class="mt-6 flex items-center justify-end">
+                <PrimaryButton :class="{ 'opacity-60': form.processing }" :disabled="form.processing">
+                    Guardar contraseña
                 </PrimaryButton>
             </div>
         </form>

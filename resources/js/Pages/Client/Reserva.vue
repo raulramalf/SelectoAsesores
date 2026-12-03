@@ -62,33 +62,33 @@ const hoy = `${_h.getFullYear()}-${String(_h.getMonth() + 1).padStart(2, '0')}-$
 
             <div class="dash-panel" style="grid-column: span 1;">
                 <div class="dash-panel__header">
-                    <h3 class="dash-panel__title">Datos de la cita</h3>
+                    <h2 class="dash-panel__title">Datos de la cita</h2>
                 </div>
                 <div style="padding:28px 24px;">
                     <form @submit.prevent="submit" class="appointment-form">
 
                         <div class="form-group">
-                            <label class="form-label">Servicio *</label>
-                            <Desplegable v-model="form.reason" :opciones="opcionesRazon" :error="!!form.errors.reason" />
+                            <label class="form-label" for="reserva-form-reason">Servicio *</label>
+                            <Desplegable id="reserva-form-reason" v-model="form.reason" :opciones="opcionesRazon" :error="!!form.errors.reason" />
                             <span v-if="form.errors.reason" class="form-error">{{ form.errors.reason }}</span>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label">Fecha *</label>
-                            <Calendario v-model="form.date" :min="hoy" sin-fines-de-semana :limpiable="false"
+                            <label class="form-label" for="reserva-fecha">Fecha *</label>
+                            <Calendario v-model="form.date" id="reserva-fecha" :min="hoy" sin-fines-de-semana :limpiable="false"
                                 :error="!!form.errors.date" />
                             <span v-if="form.errors.date" class="form-error">{{ form.errors.date }}</span>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label">Hora preferida *</label>
-                            <Desplegable v-model="form.time" :opciones="opcionesHora" :error="!!form.errors.time" />
+                            <label class="form-label" for="reserva-form-time">Hora preferida *</label>
+                            <Desplegable id="reserva-form-time" v-model="form.time" :opciones="opcionesHora" :error="!!form.errors.time" />
                             <span v-if="form.errors.time" class="form-error">{{ form.errors.time }}</span>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label">Descripción adicional</label>
-                            <textarea v-model="form.description"
+                            <label class="form-label" for="reserva-form-description">Descripción adicional</label>
+                            <textarea id="reserva-form-description" v-model="form.description"
                                 class="form-input"
                                 style="resize:vertical;min-height:100px;"
                                 placeholder="Describe brevemente tu consulta o lo que necesitas..."></textarea>
@@ -106,7 +106,7 @@ const hoy = `${_h.getFullYear()}-${String(_h.getMonth() + 1).padStart(2, '0')}-$
 
                 <div class="dash-panel">
                     <div class="dash-panel__header">
-                        <h3 class="dash-panel__title">¿Cómo funciona?</h3>
+                        <h2 class="dash-panel__title">¿Cómo funciona?</h2>
                     </div>
                     <div style="padding:20px 24px;display:flex;flex-direction:column;gap:16px;">
                         <div style="display:flex;gap:14px;align-items:flex-start;">
@@ -135,7 +135,7 @@ const hoy = `${_h.getFullYear()}-${String(_h.getMonth() + 1).padStart(2, '0')}-$
 
                 <div class="dash-panel">
                     <div class="dash-panel__header">
-                        <h3 class="dash-panel__title">Horario de atención</h3>
+                        <h2 class="dash-panel__title">Horario de atención</h2>
                     </div>
                     <div style="padding:16px 24px;display:flex;flex-direction:column;gap:10px;">
                         <div style="display:flex;justify-content:space-between;">

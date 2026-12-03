@@ -150,7 +150,7 @@ const flashDel = computed(() => page.props.flash?.status === 'documento-eliminad
 
         <div class="dash-panel">
             <div class="dash-panel__header">
-                <h3 class="dash-panel__title">Archivos de clientes</h3>
+                <h2 class="dash-panel__title">Archivos de clientes</h2>
             </div>
 
             <div v-if="documentos.length === 0" style="padding:48px 20px;text-align:center;">
@@ -202,7 +202,7 @@ const flashDel = computed(() => page.props.flash?.status === 'documento-eliminad
 
         <Teleport to="body">
             <div v-if="modalOpen" class="modal-backdrop" @click.self="cerrarModal">
-                <div class="modal">
+                <div class="modal" v-dialogo="cerrarModal">
                     <div class="modal__header">
                         <div>
                             <h2 class="modal__title">Adjuntar Documento</h2>
@@ -235,14 +235,14 @@ const flashDel = computed(() => page.props.flash?.status === 'documento-eliminad
                         <div style="display:flex;flex-direction:column;gap:14px;margin-top:20px;">
 
                             <div class="form-group">
-                                <label class="form-label">Asignar a cliente *</label>
-                                <Desplegable v-model="form.user_id" :opciones="opcionesClientes" marcador="Selecciona un cliente" :error="!!form.errors.user_id" />
+                                <label class="form-label" for="documentos-form-user-id">Asignar a cliente *</label>
+                                <Desplegable id="documentos-form-user-id" v-model="form.user_id" :opciones="opcionesClientes" marcador="Selecciona un cliente" :error="!!form.errors.user_id" />
                                 <span v-if="form.errors.user_id" class="form-error">{{ form.errors.user_id }}</span>
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label">Título *</label>
-                                <input v-model="form.name" type="text" class="form-input modal-input"
+                                <label class="form-label" for="documentos-form-name">Título *</label>
+                                <input id="documentos-form-name" v-model="form.name" type="text" class="form-input modal-input"
                                     :class="{ 'form-input--error': form.errors.name }"
                                     placeholder="Ej: Declaración Renta 2024" />
                                 <span v-if="form.errors.name" class="form-error">{{ form.errors.name }}</span>
@@ -250,14 +250,14 @@ const flashDel = computed(() => page.props.flash?.status === 'documento-eliminad
 
                             <div class="modal-form-grid">
                                 <div class="form-group">
-                                    <label class="form-label">Categoría *</label>
-                                    <Desplegable v-model="form.type" :opciones="opcionesTipo" :error="!!form.errors.type" />
+                                    <label class="form-label" for="documentos-form-type">Categoría *</label>
+                                    <Desplegable id="documentos-form-type" v-model="form.type" :opciones="opcionesTipo" :error="!!form.errors.type" />
                                     <span v-if="form.errors.type" class="form-error">{{ form.errors.type }}</span>
                                 </div>
 
                                 <div class="form-group">
-                                    <label class="form-label">Descripción</label>
-                                    <input v-model="form.description" type="text" class="form-input modal-input"
+                                    <label class="form-label" for="documentos-form-description">Descripción</label>
+                                    <input id="documentos-form-description" v-model="form.description" type="text" class="form-input modal-input"
                                         placeholder="Breve descripción opcional" />
                                 </div>
                             </div>
@@ -277,7 +277,7 @@ const flashDel = computed(() => page.props.flash?.status === 'documento-eliminad
 
         <Teleport to="body">
             <div v-if="docAEliminar" class="modal-backdrop" @click.self="cancelarEliminar">
-                <div class="modal modal--confirm">
+                <div class="modal modal--confirm" v-dialogo="cancelarEliminar">
                     <div class="modal__icon">
                         <svg width="26" height="26" fill="none" stroke="#e57373" stroke-width="1.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>

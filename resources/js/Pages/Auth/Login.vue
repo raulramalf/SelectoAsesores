@@ -24,21 +24,20 @@ function submit() {
 
     <div class="login-page">
 
-        <div class="login-left">
+        <aside class="login-left" aria-label="Presentación">
             <div class="login-left__overlay"></div>
             <div class="login-left__content">
-                <Link href="/">
-                    <img src="/favicon.ico" class="absolute -bottom-20 -left-20 w-[600px] opacity-[0.03] pointer-events-none" />
-                </Link>
-                <h2 class="login-left__title">
+                <!-- Marca de agua decorativa: sin enlace ni texto alternativo -->
+                <img src="/favicon.ico" alt="" aria-hidden="true" class="absolute -bottom-20 -left-20 w-[600px] opacity-[0.03] pointer-events-none" />
+                <p class="login-left__title">
                     Tu asesoría fiscal<br>
                     <em>siempre disponible</em>
-                </h2>
+                </p>
                 <p class="login-left__text">Accede a tu área privada para gestionar tus citas, documentos y consultas con tu asesor.</p>
             </div>
-        </div>
+        </aside>
 
-        <div class="login-right">
+        <main class="login-right">
             <div class="login-box">
                 <div class="login-box__header">
                     <h1 class="login-box__title">Bienvenido</h1>
@@ -49,8 +48,9 @@ function submit() {
 
                 <form @submit.prevent="submit" class="login-form">
                     <div class="form-group">
-                        <label class="form-label">Email</label>
+                        <label class="form-label" for="email">Email</label>
                         <input
+                            id="email"
                             v-model="form.email"
                             type="email"
                             class="form-input"
@@ -59,15 +59,16 @@ function submit() {
                             autofocus
                             autocomplete="username"
                         />
-                        <span v-if="form.errors.email" class="form-error">{{ form.errors.email }}</span>
+                        <span v-if="form.errors.email" class="form-error" role="alert">{{ form.errors.email }}</span>
                     </div>
 
                     <div class="form-group">
                         <div class="login-label-row">
-                            <label class="form-label">Contraseña</label>
+                            <label class="form-label" for="password">Contraseña</label>
                             <Link v-if="canResetPassword" href="/forgot-password" class="login-forgot">¿Olvidaste tu contraseña?</Link>
                         </div>
                         <input
+                            id="password"
                             v-model="form.password"
                             type="password"
                             class="form-input"
@@ -75,7 +76,7 @@ function submit() {
                             placeholder="••••••••"
                             autocomplete="current-password"
                         />
-                        <span v-if="form.errors.password" class="form-error">{{ form.errors.password }}</span>
+                        <span v-if="form.errors.password" class="form-error" role="alert">{{ form.errors.password }}</span>
                     </div>
 
                     <div class="login-remember">
@@ -93,7 +94,7 @@ function submit() {
                     <Link href="/" class="login-back">← Volver a la web</Link>
                 </div>
             </div>
-        </div>
+        </main>
 
     </div>
 </template>

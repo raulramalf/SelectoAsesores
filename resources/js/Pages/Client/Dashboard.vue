@@ -75,7 +75,7 @@ const tipoColor = {
         <div class="dash-cols">
             <div class="dash-panel">
                 <div class="dash-panel__header" style="display:flex;justify-content:space-between;align-items:center;">
-                    <h3 class="dash-panel__title">Próxima Cita</h3>
+                    <h2 class="dash-panel__title">Próxima Cita</h2>
                     <Link href="/dashboard/citas" style="font-size:11px;color:var(--gold);text-decoration:none;letter-spacing:.08em;">Ver todas →</Link>
                 </div>
 
@@ -107,7 +107,7 @@ const tipoColor = {
 
             <div class="dash-panel">
                 <div class="dash-panel__header">
-                    <h3 class="dash-panel__title">Actividad Reciente</h3>
+                    <h2 class="dash-panel__title">Actividad Reciente</h2>
                 </div>
 
                 <div v-if="!actividad.length" style="padding:28px 20px;text-align:center;">
@@ -129,7 +129,7 @@ const tipoColor = {
 
         <div class="dash-panel" style="margin-top:20px;">
             <div class="dash-panel__header" style="display:flex;justify-content:space-between;align-items:center;">
-                <h3 class="dash-panel__title">Documentos Recientes</h3>
+                <h2 class="dash-panel__title">Documentos Recientes</h2>
                 <Link href="/dashboard/documentos" style="font-size:11px;color:var(--gold);text-decoration:none;letter-spacing:.08em;">Ver todos →</Link>
             </div>
 

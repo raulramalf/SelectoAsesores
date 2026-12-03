@@ -101,11 +101,11 @@ const navItems = [
                 </div>
 
                 <div class="dashboard-header__right">
-                    <button class="topbar-icon-btn" style="position:relative;cursor:default;">
-                        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <button class="topbar-icon-btn" type="button" style="position:relative;cursor:default;" :aria-label="mensajes > 0 ? `Mensajes sin leer: ${mensajes}` : 'Sin mensajes nuevos'">
+                        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
                         </svg>
-                        <span v-if="mensajes > 0"
+                        <span v-if="mensajes > 0" aria-hidden="true"
                             style="position:absolute;top:-5px;right:-5px;background:#e57373;color:#fff;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:100px;display:flex;align-items:center;justify-content:center;padding:0 3px;line-height:1;border:1.5px solid var(--navy);">
                             {{ mensajes > 9 ? '9+' : mensajes }}
                         </span>

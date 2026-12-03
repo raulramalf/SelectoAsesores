@@ -123,7 +123,7 @@ const avatarOk   = computed(() => page.props.flash?.status === 'avatar-updated')
 
             <div class="dash-panel">
                 <div class="dash-panel__header">
-                    <h3 class="dash-panel__title">Datos Personales</h3>
+                    <h2 class="dash-panel__title">Datos Personales</h2>
                 </div>
                 <div style="padding:28px 24px;">
 
@@ -160,18 +160,18 @@ const avatarOk   = computed(() => page.props.flash?.status === 'avatar-updated')
 
                     <form @submit.prevent="guardarPerfil" class="appointment-form">
                         <div class="form-group">
-                            <label class="form-label">Nombre</label>
-                            <input v-model="formPerfil.name" type="text" class="form-input" />
+                            <label class="form-label" for="profile-formperfil-name">Nombre</label>
+                            <input id="profile-formperfil-name" v-model="formPerfil.name" type="text" class="form-input" />
                             <span v-if="formPerfil.errors.name" class="form-error">{{ formPerfil.errors.name }}</span>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Email</label>
-                            <input v-model="formPerfil.email" type="email" class="form-input" />
+                            <label class="form-label" for="profile-formperfil-email">Email</label>
+                            <input id="profile-formperfil-email" v-model="formPerfil.email" type="email" class="form-input" />
                             <span v-if="formPerfil.errors.email" class="form-error">{{ formPerfil.errors.email }}</span>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Teléfono</label>
-                            <input v-model="formPerfil.phone" type="tel" class="form-input" placeholder="600 000 000" />
+                            <label class="form-label" for="profile-formperfil-phone">Teléfono</label>
+                            <input id="profile-formperfil-phone" v-model="formPerfil.phone" type="tel" class="form-input" placeholder="600 000 000" />
                         </div>
                         <div v-if="perfilOk" class="flash-ok">Datos guardados correctamente</div>
                         <button type="submit" class="form-submit" :disabled="formPerfil.processing">
@@ -185,23 +185,23 @@ const avatarOk   = computed(() => page.props.flash?.status === 'avatar-updated')
 
                 <div class="dash-panel">
                     <div class="dash-panel__header">
-                        <h3 class="dash-panel__title">Seguridad</h3>
+                        <h2 class="dash-panel__title">Seguridad</h2>
                     </div>
                     <div style="padding:28px 24px;">
                         <form @submit.prevent="cambiarPassword" class="appointment-form">
                             <div class="form-group">
-                                <label class="form-label">Contraseña actual</label>
-                                <input v-model="formPassword.current_password" type="password" class="form-input" placeholder="••••••••" autocomplete="current-password" />
+                                <label class="form-label" for="profile-formpassword-current-password">Contraseña actual</label>
+                                <input id="profile-formpassword-current-password" v-model="formPassword.current_password" type="password" class="form-input" placeholder="••••••••" autocomplete="current-password" />
                                 <span v-if="formPassword.errors.current_password" class="form-error">{{ formPassword.errors.current_password }}</span>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Nueva contraseña</label>
-                                <input v-model="formPassword.password" type="password" class="form-input" placeholder="••••••••" autocomplete="new-password" />
+                                <label class="form-label" for="profile-formpassword-password">Nueva contraseña</label>
+                                <input id="profile-formpassword-password" v-model="formPassword.password" type="password" class="form-input" placeholder="••••••••" autocomplete="new-password" />
                                 <span v-if="formPassword.errors.password" class="form-error">{{ formPassword.errors.password }}</span>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Confirmar contraseña</label>
-                                <input v-model="formPassword.password_confirmation" type="password" class="form-input" placeholder="••••••••" autocomplete="new-password" />
+                                <label class="form-label" for="profile-formpassword-password-confirmation">Confirmar contraseña</label>
+                                <input id="profile-formpassword-password-confirmation" v-model="formPassword.password_confirmation" type="password" class="form-input" placeholder="••••••••" autocomplete="new-password" />
                             </div>
                             <div v-if="passwordOk" class="flash-ok">Contraseña actualizada correctamente</div>
                             <button type="submit" class="form-submit" :disabled="formPassword.processing">
@@ -213,7 +213,7 @@ const avatarOk   = computed(() => page.props.flash?.status === 'avatar-updated')
 
                 <div class="dash-panel">
                     <div class="dash-panel__header">
-                        <h3 class="dash-panel__title">Autenticación en Dos Pasos (2FA)</h3>
+                        <h2 class="dash-panel__title">Autenticación en Dos Pasos (2FA)</h2>
                     </div>
                     <div style="padding:28px 24px;">
                         <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px;">
@@ -242,12 +242,12 @@ const avatarOk   = computed(() => page.props.flash?.status === 'avatar-updated')
                                 
                                 <p style="font-size:13px; color:#fff; margin-bottom:12px;">2. Introduce el código de 6 dígitos que genera tu app:</p>
                                 <form @submit.prevent="confirm2FA" style="display:flex; gap:12px; align-items:center;">
-                                    <input v-model="form2FA.code" type="text" class="form-input" placeholder="Ej: 123456" style="max-width:150px;" required />
+                                    <input v-model="form2FA.code" id="codigo-2fa" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Código de 6 dígitos de tu aplicación de autenticación" class="form-input" placeholder="Ej: 123456" style="max-width:150px;" required />
                                     <button type="submit" class="form-submit" :disabled="form2FA.processing" style="width:auto; padding:0 24px;">
                                         Verificar
                                     </button>
                                 </form>
-                                <span v-if="form2FA.errors.code" class="form-error" style="display:block; margin-top:8px;">{{ form2FA.errors.code }}</span>
+                                <span v-if="form2FA.errors.code" class="form-error" role="alert" style="display:block; margin-top:8px;">{{ form2FA.errors.code }}</span>
                             </div>
                         </div>
                     </div>
@@ -255,7 +255,7 @@ const avatarOk   = computed(() => page.props.flash?.status === 'avatar-updated')
 
                 <div class="dash-panel">
                     <div class="dash-panel__header">
-                        <h3 class="dash-panel__title">Preferencias de Notificaciones</h3>
+                        <h2 class="dash-panel__title">Preferencias de Notificaciones</h2>
                     </div>
                     <div style="padding:20px 24px;display:flex;flex-direction:column;gap:16px;">
                         <div v-for="n in notificaciones" :key="n.id" class="notif-row">

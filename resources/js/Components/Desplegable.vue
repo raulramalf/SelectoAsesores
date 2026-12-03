@@ -120,7 +120,7 @@ function alTeclear(e) {
             else elegir(activo.value)
             break
         case 'Escape':
-            if (abierto.value) { e.preventDefault(); cerrar() }
+            if (abierto.value) { e.preventDefault(); e.stopPropagation(); cerrar() } // no cierra además el modal que lo contenga
             break
         case 'Tab':
             cerrar()

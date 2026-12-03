@@ -77,7 +77,7 @@ const flashDeleted = computed(() => page.props.flash?.status === 'cliente-elimin
 
         <div class="dash-panel">
             <div class="dash-panel__header" style="display:flex;align-items:center;justify-content:space-between;">
-                <h3 class="dash-panel__title">Listado de clientes ({{ users.length }})</h3>
+                <h2 class="dash-panel__title">Listado de clientes ({{ users.length }})</h2>
                 <input v-model="buscador" type="text" placeholder="Buscar por nombre o email..." class="dash-search" style="width:240px;" />
             </div>
 
@@ -126,7 +126,7 @@ const flashDeleted = computed(() => page.props.flash?.status === 'cliente-elimin
 
         <Teleport to="body">
             <div v-if="modalAbierto" class="modal-backdrop" @click.self="cerrarModal">
-                <div class="modal">
+                <div class="modal" v-dialogo="cerrarModal">
                     <div class="modal__header">
                         <h2 class="modal__title">Nuevo Cliente</h2>
                         <button @click="cerrarModal" class="modal__close">×</button>
@@ -175,7 +175,7 @@ const flashDeleted = computed(() => page.props.flash?.status === 'cliente-elimin
             </div>
 
             <div v-if="clienteAEliminar" class="modal-backdrop" @click.self="cancelarEliminar">
-                <div class="modal modal--confirm">
+                <div class="modal modal--confirm" v-dialogo="cancelarEliminar">
                     <h3 class="modal__title">¿Eliminar cliente?</h3>
                     <p class="modal__text">Estás a punto de eliminar a <strong>{{ clienteAEliminar.name }}</strong>.</p>
                     <div class="modal__actions">

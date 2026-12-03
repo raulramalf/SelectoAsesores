@@ -22,39 +22,28 @@ const verificationLinkSent = computed(
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Email Verification" />
+    <GuestLayout
+        titulo="Verifica tu correo"
+        subtitulo="Te hemos enviado un enlace de verificación. Ábrelo para activar tu cuenta; si no te ha llegado, podemos enviarte otro."
+    >
+        <Head title="Verifica tu correo" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            Thanks for signing up! Before getting started, could you verify your
-            email address by clicking on the link we just emailed to you? If you
-            didn't receive the email, we will gladly send you another.
-        </div>
-
-        <div
-            class="mb-4 text-sm font-medium text-green-600"
-            v-if="verificationLinkSent"
-        >
-            A new verification link has been sent to the email address you
-            provided during registration.
+        <div v-if="verificationLinkSent" class="mb-4 text-sm font-medium text-emerald-300" role="status">
+            Te hemos enviado un nuevo enlace de verificación al correo con el que te registraste.
         </div>
 
         <form @submit.prevent="submit">
-            <div class="mt-4 flex items-center justify-between">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Resend Verification Email
+            <div class="mt-4 flex items-center justify-between gap-4">
+                <PrimaryButton :class="{ 'opacity-60': form.processing }" :disabled="form.processing">
+                    Reenviar enlace
                 </PrimaryButton>
 
                 <Link
                     :href="route('logout')"
                     method="post"
                     as="button"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >Log Out</Link
-                >
+                    class="inline-block rounded-md px-1 py-1.5 text-sm text-[#c8d0dc] underline hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e2cbae]"
+                >Cerrar sesión</Link>
             </div>
         </form>
     </GuestLayout>

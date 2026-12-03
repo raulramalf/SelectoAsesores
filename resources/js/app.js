@@ -21,6 +21,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { iniciarAnalitica, registrarClics } from './analytics';
+import { dialogo } from './lib/dialogo';
 
 createInertiaApp({
     // El título completo («… | Selecto Asesores») lo compone el servidor (App\Support\Seo).
@@ -33,6 +34,7 @@ createInertiaApp({
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)
+            .directive('dialogo', dialogo)
             .mount(el);
     },
     // La barra de progreso trae su CSS en el propio fichero (css/site.css): Inertia lo inyectaría

@@ -76,7 +76,7 @@ const tipoIcon = {
 
             <div class="dash-panel">
                 <div class="dash-panel__header" style="display:flex;justify-content:space-between;align-items:center;">
-                    <h3 class="dash-panel__title">Solicitudes recientes</h3>
+                    <h2 class="dash-panel__title">Solicitudes recientes</h2>
                     <Link href="/admin/citas" style="font-size:11px;color:var(--gold);text-decoration:none;letter-spacing:.08em;">Ver todas →</Link>
                 </div>
 
@@ -105,7 +105,7 @@ const tipoIcon = {
 
             <div class="dash-panel">
                 <div class="dash-panel__header" style="display:flex;justify-content:space-between;align-items:center;">
-                    <h3 class="dash-panel__title">Próximas citas</h3>
+                    <h2 class="dash-panel__title">Próximas citas</h2>
                     <Link href="/admin/citas" style="font-size:11px;color:var(--gold);text-decoration:none;letter-spacing:.08em;">Ver agenda →</Link>
                 </div>
 
@@ -135,7 +135,7 @@ const tipoIcon = {
 
         <div class="dash-panel">
             <div class="dash-panel__header" style="display:flex;justify-content:space-between;align-items:center;">
-                <h3 class="dash-panel__title">Actividad reciente</h3>
+                <h2 class="dash-panel__title">Actividad reciente</h2>
             </div>
 
             <div v-if="!actividad.length" style="padding:28px 20px;text-align:center;">

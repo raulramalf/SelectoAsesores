@@ -21,12 +21,12 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Register" />
+    <GuestLayout titulo="Crear cuenta" subtitulo="Para acceder a tu área privada de clientes.">
+        <Head title="Crear cuenta" />
 
         <form @submit.prevent="submit">
             <div>
-                <InputLabel for="name" value="Name" />
+                <InputLabel for="name" value="Nombre y apellidos" />
 
                 <TextInput
                     id="name"
@@ -42,7 +42,7 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel for="email" value="Email" />
+                <InputLabel for="email" value="Correo electrónico" />
 
                 <TextInput
                     id="email"
@@ -57,7 +57,7 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" value="Contraseña" />
 
                 <TextInput
                     id="password"
@@ -65,17 +65,17 @@ const submit = () => {
                     class="mt-1 block w-full"
                     v-model="form.password"
                     required
+                    minlength="10"
                     autocomplete="new-password"
+                    aria-describedby="password-ayuda"
                 />
+                <p id="password-ayuda" class="mt-1 text-xs text-[#c8d0dc]">Mínimo 10 caracteres, con letras y números.</p>
 
                 <InputError class="mt-2" :message="form.errors.password" />
             </div>
 
             <div class="mt-4">
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirm Password"
-                />
+                <InputLabel for="password_confirmation" value="Repite la contraseña" />
 
                 <TextInput
                     id="password_confirmation"
@@ -86,26 +86,19 @@ const submit = () => {
                     autocomplete="new-password"
                 />
 
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
+                <InputError class="mt-2" :message="form.errors.password_confirmation" />
             </div>
 
-            <div class="mt-4 flex items-center justify-end">
+            <div class="mt-6 flex items-center justify-between gap-4">
                 <Link
                     :href="route('login')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                    class="inline-block rounded-md py-1.5 text-sm text-[#c8d0dc] underline hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e2cbae]"
                 >
-                    Already registered?
+                    ¿Ya tienes cuenta?
                 </Link>
 
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Register
+                <PrimaryButton :class="{ 'opacity-60': form.processing }" :disabled="form.processing">
+                    Crear cuenta
                 </PrimaryButton>
             </div>
         </form>

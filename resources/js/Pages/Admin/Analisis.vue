@@ -83,11 +83,11 @@ function initCharts() {
                 scales: {
                     x: {
                         grid: { color: 'rgba(255,255,255,.04)' },
-                        ticks: { color: '#6a7a9a', font: { size: 11 } },
+                        ticks: { color: '#8d9cb6', font: { size: 11 } },
                     },
                     y: {
                         grid: { color: 'rgba(255,255,255,.04)' },
-                        ticks: { color: '#6a7a9a', font: { size: 11 }, stepSize: 1 },
+                        ticks: { color: '#8d9cb6', font: { size: 11 }, stepSize: 1 },
                         beginAtZero: true,
                     }
                 }
@@ -131,7 +131,7 @@ function initCharts() {
                 plugins: {
                     legend: {
                         display: true,
-                        labels: { color: '#6a7a9a', font: { size: 11 }, boxWidth: 12 }
+                        labels: { color: '#8d9cb6', font: { size: 11 }, boxWidth: 12 }
                     },
                     tooltip: {
                         backgroundColor: '#0d1520',
@@ -145,11 +145,11 @@ function initCharts() {
                 scales: {
                     x: {
                         grid: { color: 'rgba(255,255,255,.04)' },
-                        ticks: { color: '#6a7a9a', font: { size: 11 } },
+                        ticks: { color: '#8d9cb6', font: { size: 11 } },
                     },
                     y: {
                         grid: { color: 'rgba(255,255,255,.04)' },
-                        ticks: { color: '#6a7a9a', font: { size: 11 }, stepSize: 1 },
+                        ticks: { color: '#8d9cb6', font: { size: 11 }, stepSize: 1 },
                         beginAtZero: true,
                     }
                 }
@@ -198,12 +198,12 @@ function initCharts() {
                 scales: {
                     x: {
                         grid: { color: 'rgba(255,255,255,.04)' },
-                        ticks: { color: '#6a7a9a', font: { size: 11 }, stepSize: 1 },
+                        ticks: { color: '#8d9cb6', font: { size: 11 }, stepSize: 1 },
                         beginAtZero: true,
                     },
                     y: {
                         grid: { color: 'rgba(255,255,255,.04)' },
-                        ticks: { color: '#6a7a9a', font: { size: 11 } },
+                        ticks: { color: '#8d9cb6', font: { size: 11 } },
                     }
                 }
             }
@@ -256,7 +256,7 @@ onMounted(() => initCharts())
 
             <div class="dash-panel">
                 <div class="dash-panel__header" style="display:flex;justify-content:space-between;align-items:center;">
-                    <h3 class="dash-panel__title">Clientes ganados por mes</h3>
+                    <h2 class="dash-panel__title">Clientes ganados por mes</h2>
                     <span style="font-size:11px;color:var(--text-dim);">{{ anioSeleccionado }}</span>
                 </div>
                 <div style="padding:20px;height:240px;">
@@ -266,7 +266,7 @@ onMounted(() => initCharts())
 
             <div class="dash-panel">
                 <div class="dash-panel__header" style="display:flex;justify-content:space-between;align-items:center;">
-                    <h3 class="dash-panel__title">Citas completadas vs canceladas</h3>
+                    <h2 class="dash-panel__title">Citas completadas vs canceladas</h2>
                     <span style="font-size:11px;color:var(--text-dim);">{{ anioSeleccionado }}</span>
                 </div>
                 <div style="padding:20px;height:240px;">
@@ -280,7 +280,7 @@ onMounted(() => initCharts())
 
             <div class="dash-panel">
                 <div class="dash-panel__header">
-                    <h3 class="dash-panel__title">Servicios más demandados</h3>
+                    <h2 class="dash-panel__title">Servicios más demandados</h2>
                 </div>
                 <div style="padding:20px;height:240px;">
                     <canvas v-if="servicios.length" ref="chartServiciosRef"></canvas>
@@ -292,7 +292,7 @@ onMounted(() => initCharts())
 
             <div class="dash-panel">
                 <div class="dash-panel__header">
-                    <h3 class="dash-panel__title">Resumen de retención</h3>
+                    <h2 class="dash-panel__title">Resumen de retención</h2>
                 </div>
                 <div style="padding:28px 24px;display:flex;flex-direction:column;gap:20px;">
 
