@@ -174,3 +174,14 @@ it('las citas creadas por el equipo solo admiten clientes y una hora con formato
     $this->actingAs($asesor)->post(route('admin.citas.store'), $base + ['client_id' => $cliente->id, 'time' => '10:30'])
         ->assertSessionHasNoErrors();
 });
+
+it('exige una contraseña de al menos 10 caracteres con letras y números', function (string $clave) {
+    $this->post('/register', [
+        'name' => 'Alta Prueba',
+        'email' => 'alta@ejemplo.test',
+        'password' => $clave,
+        'password_confirmation' => $clave,
+    ])->assertSessionHasErrors('password');
+
+    $this->assertGuest();
+})->with(['corta1', 'sololetrasaquimuchas', '1234567890123']);

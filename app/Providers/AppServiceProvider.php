@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +25,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+
+        // Política de contraseñas única (registro, restablecer, cambiar desde el perfil):
+        // mínimo 10, con letras y números. En producción además se rechazan las que constan en
+        // filtraciones públicas (Have I Been Pwned, por k-anonimato: solo sale un prefijo del
+        // hash SHA-1, nunca la contraseña ni el correo; si el servicio no responde, se acepta).
+        Password::defaults(fn () => $this->app->isProduction()
+            ? Password::min(10)->letters()->numbers()->uncompromised()
+            : Password::min(10)->letters()->numbers());
 
         // Webhook de n8n: 60 peticiones por minuto y por IP (un flujo normal envía unas pocas al día)
         RateLimiter::for('n8n', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));

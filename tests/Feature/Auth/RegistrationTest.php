@@ -10,8 +10,8 @@ test('new users can register', function () {
     $response = $this->post('/register', [
         'name' => 'Test User',
         'email' => 'test@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
+        'password' => 'Clave-segura-2026',
+        'password_confirmation' => 'Clave-segura-2026',
     ]);
 
     $this->assertAuthenticated();
