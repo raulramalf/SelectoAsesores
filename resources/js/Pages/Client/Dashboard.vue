@@ -156,7 +156,7 @@ const tipoColor = {
                         <td style="color:#fff;font-size:13px;">{{ doc.nombre }}</td>
                         <td style="color:var(--text-muted);font-size:12px;">{{ doc.fecha }}</td>
                         <td>
-                            <a :href="`/storage/${doc.url}`" target="_blank" class="doc-btn-download">Ver</a>
+                            <a :href="route('documentos.descargar', doc.id)" target="_blank" class="doc-btn-download">Ver</a>
                         </td>
                     </tr>
                 </tbody>

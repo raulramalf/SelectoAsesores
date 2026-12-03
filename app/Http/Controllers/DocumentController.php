@@ -2,63 +2,41 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Document;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Descarga de documentos de clientes. Los archivos viven en el disco privado «documentos»
+ * y solo salen por aquí, tras comprobar la DocumentPolicy.
+ */
 class DocumentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
+    /** Tipos que el navegador puede mostrar sin riesgo; el resto se descarga. */
+    private const MOSTRABLES = ['application/pdf', 'image/jpeg', 'image/png'];
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function show(Document $document): Response
     {
-        //
-    }
+        Gate::authorize('view', $document);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        $disco = Storage::disk('documentos');
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        abort_unless($document->url && $disco->exists($document->url), 404);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+        $nombre = Str::slug(pathinfo($document->name, PATHINFO_FILENAME)) ?: 'documento';
+        $extension = pathinfo($document->url, PATHINFO_EXTENSION);
+        $archivo = $extension ? "{$nombre}.{$extension}" : $nombre;
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+        $tipo = $disco->mimeType($document->url) ?: 'application/octet-stream';
+        $mostrar = in_array($tipo, self::MOSTRABLES, true);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return $disco->response($document->url, $archivo, [
+            'Content-Type'           => $tipo,
+            'Content-Disposition'    => ($mostrar ? 'inline' : 'attachment') . '; filename="' . $archivo . '"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control'          => 'private, no-store',
+        ]);
     }
 }

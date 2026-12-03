@@ -118,7 +118,7 @@ const documentosFiltrados = computed(() =>
                         <td style="color:var(--text-muted);font-size:12px;">{{ doc.fecha }}</td>
                         <td style="color:var(--text-muted);font-size:12px;">{{ formatBytes(doc.size) }}</td>
                         <td>
-                            <a :href="`/storage/${doc.url}`" target="_blank" class="doc-btn-download">Descargar</a>
+                            <a :href="route('documentos.descargar', doc.id)" target="_blank" class="doc-btn-download">Descargar</a>
                         </td>
                     </tr>
                 </tbody>

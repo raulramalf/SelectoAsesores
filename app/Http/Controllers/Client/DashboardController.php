@@ -57,7 +57,6 @@ class DashboardController extends Controller
                 'nombre' => $d->name,
                 'tipo'   => $d->type,
                 'fecha'  => $d->created_at->format('d/m/Y'),
-                'url'    => $d->url,
             ]),
             'actividad' => $actividad,
         ]);
@@ -97,7 +96,6 @@ class DashboardController extends Controller
                     'descripcion' => $d->description,
                     'fecha'       => $d->created_at->format('d/m/Y'),
                     'size'        => $d->size,
-                    'url'         => $d->url,
                 ]),
         ]);
     }

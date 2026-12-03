@@ -40,7 +40,8 @@ class UserController extends Controller
                 'avatar'     => $user->avatar,
                 'created_at' => $user->created_at->format('d/m/Y'),
                 'citas'      => $user->appointmentsAsClient()->orderByDesc('date')->get(),
-                'documentos' => $user->documents()->orderByDesc('created_at')->get(),
+                // Sin la ruta interna del archivo: se descarga por documentos.descargar
+                'documentos' => $user->documents()->orderByDesc('created_at')->get(['id', 'name', 'type', 'size', 'created_at']),
             ],
         ]);
     }

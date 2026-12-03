@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        // Documentos de clientes: fuera de public/ y sin URL directa. Solo se descargan
+        // por la ruta documentos.descargar, que comprueba quién es el usuario (DocumentPolicy).
+        'documentos' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

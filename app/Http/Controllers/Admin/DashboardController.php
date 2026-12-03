@@ -111,7 +111,6 @@ class DashboardController extends Controller
                 'cliente'     => $d->user?->name,
                 'fecha'       => $d->created_at->format('d/m/Y'),
                 'size'        => $d->size,
-                'url'         => $d->url,
             ]),
             'clientes' => User::where('role', 'cliente')->get(['id', 'name']),
         ]);

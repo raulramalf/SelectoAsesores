@@ -6,6 +6,7 @@ use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\RecursoController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Client\DashboardController as ClientDashboard;
@@ -57,6 +58,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/password',        [ProfileController::class, 'updatePassword'])->name('password.update');
     Route::delete('/profile',      [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+// Descarga de documentos (cliente dueño, asesor o admin; lo decide DocumentPolicy)
+Route::get('/documentos/{document}', [DocumentController::class, 'show'])
+    ->middleware(['auth', 'throttle:60,1'])
+    ->name('documentos.descargar');
 
 // DASHBOARD CLIENTE 
 Route::middleware(['auth', 'role:cliente'])->group(function () {

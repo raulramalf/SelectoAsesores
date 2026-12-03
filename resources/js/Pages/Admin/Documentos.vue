@@ -191,7 +191,7 @@ const flashDel = computed(() => page.props.flash?.status === 'documento-eliminad
                         <td style="color:var(--text-muted);font-size:12px;">{{ doc.fecha }}</td>
                         <td>
                             <div style="display:flex;gap:12px;align-items:center;">
-                                <a :href="`/storage/${doc.url}`" target="_blank" class="doc-btn-download">Ver</a>
+                                <a :href="route('documentos.descargar', doc.id)" target="_blank" class="doc-btn-download">Ver</a>
                                 <button @click="confirmarEliminar(doc)" class="btn-eliminar">Eliminar</button>
                             </div>
                         </td>
