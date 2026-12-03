@@ -98,7 +98,7 @@ const servicios = [
 <template>
     <PublicLayout>
 
-        <section class="lp-hero lp-hero--compact">
+        <section class="lp-hero lp-hero--compact lp-hero--art lp-hero--servicios">
             <div class="lp-hero__content">
                 <span class="lp-kicker">Servicios y precios</span>
                 <h1 class="lp-hero__title">Asesoría fiscal y contable, <em>con precios claros</em></h1>

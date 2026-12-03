@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="760 100 800 720" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+  <defs>
+    <radialGradient id="glow" cx="1120" cy="440" r="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E2CBAE" stop-opacity=".16"/><stop offset="1" stop-color="#E2CBAE" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="1120" cy="440" r="330" fill="url(#glow)"/>
+  <g fill="none" stroke="#E2CBAE" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="900" y="300" width="440" height="300" rx="22" fill="#E2CBAE" fill-opacity="0.07" stroke-opacity="0.5" stroke-width="2.5"/>
+    <path d="M900 330L1120 480L1340 330" fill="#E2CBAE" fill-opacity="0" stroke-opacity="0.5" stroke-width="4"/>
+    <path d="M900 590L1060 450" stroke-opacity="0.25" stroke-width="3"/>
+    <path d="M1340 590L1180 450" stroke-opacity="0.25" stroke-width="3"/>
+    <rect x="1250" y="150" width="250" height="120" rx="26" fill="#E2CBAE" fill-opacity="0.07" stroke-opacity="0.45" stroke-width="2.5"/>
+    <path d="M1300 270L1290 320L1350 270" fill="#E2CBAE" fill-opacity="0" stroke-opacity="0.45" stroke-width="3"/>
+    <circle cx="1310" cy="210" r="8" fill="#E2CBAE" fill-opacity="0.6" stroke-opacity="0" stroke-width="0"/>
+    <circle cx="1356" cy="210" r="8" fill="#E2CBAE" fill-opacity="0.6" stroke-opacity="0" stroke-width="0"/>
+    <circle cx="1402" cy="210" r="8" fill="#E2CBAE" fill-opacity="0.6" stroke-opacity="0" stroke-width="0"/>
+    <path d="M950 660C950 610 1030 610 1030 660C1030 700 990 730 990 730C990 730 950 700 950 660Z" fill="#E2CBAE" fill-opacity="0.08" stroke-opacity="0.55" stroke-width="4"/>
+    <circle cx="990" cy="658" r="14" fill="#E2CBAE" fill-opacity="0" stroke-opacity="0.55" stroke-width="3"/>
+
+  </g>
+</svg>

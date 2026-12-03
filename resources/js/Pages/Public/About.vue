@@ -15,7 +15,7 @@ const proceso = [
 <template>
     <PublicLayout>
 
-        <section class="lp-hero lp-hero--compact">
+        <section class="lp-hero lp-hero--compact lp-hero--art lp-hero--nosotros">
             <div class="lp-hero__content">
                 <span class="lp-kicker">Nosotros</span>
                 <h1 class="lp-hero__title">Una persona que conoce <em>tu caso</em></h1>

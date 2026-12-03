@@ -22,6 +22,24 @@ const secundario = computed(() => {
     return null
 })
 
+// Apartado propio de herramientas: solo aparecen las que están activadas.
+const herramientas = computed(() => [
+    selecto.value.funciones.test_fiscal && {
+        href: '/test-orden-fiscal',
+        etiqueta: '2 minutos',
+        titulo: 'Test de orden fiscal',
+        desc: 'Responde unas preguntas y te decimos en qué punto está tu orden fiscal y qué tres cosas conviene hacer primero.',
+        enlace: 'Hacer el test',
+    },
+    selecto.value.funciones.calculadora && {
+        href: '/calculadora-autonomos',
+        etiqueta: 'Calculadora',
+        titulo: 'Cuota de autónomo y neto',
+        desc: 'Calcula tu cuota, una estimación de tu IRPF y cuánto te queda al mes. Orientativo y sin dejar datos.',
+        enlace: 'Usar la calculadora',
+    },
+].filter(Boolean))
+
 const razones = [
     { titulo: 'Te explicamos lo que firmas', desc: 'Qué se presenta, por qué y cuánto cuesta.' },
     { titulo: 'Calendario y documentación al día', desc: 'Sabes qué vence cada trimestre y qué papeles preparar.' },
@@ -107,7 +125,22 @@ const preguntas = [
             </div>
         </section>
 
-        <section class="lp-section lp-section--alt">
+        <section v-if="herramientas.length" class="lp-section lp-section--alt">
+            <div class="lp-container">
+                <p class="lp-kicker lp-center">Herramientas gratuitas</p>
+                <h2 class="lp-title lp-center">Compruébalo tú mismo, sin dejar datos</h2>
+                <div class="lp-grid lp-grid--2" :class="{ 'lp-grid--solo': herramientas.length === 1 }">
+                    <article v-for="h in herramientas" :key="h.href" class="lp-card lp-card--link lp-card--tool">
+                        <span class="lp-card__badge">{{ h.etiqueta }}</span>
+                        <h3 class="lp-card__title">{{ h.titulo }}</h3>
+                        <p class="lp-card__text">{{ h.desc }}</p>
+                        <Link :href="h.href" class="lp-link">{{ h.enlace }}</Link>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="lp-section">
             <div class="lp-container lp-container--narrow">
                 <p class="lp-kicker lp-center">Cómo trabajamos</p>
                 <h2 class="lp-title lp-center">Un proceso en cuatro pasos</h2>

@@ -107,7 +107,7 @@ npm run dev
 | Servicios y precios | `/servicios` |
 | Cuéntanos tu caso (reserva) | `/reserva` |
 | Test de orden fiscal | `/test-orden-fiscal` |
-| Calculadora de autónomo | `/calculadora-autonomos` (solo si `SELECTO_CALCULADORA=true`) |
+| Calculadora de autónomo | `/calculadora-autonomos` (solo si `SELECTO_CALCULADORA=true`; entonces aparece en el menú y en «Herramientas gratuitas» de la portada) |
 | Aviso legal · privacidad · cookies | `/aviso-legal` · `/politica-de-privacidad` · `/politica-de-cookies` |
 | Acceso clientes / asesor | `/login` |
 | `sitemap.xml` y `robots.txt` | `/sitemap.xml` · `/robots.txt` |

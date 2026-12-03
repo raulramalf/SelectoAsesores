@@ -4,7 +4,7 @@
 // (hasta verificar los parámetros con el BOE y la AEAT; ver config/calculadora.php).
 import axios from 'axios'
 import { Link } from '@inertiajs/vue3'
-import { computed, reactive, ref } from 'vue'
+import { computed, nextTick, reactive, ref } from 'vue'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 import CtaLink from '@/Components/Public/CtaLink.vue'
 import ContenidoOrientativo from '@/Components/Public/ContenidoOrientativo.vue'
@@ -20,7 +20,7 @@ const EXCLUSIONES = [
     { id: 'societario', texto: 'Soy autónomo societario o administrador de una sociedad' },
     { id: 'otros', texto: 'Tengo otros ingresos (nómina, alquileres, otras actividades)' },
     { id: 'modulos', texto: 'Tributo por módulos (estimación objetiva)' },
-    { id: 'familia', texto: 'Tengo hijos u otras personas a mi cargo, o una discapacidad reconocida' },
+    { id: 'familia', texto: 'Tengo hijos o personas a mi cargo, o una discapacidad reconocida' },
 ]
 
 const exclusiones = ref([])
@@ -29,13 +29,16 @@ const errores = ref({})
 const errorGeneral = ref('')
 const calculando = ref(false)
 const resultado = ref(null)
+const panel = ref(null)
 let empezado = false
 
 const noEncaja = computed(() => exclusiones.value.length > 0)
 
-const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
-const eurosEnteros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+// «es-ES» no agrupa los números de cuatro cifras; 'always' lo fuerza para que todo se lea igual (5.126,47 €).
+const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' })
+const eurosEnteros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' })
 const formato = (n) => euros.format(n)
+const formatoEntero = (n) => eurosEnteros.format(n)
 
 function alEmpezar() {
     if (empezado) return
@@ -60,6 +63,12 @@ async function calcular() {
         resultado.value = data
         // Solo el tramo: nunca los importes que ha escrito la persona.
         track('calc_result', { tramo: data.tramo.nombre })
+
+        // En móvil el resultado queda debajo del formulario: lo traemos a la vista.
+        await nextTick()
+        if (window.matchMedia('(max-width: 959px)').matches) {
+            panel.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
     } catch (error) {
         const respuesta = error.response
         if (respuesta?.status === 422) {
@@ -74,6 +83,32 @@ async function calcular() {
     }
 }
 
+// ---- Reparto del rendimiento neto (gráfico de anillo) ----
+const R = 54
+const C = 2 * Math.PI * R
+
+const reparto = computed(() => {
+    const r = resultado.value
+    if (!r || r.rendimiento_neto_anual <= 0 || r.te_queda_anual < 0) return null
+
+    const base = r.rendimiento_neto_anual
+    const partes = [
+        { id: 'queda', etiqueta: 'Te queda', importe: r.te_queda_anual, color: '#E2CBAE' },
+        { id: 'irpf', etiqueta: 'IRPF', importe: r.irpf_total, color: '#7f9ac0' },
+        { id: 'cuota', etiqueta: 'Cuotas de autónomo', importe: r.cuota_anual, color: '#4b607d' },
+    ]
+
+    let acumulado = 0
+    return partes.map((p) => {
+        const fraccion = p.importe / base
+        const segmento = { ...p, porcentaje: Math.round(fraccion * 100), len: fraccion * C, offset: acumulado * C }
+        acumulado += fraccion
+        return segmento
+    })
+})
+
+const pctQueda = computed(() => reparto.value?.[0].porcentaje ?? null)
+
 const resumen = computed(() => {
     if (!resultado.value) return ''
     const r = resultado.value
@@ -86,106 +121,174 @@ const resumen = computed(() => {
 <template>
     <PublicLayout>
 
-        <section class="lp-hero lp-hero--compact">
+        <section class="lp-hero lp-hero--compact lp-hero--art lp-hero--calculadora">
             <div class="lp-hero__content">
-                <span class="lp-kicker">Recurso gratuito · ejercicio {{ ejercicio }}</span>
+                <span class="lp-kicker">Calculadora · ejercicio {{ ejercicio }}</span>
                 <h1 class="lp-hero__title">Calcula tu cuota de autónomo y <em>cuánto te queda</em></h1>
                 <p class="lp-hero__lead">
-                    Una estimación orientativa de tu cuota, tu IRPF y lo que te queda al mes. Sin dejar datos para ver el resultado.
+                    Una estimación orientativa de tu cuota, tu IRPF y lo que te queda al mes. Ves el resultado sin dejar ningún dato.
                 </p>
             </div>
         </section>
 
         <section class="lp-section">
-            <div class="lp-container lp-container--narrow">
+            <div class="lp-container">
+                <div class="calc-layout">
 
-                <form class="calc" novalidate @submit.prevent="calcular" @focusin="alEmpezar">
+                    <!-- ===== 1. Tus datos ===== -->
+                    <form class="calc-card" novalidate @submit.prevent="calcular" @focusin="alEmpezar">
+                        <h2 class="calc-card__title"><span class="calc-card__num">1</span> Tus datos</h2>
 
-                    <fieldset class="calc__gate">
-                        <legend class="calc__gate-title">¿Encaja esta calculadora en tu caso?</legend>
-                        <p class="calc__hint">Marca lo que te aplique. Si es tu caso, es mejor que lo miremos contigo.</p>
-                        <div class="calc">
-                            <label v-for="exclusion in EXCLUSIONES" :key="exclusion.id" class="calc__check">
+                        <div class="calc-field">
+                            <label class="calc-field__label" for="calc-ingresos">Ingresos anuales previstos *</label>
+                            <div class="calc-money">
+                                <input id="calc-ingresos" v-model="datos.ingresos" type="number" inputmode="decimal" min="0" step="any"
+                                    placeholder="40000" :class="{ 'calc-money--error': errores.ingresos }" :disabled="noEncaja" />
+                                <span class="calc-money__suffix">€ / año</span>
+                            </div>
+                            <p class="calc-field__hint">Lo que facturas en el año, sin IVA.</p>
+                            <p v-if="errores.ingresos" class="form-error">{{ errores.ingresos }}</p>
+                        </div>
+
+                        <div class="calc-field">
+                            <label class="calc-field__label" for="calc-gastos">Gastos deducibles anuales *</label>
+                            <div class="calc-money">
+                                <input id="calc-gastos" v-model="datos.gastos" type="number" inputmode="decimal" min="0" step="any"
+                                    placeholder="10000" :class="{ 'calc-money--error': errores.gastos }" :disabled="noEncaja" />
+                                <span class="calc-money__suffix">€ / año</span>
+                            </div>
+                            <p class="calc-field__hint">Gastos de tu actividad que puedas justificar. Pon 0 si no tienes.</p>
+                            <p v-if="errores.gastos" class="form-error">{{ errores.gastos }}</p>
+                        </div>
+
+                        <label class="calc-switch">
+                            <input v-model="datos.tarifa_plana" type="checkbox" role="switch" :disabled="noEncaja" />
+                            <span class="calc-switch__track" aria-hidden="true"></span>
+                            <span class="calc-switch__text">
+                                Estoy en tarifa plana
+                                <small>Primeros 12 meses de actividad, si cumples los requisitos.</small>
+                            </span>
+                        </label>
+
+                        <fieldset class="calc-gate">
+                            <legend class="calc-gate__title">¿Encaja esta calculadora en tu caso?</legend>
+                            <p class="calc-field__hint">Marca lo que te aplique. Si es tu caso, es mejor que lo miremos contigo.</p>
+                            <label v-for="exclusion in EXCLUSIONES" :key="exclusion.id" class="calc-chip">
                                 <input v-model="exclusiones" type="checkbox" :value="exclusion.id" />
                                 <span>{{ exclusion.texto }}</span>
                             </label>
+                        </fieldset>
+
+                        <div v-if="noEncaja" class="calc-alert" role="status">
+                            <p>
+                                Esta calculadora no recoge tu situación, y un número que no la tenga en cuenta podría confundirte.
+                                Cuéntanos tu caso y te hacemos el cálculo a medida.
+                            </p>
+                            <CtaLink href="/reserva?motivo=autonomos&origen=calculadora" posicion="calculadora-no-encaja" class="lp-btn" />
                         </div>
-                    </fieldset>
 
-                    <div v-if="noEncaja" class="calc__disclaimer" role="status">
-                        <p>
-                            Esta calculadora no recoge tu situación, y un número que no la tenga en cuenta podría confundirte.
-                            Cuéntanos tu caso y te hacemos el cálculo a medida.
-                        </p>
-                        <p class="lp-mt"><CtaLink href="/reserva?motivo=autonomos&origen=calculadora" posicion="calculadora-no-encaja" class="lp-btn" /></p>
-                    </div>
+                        <template v-else>
+                            <p v-if="errorGeneral" class="form-error" role="alert">{{ errorGeneral }}</p>
+                            <button type="submit" class="calc-submit" :disabled="calculando">
+                                {{ calculando ? 'Calculando…' : 'Calcular' }}
+                            </button>
+                        </template>
 
-                    <template v-else>
-                        <div class="calc__grid">
-                            <div class="form-group">
-                                <label class="form-label" for="calc-ingresos">Ingresos anuales previstos (€) *</label>
-                                <input id="calc-ingresos" v-model="datos.ingresos" type="number" inputmode="decimal" min="0" step="any"
-                                    class="form-input" :class="{ 'form-input--error': errores.ingresos }" placeholder="40000" />
-                                <span v-if="errores.ingresos" class="form-error">{{ errores.ingresos }}</span>
+                        <details class="calc-how">
+                            <summary>¿Cómo lo calculamos?</summary>
+                            <ol>
+                                <li>Rendimiento neto = ingresos − gastos. Dividido entre 12 fija tu tramo de cotización.</li>
+                                <li>Cuota mensual = base mínima del tramo × tipo de cotización (o la tarifa plana).</li>
+                                <li>IRPF = escala estatal + escala de Andalucía sobre tu rendimiento neto menos las cuotas, descontando el mínimo personal.</li>
+                                <li>Te queda = rendimiento neto − cuotas − IRPF.</li>
+                            </ol>
+                        </details>
+                    </form>
+
+                    <!-- ===== 2. Tu resultado ===== -->
+                    <div ref="panel" class="calc-panel" aria-live="polite">
+                        <h2 class="calc-card__title"><span class="calc-card__num">2</span> Tu resultado</h2>
+
+                        <!-- Sin calcular todavía -->
+                        <div v-if="!resultado" class="calc-empty">
+                            <div class="calc-empty__ring" aria-hidden="true"></div>
+                            <p class="calc-empty__title">Aquí verás tu resultado</p>
+                            <p class="calc-empty__text">Escribe tus ingresos y tus gastos y pulsa «Calcular». Te mostraremos:</p>
+                            <ul class="calc-empty__list">
+                                <li>Cuánto pagarías de cuota de autónomo al mes</li>
+                                <li>Una estimación de tu IRPF anual</li>
+                                <li>Cuánto te quedaría al mes después de todo</li>
+                            </ul>
+                        </div>
+
+                        <!-- Resultado -->
+                        <div v-else class="calc-result">
+                            <p class="calc-result__label">Te quedarían al mes (estimación)</p>
+                            <p class="calc-result__big">{{ formatoEntero(resultado.te_queda_mensual) }}</p>
+                            <p class="calc-result__year">≈ {{ formatoEntero(resultado.te_queda_anual) }} al año</p>
+
+                            <div v-if="reparto" class="calc-chart">
+                                <svg class="calc-donut" viewBox="0 0 140 140" role="img"
+                                    :aria-label="`De tu rendimiento neto, te queda un ${pctQueda} %`">
+                                    <circle class="calc-donut__bg" cx="70" cy="70" :r="R" />
+                                    <circle v-for="seg in reparto" :key="seg.id" class="calc-donut__seg" cx="70" cy="70" :r="R"
+                                        :stroke="seg.color" :stroke-dasharray="`${Math.max(seg.len - 1.5, 0)} ${C}`"
+                                        :stroke-dashoffset="-seg.offset" transform="rotate(-90 70 70)" />
+                                    <text x="70" y="68" text-anchor="middle" class="calc-donut__pct">{{ pctQueda }} %</text>
+                                    <text x="70" y="86" text-anchor="middle" class="calc-donut__sub">te queda</text>
+                                </svg>
+                                <ul class="calc-legend">
+                                    <li v-for="seg in reparto" :key="seg.id">
+                                        <span class="calc-legend__dot" :style="{ background: seg.color }"></span>
+                                        <span class="calc-legend__name">{{ seg.etiqueta }}</span>
+                                        <span class="calc-legend__val">{{ formato(seg.importe) }}<small>{{ seg.porcentaje }} %</small></span>
+                                    </li>
+                                </ul>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label" for="calc-gastos">Gastos deducibles anuales (€) *</label>
-                                <input id="calc-gastos" v-model="datos.gastos" type="number" inputmode="decimal" min="0" step="any"
-                                    class="form-input" :class="{ 'form-input--error': errores.gastos }" placeholder="10000" />
-                                <span v-if="errores.gastos" class="form-error">{{ errores.gastos }}</span>
+                            <p v-else class="calc-alert calc-alert--soft">
+                                Con estos números tus cuotas e impuestos igualan o superan tu rendimiento. Suele indicar que
+                                faltan datos o que conviene revisar el caso: cuéntanoslo y lo vemos.
+                            </p>
+
+                            <dl class="calc-stats">
+                                <div>
+                                    <dt>Cuota de autónomo</dt>
+                                    <dd>{{ formato(resultado.cuota_mensual) }}<small> / mes</small></dd>
+                                    <span v-if="resultado.tarifa_plana" class="calc-badge">Tarifa plana</span>
+                                </div>
+                                <div>
+                                    <dt>IRPF estimado</dt>
+                                    <dd>{{ formato(resultado.irpf_total) }}<small> / año</small></dd>
+                                </div>
+                                <div>
+                                    <dt>Rendimiento neto</dt>
+                                    <dd>{{ formato(resultado.rendimiento_neto_anual) }}<small> / año</small></dd>
+                                </div>
+                                <div>
+                                    <dt>Tramo de cotización</dt>
+                                    <dd>{{ resultado.tramo.nombre }}</dd>
+                                    <span class="calc-stats__note">Base mínima {{ formato(resultado.tramo.base_min) }}</span>
+                                </div>
+                            </dl>
+
+                            <div class="calc-disclaimer">
+                                <p><strong>Es una estimación orientativa.</strong> No incluye:</p>
+                                <ul>
+                                    <li>Otros ingresos que tengas, ni tu situación personal o familiar.</li>
+                                    <li>Deducciones ni reducciones a las que puedas tener derecho.</li>
+                                    <li>La regularización anual de la cuota de autónomo según tus rendimientos reales.</li>
+                                    <li>El IVA, que no afecta a lo que te queda pero sí a lo que presentas cada trimestre.</li>
+                                </ul>
+                                <p>Los importes parten de la normativa vigente en {{ ejercicio }} y pueden cambiar. No sustituye el asesoramiento de un profesional.</p>
                             </div>
-                        </div>
 
-                        <label class="calc__check">
-                            <input v-model="datos.tarifa_plana" type="checkbox" />
-                            <span>Estoy en la tarifa plana (primeros 12 meses de actividad)</span>
-                        </label>
+                            <p class="lp-center">
+                                <CtaLink href="/reserva?motivo=autonomos&origen=calculadora" posicion="calculadora-resultado" class="lp-btn" />
+                            </p>
 
-                        <p v-if="errorGeneral" class="form-error" role="alert">{{ errorGeneral }}</p>
-
-                        <button type="submit" class="form-submit" :disabled="calculando">
-                            {{ calculando ? 'Calculando…' : 'Calcular' }}
-                        </button>
-                    </template>
-                </form>
-
-                <!-- Resultado -->
-                <div v-if="resultado" class="calc__result lp-mt" aria-live="polite">
-                    <p class="calc__big">{{ eurosEnteros.format(resultado.te_queda_mensual) }} al mes</p>
-                    <p class="calc__big-label">Lo que te quedaría al mes después de cuota e IRPF (estimación)</p>
-
-                    <div class="calc__rows">
-                        <div class="calc__row"><span>Rendimiento neto anual</span><strong>{{ formato(resultado.rendimiento_neto_anual) }}</strong></div>
-                        <div class="calc__row"><span>Tramo de cotización</span><strong>{{ resultado.tramo.nombre }}</strong></div>
-                        <div class="calc__row">
-                            <span>Cuota de autónomo al mes{{ resultado.tarifa_plana ? ' (tarifa plana)' : '' }}</span>
-                            <strong>{{ formato(resultado.cuota_mensual) }}</strong>
-                        </div>
-                        <div class="calc__row"><span>Cuotas de autónomo al año</span><strong>{{ formato(resultado.cuota_anual) }}</strong></div>
-                        <div class="calc__row"><span>IRPF estimado al año (estatal + Andalucía)</span><strong>{{ formato(resultado.irpf_total) }}</strong></div>
-                        <div class="calc__row"><span>Te quedan al año</span><strong>{{ formato(resultado.te_queda_anual) }}</strong></div>
-                        <div v-if="resultado.presion_porcentaje !== null" class="calc__row">
-                            <span>Parte de tu rendimiento que se va en cuota e IRPF</span>
-                            <strong>{{ resultado.presion_porcentaje.toLocaleString('es-ES') }} %</strong>
+                            <ResourceLeadForm recurso="calculadora" :resumen="resumen" titulo="Recibe este cálculo y revisamos tu caso" />
                         </div>
                     </div>
-
-                    <div class="calc__disclaimer lp-mt">
-                        <p><strong>Es una estimación orientativa.</strong> No incluye:</p>
-                        <ul>
-                            <li>Otros ingresos que tengas, ni tu situación personal o familiar.</li>
-                            <li>Deducciones ni reducciones a las que puedas tener derecho.</li>
-                            <li>La regularización anual de la cuota de autónomo según tus rendimientos reales.</li>
-                            <li>El IVA, que no afecta a lo que te queda pero sí a lo que presentas cada trimestre.</li>
-                        </ul>
-                        <p>Los importes parten de la normativa vigente en {{ ejercicio }} y pueden cambiar. No sustituye el asesoramiento de un profesional.</p>
-                    </div>
-
-                    <p class="lp-center lp-mt">
-                        <CtaLink href="/reserva?motivo=autonomos&origen=calculadora" posicion="calculadora-resultado" class="lp-btn" />
-                    </p>
-
-                    <ResourceLeadForm recurso="calculadora" :resumen="resumen" titulo="Recibe este cálculo y revisamos tu caso" />
                 </div>
 
                 <p class="lp-center lp-mt">

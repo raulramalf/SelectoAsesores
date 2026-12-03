@@ -43,7 +43,7 @@ const contactItems = computed(() => {
 <template>
     <PublicLayout>
 
-        <section class="appointment-hero">
+        <section class="appointment-hero appointment-hero--art appointment-hero--contacto">
             <div class="appointment-hero__overlay"></div>
             <div class="appointment-hero__content">
                 <span class="section-tag">Contacto</span>

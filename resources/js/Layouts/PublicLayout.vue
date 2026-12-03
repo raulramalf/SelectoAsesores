@@ -44,6 +44,7 @@ onUnmounted(() => { window.removeEventListener('resize', onResize); document.bod
                 <li><Link href="/servicios">Servicios</Link></li>
                 <li><Link href="/autonomos">Autónomos</Link></li>
                 <li><Link href="/ecommerce">Ecommerce</Link></li>
+                <li v-if="funciones.calculadora"><Link href="/calculadora-autonomos">Calculadora</Link></li>
                 <li><Link href="/nosotros">Nosotros</Link></li>
                 <li v-if="funciones.noticias"><Link href="/noticias">Noticias</Link></li>
                 <li><Link href="/contacto">Contacto</Link></li>
@@ -83,6 +84,7 @@ onUnmounted(() => { window.removeEventListener('resize', onResize); document.bod
             <Link href="/servicios" class="nav__mobile-link" @click="closeMenu">Servicios</Link>
             <Link href="/autonomos" class="nav__mobile-link" @click="closeMenu">Autónomos</Link>
             <Link href="/ecommerce" class="nav__mobile-link" @click="closeMenu">Ecommerce</Link>
+            <Link v-if="funciones.calculadora" href="/calculadora-autonomos" class="nav__mobile-link" @click="closeMenu">Calculadora</Link>
             <Link href="/nosotros" class="nav__mobile-link" @click="closeMenu">Nosotros</Link>
             <Link v-if="funciones.noticias" href="/noticias" class="nav__mobile-link" @click="closeMenu">Noticias</Link>
             <Link href="/contacto" class="nav__mobile-link" @click="closeMenu">Contacto</Link>

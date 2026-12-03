@@ -88,7 +88,7 @@ const hrefCaso = computed(() =>
 <template>
     <PublicLayout>
 
-        <section class="lp-hero lp-hero--compact">
+        <section class="lp-hero lp-hero--compact lp-hero--art lp-hero--test">
             <div class="lp-hero__content">
                 <span class="lp-kicker">Recurso gratuito</span>
                 <h1 class="lp-hero__title">Test de <em>orden fiscal</em></h1>

@@ -19,10 +19,10 @@ const noticiasFiltradas = computed(() => props.noticias.filter(n => {
 
         <section class="news-hero">
             <div style="position:absolute;inset:0;">
-                <img src="/images/hero.svg" alt="" aria-hidden="true"
-                     style="width:100%;height:100%;object-fit:cover;object-position:center top;">
+                <img src="/images/hero-noticias.svg" alt="" aria-hidden="true"
+                     style="width:100%;height:100%;object-fit:contain;object-position:right 5% center;">
             </div>
-            <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,31,43,.5) 0%,rgba(21,31,43,.92) 100%);"></div>
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,31,43,.1) 0%,rgba(21,31,43,.55) 100%);"></div>
             <div class="news-hero__content">
                 <span style="font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#E2CBAE;display:block;margin-bottom:10px;">ACTUALIDAD FISCAL</span>
                 <h1 style="font-family:'Instrument Serif',serif;font-size:clamp(28px,5vw,60px);font-weight:400;color:#fff;line-height:1.05;margin-bottom:12px;">

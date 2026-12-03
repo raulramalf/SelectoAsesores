@@ -34,7 +34,7 @@ const secundario = computed(() => {
     <PublicLayout>
 
         <!-- 1. Portada -->
-        <section class="lp-hero">
+        <section class="lp-hero lp-hero--art" :class="`lp-hero--${contenido.cierre.origen}`">
             <div class="lp-hero__content">
                 <span class="lp-kicker">{{ contenido.etiqueta }}</span>
                 <h1 class="lp-hero__title">{{ contenido.h1 }}</h1>
