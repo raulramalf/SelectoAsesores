@@ -110,16 +110,18 @@ class DashboardController extends Controller
         $request->validate([
             'reason'      => ['required', 'in:declaracion_renta,asesoria_fiscal,contabilidad,autonomos,sociedades,consultoria'],
             'date'        => ['required', 'date', 'after:today'],
-            'time'        => ['required'],
+            'time'        => ['required', 'date_format:H:i'],
             'description' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $user   = Auth::user();
-        $asesor = User::where('role', 'asesor')->first();
+        $user = Auth::user();
+        // Primer asesor; si todavía no hay ninguno, el administrador. Antes, sin asesores,
+        // esto lanzaba un error 500 («propiedad de null»).
+        $asesor = User::where('role', 'asesor')->first() ?? User::where('role', 'admin')->first();
 
         Appointment::create([
             'client_id'   => $user->id,
-            'advisor_id'  => $asesor->id,
+            'advisor_id'  => $asesor?->id,
             'reason'      => $request->reason,
             'date'        => $request->date,
             'time'        => $request->time,

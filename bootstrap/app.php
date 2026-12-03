@@ -26,6 +26,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'antispam' => \App\Http\Middleware\Antispam::class,
         ]);
 
+        // El rol se comprueba ANTES de resolver {noticia}, {id}… (si no, quien no tiene permiso
+        // recibe 404 o 403 según exista o no el registro, y eso delata qué identificadores existen).
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\RoleMiddleware::class,
+        );
+
         $middleware->validateCsrfTokens(except: [
             '/noticias/n8n',
         ]);
