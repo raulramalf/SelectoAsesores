@@ -24,6 +24,19 @@ test.describe('axe · menú móvil abierto', () => {
     })
 })
 
+for (const [nombre, viewport] of [['escritorio', { width: 1280, height: 900 }], ['móvil', { width: 390, height: 844 }]]) {
+    test.describe(`axe · ventana emergente abierta · ${nombre}`, () => {
+        test.use({ viewport, bypassCSP: true })
+        test('/', async ({ page }) => {
+            await page.goto('/', { waitUntil: 'networkidle' })
+            await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }))
+            await expect(page.locator('[role=dialog]')).toBeVisible()
+            await page.waitForTimeout(500) // fin de la transición de entrada
+            expect(await auditar(page)).toEqual([])
+        })
+    })
+}
+
 test.describe('axe · paneles', () => {
     test.use({ viewport: { width: 1280, height: 900 }, bypassCSP: true })
     test.skip(!ADMIN || !CLIENTE, 'Define E2E_ADMIN_EMAIL y E2E_CLIENT_EMAIL (ver playwright.config.js)')

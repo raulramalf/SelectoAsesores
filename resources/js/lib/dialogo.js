@@ -1,7 +1,7 @@
 // Directiva v-dialogo: convierte un cuadro modal en un diálogo accesible (WCAG 2.1.1, 2.4.3, 4.1.2).
 //   <div class="modal" v-dialogo="cerrar"> … <h2 class="modal__title">Título</h2> … </div>
 //  · role="dialog" (o "alertdialog" si lleva la clase modal--confirm) y aria-modal="true"
-//  · aria-labelledby apunta al título .modal__title
+//  · aria-labelledby apunta al título .modal__title (o a cualquier elemento con data-dialogo-titulo)
 //  · al abrirse, el foco entra en el diálogo (en el botón de cancelar si es una confirmación,
 //    para que Intro no borre nada por accidente)
 //  · Tab y Mayús+Tab dan la vuelta dentro del diálogo; Esc lo cierra llamando a la función
@@ -23,7 +23,7 @@ export const dialogo = {
         el.setAttribute('aria-modal', 'true')
         el.tabIndex = -1
 
-        const titulo = el.querySelector('.modal__title')
+        const titulo = el.querySelector('.modal__title, [data-dialogo-titulo]')
         if (titulo) {
             titulo.id = titulo.id || `dialogo-titulo-${++contador}`
             el.setAttribute('aria-labelledby', titulo.id)

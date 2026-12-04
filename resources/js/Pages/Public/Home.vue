@@ -9,6 +9,7 @@ import ProcessSteps from '@/Components/Public/ProcessSteps.vue'
 import FaqList from '@/Components/Public/FaqList.vue'
 import OfertaLanzamiento from '@/Components/Public/OfertaLanzamiento.vue'
 import CierreCta from '@/Components/Public/CierreCta.vue'
+import PopupInicio from '@/Components/Public/PopupInicio.vue'
 
 const selecto = computed(() => usePage().props.selecto)
 const precios = computed(() => selecto.value.precios)
@@ -119,7 +120,7 @@ const preguntas = [
                         Entiende tus impuestos y <em>ten tu negocio en orden</em>
                     </h1>
                     <p class="sx-hero__lead">
-                        Para autónomos y pequeños negocios. Online en toda España y cercana en Sevilla y el Aljarafe.
+                        Para autónomos y pequeños negocios. Con los precios a la vista y diciéndote, antes de empezar, qué incluye cada servicio.
                     </p>
                     <div class="sx-actions">
                         <CtaLink posicion="home-portada" class="sx-btn" />
@@ -127,7 +128,7 @@ const preguntas = [
                     </div>
                     <ul class="sx-facts">
                         <li><span>Primera consulta</span><strong>Gratuita · 15 minutos</strong></li>
-                        <li><span>Dónde</span><strong>Sevilla, Aljarafe y online</strong></li>
+                        <li><span>Atención</span><strong>Videollamada o teléfono</strong></li>
                         <li><span>Precios</span><strong>Desde {{ precios.autonomos.desde }} € al mes + IVA</strong></li>
                     </ul>
                 </div>
@@ -304,5 +305,6 @@ const preguntas = [
             <template #titulo>¿No sabes si esto es <em>para ti</em>?</template>
         </CierreCta>
 
+        <PopupInicio />
     </PublicLayout>
 </template>

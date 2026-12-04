@@ -74,3 +74,49 @@ test.describe('diálogos de administración', () => {
         await expect(abrir).toBeFocused()
     })
 })
+
+test.describe('ventana emergente de la portada', () => {
+    const bajar = (page) => page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }))
+
+    test('no salta nada más cargar; al leer media página aparece como diálogo, con el foco dentro y Esc la cierra', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'networkidle' })
+        await page.waitForTimeout(1500)
+        await expect(page.locator('[role=dialog]')).toHaveCount(0) // ya no a los 0,8 s
+        await bajar(page)
+        const dialogo = page.locator('[role=dialog]')
+        await expect(dialogo).toBeVisible()
+        await expect(dialogo).toHaveAttribute('aria-modal', 'true')
+        await expect(dialogo).toHaveAttribute('aria-labelledby', /.+/)
+        expect(await page.evaluate(() => !!document.activeElement.closest('[role=dialog]'))).toBe(true)
+        // sin promesas que no se pueden cumplir
+        const texto = (await dialogo.innerText()).toLowerCase()
+        for (const prohibido of ['plazas limitadas', 'asesor personal', 'reclamar']) expect(texto).not.toContain(prohibido)
+        expect(await dialogo.locator('s, del, [style*="line-through"]').count()).toBe(0)
+        // Tab no se sale del diálogo
+        for (let i = 0; i < 8; i++) await page.keyboard.press('Tab')
+        expect(await page.evaluate(() => !!document.activeElement.closest('[role=dialog]'))).toBe(true)
+        await page.keyboard.press('Escape')
+        await expect(page.locator('[role=dialog]')).toHaveCount(0)
+        expect(await page.evaluate(() => document.body.style.overflow)).toBe('')
+    })
+
+    test('solo se muestra una vez por sesión', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'networkidle' })
+        await bajar(page)
+        await expect(page.locator('[role=dialog]')).toBeVisible()
+        await page.getByRole('button', { name: 'Ahora no' }).click()
+        await expect(page.locator('[role=dialog]')).toHaveCount(0)
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+        await bajar(page)
+        await page.waitForTimeout(800)
+        await expect(page.locator('[role=dialog]')).toHaveCount(0)
+    })
+
+    test('«Cuéntanos tu caso» lleva al formulario y cierra la ventana', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'networkidle' })
+        await bajar(page)
+        await page.locator('[role=dialog]').getByRole('link', { name: /cuéntanos tu caso/i }).click()
+        await expect(page).toHaveURL(/\/reserva/)
+        await expect(page.locator('[role=dialog]')).toHaveCount(0)
+    })
+})

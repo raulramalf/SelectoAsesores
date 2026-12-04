@@ -8,7 +8,7 @@ Estado: **✔ hecho** · **◐ hecho, pero necesita un dato o una decisión tuya
 | # | Hallazgo de la auditoría | Estado | Qué se ha hecho |
 |---|---|---|---|
 | 1 | Testimonios inventados | ✔ | Eliminados de portada y «Nosotros» (junto con el widget de Trustpilot, que además rompía la compilación). La confianza se apoya ahora en el proceso en 4 pasos y en el perfil de quien atiende. |
-| 2 | Precio tachado de 300 €, ventana emergente y «plazas limitadas» | ✔ | Eliminados (componente y CSS de la ventana emergente incluidos). Existe una **oferta de lanzamiento opcional** apagada por defecto: solo se publica con `SELECTO_OFERTA_ACTIVA=true`, condiciones y fecha de fin vigente, y sin precio tachado ni urgencia. |
+| 2 | Precio tachado de 300 €, ventana emergente y «plazas limitadas» | ✔ | Eliminados (componente y CSS de la ventana emergente incluidos; en diciembre se recuperó una versión corregida, ver 3 ter). Existe una **oferta de lanzamiento opcional** apagada por defecto: solo se publica con `SELECTO_OFERTA_ACTIVA=true`, condiciones y fecha de fin vigente, y sin precio tachado ni urgencia. |
 | 3 | Teléfono/email contradictorios y redes con enlace «#» | ✔ | Un solo teléfono (684 743 250) y un solo email (info@selectoasesores.es), definidos una vez en `config/selecto.php`. Instagram/LinkedIn no se muestran hasta que haya una URL real. |
 | 4 | Aviso legal y privacidad incompletos; «cifrado de extremo a extremo» | ◐ | Aviso legal completo (12 apartados) con los datos del documento. Privacidad reescrita (responsable, finalidades y bases, plazos, destinatarios, derechos, AEPD; respuesta en **un mes**, no «48 horas»). Cookies: solo técnicas. Se han omitido las líneas «solo si aplica» (formación, colegiación, seguro). **La privacidad y las cookies son un borrador a partir de tus datos: que las revise quien firma los textos legales.** |
 | 5 | Precios distintos en cada página | ◐ | Tabla única: Autónomos desde **80 €/mes + IVA** (opción recomendada por la auditoría), Empresas desde 200 €/mes + IVA, Particulares desde 30 € IVA incluido. Los de empresas y particulares son los que ya había en la web: **confírmalos**. |
@@ -73,6 +73,22 @@ Están en `config/calculadora.php`; cada uno lleva su estado.
 | Escala estatal del IRPF | ver fichero | Contrastada con un ejemplo resuelto. Confirmar en la AEAT. |
 | Escala del IRPF de Andalucía | ver fichero | **Pendiente** (Ley 5/2021). |
 | Mínimos personales | 5.550 € / 5.790 € | **Pendiente**. |
+
+## 3 ter. Ventana emergente de la portada (diciembre 2026)
+
+Se ha recuperado la ventana emergente de la portada (`resources/js/Components/Public/PopupInicio.vue`) **corrigiendo** lo que la auditoría de noviembre señalaba:
+
+| Antes | Ahora |
+|---|---|
+| Precio tachado de 300 € y «200 € único» | Sin precio tachado. Muestra «Desde 80 € al mes + IVA» (sale de `config/selecto.php`). Si activas la **oferta de lanzamiento** (con condiciones y fecha de fin), anuncia esa oferta con su fecha y condiciones. |
+| «Plazas limitadas» | Quitado: no hay urgencia inventada. |
+| «Asesor personal asignado» | Quitado (promesa sin respaldo). Solo lista lo que ya publica la página de Servicios para autónomos. |
+| Saltaba a los 0,8 s y siempre (borraba el aviso de «ya visto» en cada carga) | A los 15 s o al leer media página, **una vez por sesión**; no salta si el visitante está escribiendo en un formulario ni si ha iniciado sesión. |
+| Sin accesibilidad (sin rol, sin foco, sin Esc) | `role="dialog"` + `aria-modal`, foco dentro, Tab atrapado, Esc, X y «Ahora no» cierran, el foco vuelve a donde estaba; botones de 44 px; sin animación con «reducir movimiento». |
+| Imagen de Unsplash cargada desde fuera, estilos en línea | Fotografía propia de la web y CSS en `site.css` (compatible con la CSP). |
+| Botón «Reclamar mi plaza» | «Cuéntanos tu caso», el CTA único de toda la web (se mide como `cta_click` con posición `popup`). |
+
+Guarda en `sessionStorage` solo la marca «ya se mostró» (se borra al cerrar la pestaña; no es una cookie y no se envía a ningún sitio). Pruebas: `tests/e2e/teclado.spec.js` y `accesibilidad.spec.js`.
 
 ## 4. Verificación realizada y sus límites
 
