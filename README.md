@@ -163,12 +163,12 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 |---|---|
 | `SELECTO_INSTAGRAM`, `SELECTO_LINKEDIN` | Instagram se muestra en el pie y en Contacto **solo** si pones una URL real. LinkedIn ya apunta a la página de empresa de Selecto Asesores; con `SELECTO_LINKEDIN=off` se oculta |
 | `SELECTO_FUNDADOR_FOTO`, `SELECTO_FUNDADOR_FORMACION` | Foto (ruta en `public/`) y formación (solo si es acreditable) |
-| `SELECTO_OFERTA_ACTIVA/PRECIO/MESES/HASTA/CONDICIONES` | Oferta de lanzamiento: solo se publica con condiciones y fecha de fin vigente |
+| `SELECTO_OFERTA/PRECIO/PAGO/MESES/HASTA/CONDICIONES` | Tarifa especial para nuevos autónomos: **200 € de pago único**, activa por defecto y «vigente hasta nuevo aviso». Con `SELECTO_OFERTA_HASTA=AAAA-MM-DD` se publica con fecha de fin y se retira sola al pasar; `SELECTO_OFERTA=false` la quita. El antiguo `SELECTO_OFERTA_ACTIVA` ya no se lee. Sale en la portada, en Autónomos y en la ventana emergente |
 | `SELECTO_TEST_FISCAL` | Activa/desactiva el test de orden fiscal |
 | `SELECTO_CALCULADORA` | Activa la calculadora (**en producción, `false` hasta verificar los parámetros**) |
 | `SELECTO_SUBVENCION` | Muestra u oculta la publicidad de la subvención (logotipos y texto en el pie y en «Nosotros»). Por defecto `true` |
 | `SELECTO_CABECERA` | Estilo de la cabecera: `izquierda` (monograma a la izquierda y menú a la derecha; por defecto), `bloque` (monograma en un recuadro propio), `centrada` (monograma en el centro) o `clasica` (monograma con el menú pegado) |
-| _(sin variable)_ | La ventana emergente de la portada sale a los 6 s o al leer un cuarto de la página, una vez por pestaña, y no a clientes con sesión. Para verla siempre al revisarla, abre `/?popup=1` |
+| _(sin variable)_ | La ventana emergente de la portada sale a los 2 s o al bajar un poco la página, una vez por pestaña, y no a clientes con sesión. Para verla siempre al revisarla, abre `/?popup=1` |
 | `SELECTO_AVISOS_EMAIL` | Quién recibe el aviso de cada solicitud nueva |
 | `ANALITICA_PROVEEDOR/DOMINIO/SCRIPT` | Analítica sin cookies (Plausible o Umami) |
 
@@ -226,7 +226,7 @@ Resumen (detalle en [`docs/ACTUALIZACION-AUDITORIA.md`](docs/ACTUALIZACION-AUDIT
 * **Calculadora:** déjala apagada en producción hasta contrastar con el BOE/AEAT los parámetros marcados como pendientes en `config/calculadora.php` (tarifa plana, escala IRPF de Andalucía y mínimos personales; el tipo de cotización y los 15 tramos, confirmarlos también).
 * **Textos legales:** la política de privacidad y la de cookies se han redactado a partir de los datos del Aviso legal. Que las revise quien firma los textos legales (plazos de conservación, proveedores, etc.).
 * **Foto y titulación** de quien da la cara: añádelas solo si puedes acreditarlas.
-* **Oferta de lanzamiento:** si la quieres, redacta condiciones y fecha de fin y actívala en el `.env`. No hay precio tachado ni «plazas limitadas».
+* **Tarifa especial para nuevos autónomos:** 200 € de pago único, activa por defecto (se retira con `SELECTO_OFERTA=false`). La auditoría recomienda que toda oferta tenga fecha de fin: cuando la conozcas, ponla en `SELECTO_OFERTA_HASTA`. No hay precio tachado ni «plazas limitadas».
 * **Precios de empresas (200 €) y particulares (30 €):** se han mantenido los que ya figuraban en la web. Confírmalos.
 * **Redes sociales:** no se enseñan hasta que haya una URL real.
 * **Analítica:** elige Plausible o Umami (sin cookies, no requiere banner) y rellena `ANALITICA_*`.

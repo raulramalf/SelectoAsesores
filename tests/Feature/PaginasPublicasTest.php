@@ -31,9 +31,37 @@ it('comparte un único teléfono y email reales y ningún enlace social vacío',
     );
 });
 
-it('no publica oferta ni precio tachado por defecto', function () {
-    config(['selecto.oferta.activa' => false]);
+it('publica por defecto la tarifa especial de 200 € de pago único para nuevos autónomos, sin fecha de fin', function () {
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('selecto.oferta.precio', 200)
+        ->where('selecto.oferta.pago', 'unico')
+        ->where('selecto.oferta.meses', null)
+        ->where('selecto.oferta.hasta', null)
+        ->where('selecto.oferta.condiciones', 'Para nuevas altas, sin permanencia.'));
+});
 
+it('retira la oferta si se apaga o si su fecha de fin ya ha pasado', function () {
+    config(['selecto.oferta.activa' => false]);
+    $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.oferta', null));
+
+    config(['selecto.oferta.activa' => true, 'selecto.oferta.hasta' => now()->subDay()->toDateString()]);
+    $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.oferta', null));
+
+    config(['selecto.oferta.hasta' => now()->addDays(10)->toDateString()]);
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('selecto.oferta.hasta', now()->addDays(10)->toDateString()));
+});
+
+it('admite la oferta como cuota mensual durante unos meses y descarta valores no válidos', function () {
+    config(['selecto.oferta.pago' => 'mes', 'selecto.oferta.meses' => 3]);
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('selecto.oferta.pago', 'mes')
+        ->where('selecto.oferta.meses', 3));
+
+    config(['selecto.oferta.pago' => 'otra-cosa', 'selecto.oferta.meses' => null]);
+    $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.oferta.pago', 'unico'));
+
+    config(['selecto.oferta.precio' => 0]);
     $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.oferta', null));
 });
 

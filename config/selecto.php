@@ -67,17 +67,22 @@ return [
     ],
 
     /*
-    | Oferta de lanzamiento. Desactivada por defecto: la auditoría exige
-    | condiciones escritas y FECHA DE FIN reales antes de publicarla, sin
-    | precio tachado ni urgencia inventada. Se muestra solo si activa=true,
-    | hay fecha de fin (YYYY-MM-DD) y esa fecha no ha pasado.
+    | Tarifa especial para nuevos autónomos: 200 € de pago único (como en la ventana emergente
+    | original). Sin precio tachado y sin «plazas limitadas» ni urgencia inventada.
+    |   pago   → 'unico' (por defecto) o 'mes' (cuota mensual, con 'meses' si dura un número de meses).
+    |   hasta  → fecha de fin (YYYY-MM-DD). Si se deja en blanco, la oferta se publica «vigente hasta
+    |            nuevo aviso»: la auditoría recomendaba poner fecha, así que ponla cuando la conozcas.
+    |   activa → SELECTO_OFERTA=false la retira. (El antiguo SELECTO_OFERTA_ACTIVA, que la plantilla
+    |            traía en false, ya no se lee: así un .env antiguo no apaga la oferta sin querer.)
+    | Una fecha de fin que ya ha pasado retira la oferta sola.
     */
     'oferta' => [
-        'activa'      => (bool) env('SELECTO_OFERTA_ACTIVA', false),
+        'activa'      => (bool) env('SELECTO_OFERTA', true),
         'precio'      => (int) env('SELECTO_OFERTA_PRECIO', 200),
-        'meses'       => (int) env('SELECTO_OFERTA_MESES', 3),
-        'hasta'       => env('SELECTO_OFERTA_HASTA'),
-        'condiciones' => env('SELECTO_OFERTA_CONDICIONES'),
+        'pago'        => env('SELECTO_OFERTA_PAGO', 'unico'),
+        'meses'       => env('SELECTO_OFERTA_MESES') ? (int) env('SELECTO_OFERTA_MESES') : null,
+        'hasta'       => env('SELECTO_OFERTA_HASTA') ?: null,
+        'condiciones' => env('SELECTO_OFERTA_CONDICIONES') ?: 'Para nuevas altas, sin permanencia.',
     ],
 
     /*

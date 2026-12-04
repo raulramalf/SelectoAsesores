@@ -85,29 +85,42 @@ class HandleInertiaRequests extends Middleware
         ];
     }
 
-    /** La oferta solo se publica si está activa, tiene fecha de fin y no ha caducado. */
+    /**
+     * La oferta solo se publica si está activa y tiene precio. Con fecha de fin, solo hasta esa fecha;
+     * sin fecha de fin se publica «vigente hasta nuevo aviso».
+     */
     private function ofertaVigente(): ?array
     {
         $oferta = config('selecto.oferta');
 
-        if (empty($oferta['activa']) || empty($oferta['hasta'])) {
+        if (empty($oferta['activa']) || (int) ($oferta['precio'] ?? 0) <= 0) {
             return null;
         }
 
-        try {
-            $fin = \Carbon\Carbon::parse($oferta['hasta'])->endOfDay();
-        } catch (\Throwable) {
-            return null;
+        $hasta = null;
+
+        if (! empty($oferta['hasta'])) {
+            try {
+                $fin = \Carbon\Carbon::parse($oferta['hasta'])->endOfDay();
+            } catch (\Throwable) {
+                return null;
+            }
+
+            if ($fin->isPast()) {
+                return null;
+            }
+
+            $hasta = $fin->toDateString();
         }
 
-        if ($fin->isPast()) {
-            return null;
-        }
+        // «meses» solo tiene sentido en cuota mensual; con pago único se ignora aunque el .env lo traiga.
+        $mensual = ($oferta['pago'] ?? 'unico') === 'mes';
 
         return [
-            'precio'      => $oferta['precio'],
-            'meses'       => $oferta['meses'],
-            'hasta'       => $fin->toDateString(),
+            'precio'      => (int) $oferta['precio'],
+            'pago'        => $mensual ? 'mes' : 'unico',
+            'meses'       => $mensual && $oferta['meses'] ? (int) $oferta['meses'] : null,
+            'hasta'       => $hasta,
             'condiciones' => $oferta['condiciones'] ?: null,
         ];
     }

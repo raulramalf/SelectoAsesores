@@ -78,13 +78,11 @@ test.describe('diálogos de administración', () => {
 test.describe('ventana emergente de la portada', () => {
     const bajar = (page) => page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }))
 
-    test('no salta nada más cargar; al empezar a leer aparece como diálogo, con el foco dentro y Esc la cierra', async ({ page }) => {
-        await page.goto('/', { waitUntil: 'networkidle' })
-        await page.waitForTimeout(1500)
-        await expect(page.locator('[role=dialog]')).toHaveCount(0) // ya no a los 0,8 s
-        await bajar(page)
+    test('no salta nada más cargar; a los pocos segundos aparece sola como diálogo, con el foco dentro y Esc la cierra', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'domcontentloaded' })
+        await expect(page.locator('[role=dialog]')).toHaveCount(0) // no es instantánea
         const dialogo = page.locator('[role=dialog]')
-        await expect(dialogo).toBeVisible()
+        await expect(dialogo).toBeVisible({ timeout: 5000 }) // pero tampoco tarda: ~2 s
         await expect(dialogo).toHaveAttribute('aria-modal', 'true')
         await expect(dialogo).toHaveAttribute('aria-labelledby', /.+/)
         expect(await page.evaluate(() => !!document.activeElement.closest('[role=dialog]'))).toBe(true)
@@ -112,10 +110,17 @@ test.describe('ventana emergente de la portada', () => {
         await expect(page.locator('[role=dialog]')).toHaveCount(0)
     })
 
-    test('aparece sola a los pocos segundos aunque no se baje la página', async ({ page }) => {
-        await page.goto('/', { waitUntil: 'networkidle' })
-        await expect(page.locator('[role=dialog]')).toHaveCount(0)
-        await expect(page.locator('[role=dialog]')).toBeVisible({ timeout: 9000 })
+    test('anuncia la tarifa especial de 200 € de pago único para nuevos autónomos, sin inventar plazos', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'domcontentloaded' })
+        const dialogo = page.locator('[role=dialog]')
+        await expect(dialogo).toBeVisible({ timeout: 5000 })
+        const texto = (await dialogo.innerText()).toLowerCase()
+        expect(texto).toContain('nuevos autónomos')
+        expect(texto).toContain('200 €')
+        expect(texto).toContain('pago único')
+        expect(texto).toContain('hasta nuevo aviso')
+        expect(texto).toContain('sin permanencia')
+        for (const inventado of ['3 primeros meses', 'al mes durante']) expect(texto).not.toContain(inventado)
     })
 
     test('?popup=1 la muestra enseguida, aunque ya se hubiera visto en esta pestaña', async ({ page }) => {

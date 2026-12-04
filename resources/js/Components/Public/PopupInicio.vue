@@ -3,11 +3,13 @@
 //
 // Qué cambia respecto a la anterior (auditoría 12/11/2026 y auditoría de seguridad/accesibilidad):
 //  · Sin precio tachado, sin «plazas limitadas» y sin «asesor personal asignado»: nada que no se pueda cumplir.
-//  · El importe sale de config/selecto.php: la oferta de lanzamiento solo se anuncia si está activa, con
-//    fecha de fin y sin caducar; si no, se muestra el precio normal («desde X € al mes + IVA»).
-//  · No salta a los 0,8 s: a los 6 s de lectura o cuando el visitante ya ha bajado un cuarto de la página,
-//    una sola vez por sesión (se da por visto al cerrarlo), y no si está escribiendo en un formulario ni si
-//    es un cliente con sesión iniciada. El equipo (asesores y administradores) sí lo ve, para poder revisarlo.
+//  · El importe sale de config/selecto.php: la tarifa especial para nuevos autónomos (200 € de pago único)
+//    se anuncia mientras esté activa y no haya pasado su fecha de fin (si la tiene); si no, se muestra el
+//    precio normal («desde X € al mes + IVA»).
+//  · No salta nada más cargar (0,8 s era demasiado brusco): a los 2 s o cuando el visitante ya ha bajado un
+//    poco la página, una sola vez por sesión (se da por visto al cerrarlo), y no si está escribiendo en un
+//    formulario ni si es un cliente con sesión iniciada. El equipo (asesores y administradores) sí lo ve,
+//    para poder revisarlo. El retraso se cambia en RETARDO_MS.
 //  · Para verlo enseguida, aunque ya se haya visto en esta pestaña: añadir ?popup=1 a la dirección de la portada.
 //  · Diálogo accesible (directiva v-dialogo): role=dialog, aria-modal, foco dentro, Tab atrapado, Esc cierra y
 //    el foco vuelve a donde estaba. Cierra con la X, con «Ahora no», con Esc o pulsando fuera.
@@ -15,6 +17,7 @@
 //  · Guarda solo «ya se mostró» en sessionStorage (se borra al cerrar la pestaña; no es una cookie).
 import { Link, usePage } from '@inertiajs/vue3'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { importe, modalidad, vigencia } from '@/lib/oferta.js'
 import CtaLink from './CtaLink.vue'
 import Foto from './Foto.vue'
 
@@ -22,15 +25,14 @@ const page = usePage()
 const selecto = computed(() => page.props.selecto)
 const oferta = computed(() => selecto.value.oferta)
 const regular = computed(() => selecto.value.precios.autonomos.desde)
-const hasta = computed(() => oferta.value
-    ? new Date(`${oferta.value.hasta}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
-    : '')
 
 const abierto = ref(false)
 let espera = null
 let aliviado = false
 const forzado = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('popup') === '1'
 
+const RETARDO_MS = 2000 // espera antes de abrirse
+const DESPLAZAMIENTO = 0.15 // …o fracción de la página que se baja, lo que ocurra antes
 const CLAVE = 'sx_popup_visto'
 const yaVisto = () => { try { return sessionStorage.getItem(CLAVE) === '1' } catch { return false } }
 const marcarVisto = () => { try { sessionStorage.setItem(CLAVE, '1') } catch { /* sin almacenamiento: se mostrará una vez por carga */ } }
@@ -57,7 +59,7 @@ function cerrar() {
 
 function alDesplazar() {
     const alto = document.documentElement.scrollHeight - window.innerHeight
-    if (alto > 0 && window.scrollY / alto >= 0.25) abrir()
+    if (alto > 0 && window.scrollY / alto >= DESPLAZAMIENTO) abrir()
 }
 
 function quitarAvisos() {
@@ -68,7 +70,7 @@ function quitarAvisos() {
 
 onMounted(() => {
     if (page.props.auth?.user?.role === 'cliente' || (!forzado && yaVisto())) return
-    espera = setTimeout(abrir, forzado ? 300 : 6000)
+    espera = setTimeout(abrir, forzado ? 300 : RETARDO_MS)
     window.addEventListener('scroll', alDesplazar, { passive: true })
 })
 onUnmounted(() => {
@@ -87,14 +89,14 @@ onUnmounted(() => {
                     </button>
 
                     <div class="sx-popup__body">
-                        <span class="sx-popup__kicker">{{ oferta ? 'Oferta de lanzamiento' : 'Para autónomos' }}</span>
+                        <span class="sx-popup__kicker">{{ oferta ? 'Tarifa especial · nuevos autónomos' : 'Para autónomos' }}</span>
                         <h2 class="sx-popup__title" data-dialogo-titulo>
                             Servicio fiscal y contable <em>para autónomos</em>
                         </h2>
 
                         <p v-if="oferta" class="sx-popup__price">
-                            <strong>{{ oferta.precio }} €</strong> al mes durante los {{ oferta.meses }} primeros meses
-                            <small>Para nuevas altas hasta el {{ hasta }}. Después, {{ regular }} € al mes + IVA.</small>
+                            <strong>{{ importe(oferta) }}</strong> {{ modalidad(oferta) }}
+                            <small>{{ vigencia(oferta) }}</small>
                         </p>
                         <p v-else class="sx-popup__price">
                             Desde <strong>{{ regular }} €</strong> al mes + IVA
