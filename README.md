@@ -161,13 +161,14 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 
 | Variable | Efecto |
 |---|---|
-| `SELECTO_INSTAGRAM`, `SELECTO_LINKEDIN` | Se muestran en el pie **solo** si pones una URL real |
+| `SELECTO_INSTAGRAM`, `SELECTO_LINKEDIN` | Instagram se muestra en el pie y en Contacto **solo** si pones una URL real. LinkedIn ya apunta a la página de empresa de Selecto Asesores; con `SELECTO_LINKEDIN=off` se oculta |
 | `SELECTO_FUNDADOR_FOTO`, `SELECTO_FUNDADOR_FORMACION` | Foto (ruta en `public/`) y formación (solo si es acreditable) |
 | `SELECTO_OFERTA_ACTIVA/PRECIO/MESES/HASTA/CONDICIONES` | Oferta de lanzamiento: solo se publica con condiciones y fecha de fin vigente |
 | `SELECTO_TEST_FISCAL` | Activa/desactiva el test de orden fiscal |
 | `SELECTO_CALCULADORA` | Activa la calculadora (**en producción, `false` hasta verificar los parámetros**) |
 | `SELECTO_SUBVENCION` | Muestra u oculta la publicidad de la subvención (logotipos y texto en el pie y en «Nosotros»). Por defecto `true` |
 | `SELECTO_CABECERA` | Estilo de la cabecera: `izquierda` (monograma a la izquierda y menú a la derecha; por defecto), `bloque` (monograma en un recuadro propio), `centrada` (monograma en el centro) o `clasica` (monograma con el menú pegado) |
+| _(sin variable)_ | La ventana emergente de la portada sale a los 6 s o al leer un cuarto de la página, una vez por pestaña, y no a clientes con sesión. Para verla siempre al revisarla, abre `/?popup=1` |
 | `SELECTO_AVISOS_EMAIL` | Quién recibe el aviso de cada solicitud nueva |
 | `ANALITICA_PROVEEDOR/DOMINIO/SCRIPT` | Analítica sin cookies (Plausible o Umami) |
 

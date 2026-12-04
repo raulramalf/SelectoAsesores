@@ -1,6 +1,6 @@
 // Operabilidad con teclado (WCAG 2.1.1, 2.4.1, 2.4.3, 3.3.1, 4.1.2, 1.4.13).
 import { test, expect } from '@playwright/test'
-import { ADMIN, entrar } from './ayudas.js'
+import { ADMIN, CLIENTE, entrar } from './ayudas.js'
 
 test('«Saltar al contenido» es lo primero que recibe el foco y lleva a <main>', async ({ page }) => {
     await page.goto('/servicios', { waitUntil: 'networkidle' })
@@ -78,7 +78,7 @@ test.describe('diálogos de administración', () => {
 test.describe('ventana emergente de la portada', () => {
     const bajar = (page) => page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }))
 
-    test('no salta nada más cargar; al leer media página aparece como diálogo, con el foco dentro y Esc la cierra', async ({ page }) => {
+    test('no salta nada más cargar; al empezar a leer aparece como diálogo, con el foco dentro y Esc la cierra', async ({ page }) => {
         await page.goto('/', { waitUntil: 'networkidle' })
         await page.waitForTimeout(1500)
         await expect(page.locator('[role=dialog]')).toHaveCount(0) // ya no a los 0,8 s
@@ -110,6 +110,44 @@ test.describe('ventana emergente de la portada', () => {
         await bajar(page)
         await page.waitForTimeout(800)
         await expect(page.locator('[role=dialog]')).toHaveCount(0)
+    })
+
+    test('aparece sola a los pocos segundos aunque no se baje la página', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'networkidle' })
+        await expect(page.locator('[role=dialog]')).toHaveCount(0)
+        await expect(page.locator('[role=dialog]')).toBeVisible({ timeout: 9000 })
+    })
+
+    test('?popup=1 la muestra enseguida, aunque ya se hubiera visto en esta pestaña', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'networkidle' })
+        await bajar(page)
+        await page.getByRole('button', { name: 'Ahora no' }).click()
+        await page.goto('/?popup=1', { waitUntil: 'networkidle' })
+        await expect(page.locator('[role=dialog]')).toBeVisible({ timeout: 3000 })
+    })
+
+    test('si se recarga sin haberla cerrado, vuelve a salir (solo se da por vista al cerrarla)', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'networkidle' })
+        await bajar(page)
+        await expect(page.locator('[role=dialog]')).toBeVisible()
+        await page.reload({ waitUntil: 'networkidle' })
+        await bajar(page)
+        await expect(page.locator('[role=dialog]')).toBeVisible()
+    })
+
+    test('el equipo la ve (para poder revisarla) y un cliente con sesión no', async ({ page }) => {
+        test.skip(!ADMIN || !CLIENTE, 'Define E2E_ADMIN_EMAIL y E2E_CLIENT_EMAIL')
+        await entrar(page, CLIENTE)
+        await page.goto('/', { waitUntil: 'networkidle' })
+        await bajar(page)
+        await page.waitForTimeout(1000)
+        await expect(page.locator('[role=dialog]')).toHaveCount(0)
+        await page.context().clearCookies()
+        await page.evaluate(() => sessionStorage.clear())
+        await entrar(page, ADMIN)
+        await page.goto('/', { waitUntil: 'networkidle' })
+        await bajar(page)
+        await expect(page.locator('[role=dialog]')).toBeVisible()
     })
 
     test('«Cuéntanos tu caso» lleva al formulario y cierra la ventana', async ({ page }) => {

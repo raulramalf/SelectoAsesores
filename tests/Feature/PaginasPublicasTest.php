@@ -68,3 +68,12 @@ it('valida los campos de la calculadora', function () {
 
     $this->postJson('/calculadora-autonomos/calcular', [])->assertStatus(422)->assertJsonValidationErrors(['ingresos', 'gastos']);
 });
+
+it('enlaza por defecto a la página de empresa de LinkedIn y la declara en los datos estructurados', function () {
+    $this->get('/contacto')->assertInertia(fn (Assert $page) => $page
+        ->where('selecto.contacto.linkedin', 'https://www.linkedin.com/company/selecto-asesores/')
+        ->where('selecto.contacto.instagram', null));
+
+    $html = $this->get('/')->getContent();
+    expect($html)->toContain('https://www.linkedin.com/company/selecto-asesores/');
+});

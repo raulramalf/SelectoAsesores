@@ -190,6 +190,7 @@ class Seo
     {
         $contacto = config('selecto.contacto');
         $titular  = config('selecto.titular');
+        $redes    = array_values(array_filter([$contacto['linkedin'] ?? null, $contacto['instagram'] ?? null]));
 
         return [
             '@context'    => 'https://schema.org',
@@ -211,6 +212,7 @@ class Seo
                 ['@type' => 'AdministrativeArea', 'name' => 'Aljarafe'],
                 ['@type' => 'Country', 'name' => 'España'],
             ],
+            ...($redes ? ['sameAs' => $redes] : []),
         ];
     }
 }

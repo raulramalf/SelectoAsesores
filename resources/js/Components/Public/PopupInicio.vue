@@ -5,8 +5,10 @@
 //  · Sin precio tachado, sin «plazas limitadas» y sin «asesor personal asignado»: nada que no se pueda cumplir.
 //  · El importe sale de config/selecto.php: la oferta de lanzamiento solo se anuncia si está activa, con
 //    fecha de fin y sin caducar; si no, se muestra el precio normal («desde X € al mes + IVA»).
-//  · No salta a los 0,8 s: a los 15 s de lectura o cuando el visitante ya ha bajado media página, una sola
-//    vez por sesión, y no si está escribiendo en un formulario ni si ha iniciado sesión.
+//  · No salta a los 0,8 s: a los 6 s de lectura o cuando el visitante ya ha bajado un cuarto de la página,
+//    una sola vez por sesión (se da por visto al cerrarlo), y no si está escribiendo en un formulario ni si
+//    es un cliente con sesión iniciada. El equipo (asesores y administradores) sí lo ve, para poder revisarlo.
+//  · Para verlo enseguida, aunque ya se haya visto en esta pestaña: añadir ?popup=1 a la dirección de la portada.
 //  · Diálogo accesible (directiva v-dialogo): role=dialog, aria-modal, foco dentro, Tab atrapado, Esc cierra y
 //    el foco vuelve a donde estaba. Cierra con la X, con «Ahora no», con Esc o pulsando fuera.
 //  · Fotografía propia de la web (no una imagen de Unsplash cargada desde fuera) y sin estilos en línea.
@@ -27,6 +29,7 @@ const hasta = computed(() => oferta.value
 const abierto = ref(false)
 let espera = null
 let aliviado = false
+const forzado = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('popup') === '1'
 
 const CLAVE = 'sx_popup_visto'
 const yaVisto = () => { try { return sessionStorage.getItem(CLAVE) === '1' } catch { return false } }
@@ -38,23 +41,23 @@ function escribiendo() {
 }
 
 function abrir() {
-    if (abierto.value || yaVisto()) return
+    if (abierto.value || (!forzado && yaVisto())) return
     // Si en ese momento está rellenando un campo, no se le interrumpe: se reintenta en unos segundos.
     if (escribiendo() || document.visibilityState !== 'visible') { espera = setTimeout(abrir, 5000); return }
     quitarAvisos()
     abierto.value = true
-    marcarVisto()
     document.body.style.overflow = 'hidden'
 }
 
 function cerrar() {
     abierto.value = false
+    marcarVisto()
     document.body.style.overflow = ''
 }
 
 function alDesplazar() {
     const alto = document.documentElement.scrollHeight - window.innerHeight
-    if (alto > 0 && window.scrollY / alto >= 0.5) abrir()
+    if (alto > 0 && window.scrollY / alto >= 0.25) abrir()
 }
 
 function quitarAvisos() {
@@ -64,8 +67,8 @@ function quitarAvisos() {
 }
 
 onMounted(() => {
-    if (page.props.auth?.user || yaVisto()) return
-    espera = setTimeout(abrir, 15000)
+    if (page.props.auth?.user?.role === 'cliente' || (!forzado && yaVisto())) return
+    espera = setTimeout(abrir, forzado ? 300 : 6000)
     window.addEventListener('scroll', alDesplazar, { passive: true })
 })
 onUnmounted(() => {

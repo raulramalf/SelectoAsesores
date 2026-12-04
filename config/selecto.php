@@ -29,7 +29,8 @@ return [
 
     /*
     | Contacto. Un solo teléfono y un solo email, en el dominio propio.
-    | Instagram y LinkedIn no se muestran hasta que haya una URL real.
+    | Instagram no se muestra hasta que haya una URL real. LinkedIn es la página de empresa;
+    | para ocultarla pon SELECTO_LINKEDIN=off, o otra URL para cambiarla.
     */
     'contacto' => [
         'email'            => env('SELECTO_EMAIL', 'info@selectoasesores.es'),
@@ -38,7 +39,9 @@ return [
         'whatsapp'         => env('SELECTO_WHATSAPP', '34684743250'),
         'horario'          => env('SELECTO_HORARIO', 'Lunes a viernes, 9:00–14:00 y 16:00–19:00'),
         'instagram'        => env('SELECTO_INSTAGRAM'),   // URL completa, p. ej. https://www.instagram.com/...
-        'linkedin'         => env('SELECTO_LINKEDIN'),    // URL completa
+        'linkedin'         => in_array(strtolower(trim((string) env('SELECTO_LINKEDIN'))), ['off', 'no', 'false', '0'], true)
+            ? ''
+            : (env('SELECTO_LINKEDIN') ?: 'https://www.linkedin.com/company/selecto-asesores/'),
     ],
 
     /*

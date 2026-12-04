@@ -83,12 +83,12 @@ Se ha recuperado la ventana emergente de la portada (`resources/js/Components/Pu
 | Precio tachado de 300 € y «200 € único» | Sin precio tachado. Muestra «Desde 80 € al mes + IVA» (sale de `config/selecto.php`). Si activas la **oferta de lanzamiento** (con condiciones y fecha de fin), anuncia esa oferta con su fecha y condiciones. |
 | «Plazas limitadas» | Quitado: no hay urgencia inventada. |
 | «Asesor personal asignado» | Quitado (promesa sin respaldo). Solo lista lo que ya publica la página de Servicios para autónomos. |
-| Saltaba a los 0,8 s y siempre (borraba el aviso de «ya visto» en cada carga) | A los 15 s o al leer media página, **una vez por sesión**; no salta si el visitante está escribiendo en un formulario ni si ha iniciado sesión. |
+| Saltaba a los 0,8 s y siempre (borraba el aviso de «ya visto» en cada carga) | A los 6 s o al leer un cuarto de la página, **una vez por sesión** (se da por vista al cerrarla, no al abrirla, así que si se recarga sin cerrarla vuelve a salir); no salta si el visitante está escribiendo en un formulario ni a los clientes con sesión iniciada. El equipo (admin/asesor) sí la ve, para poder revisarla. |
 | Sin accesibilidad (sin rol, sin foco, sin Esc) | `role="dialog"` + `aria-modal`, foco dentro, Tab atrapado, Esc, X y «Ahora no» cierran, el foco vuelve a donde estaba; botones de 44 px; sin animación con «reducir movimiento». |
 | Imagen de Unsplash cargada desde fuera, estilos en línea | Fotografía propia de la web y CSS en `site.css` (compatible con la CSP). |
 | Botón «Reclamar mi plaza» | «Cuéntanos tu caso», el CTA único de toda la web (se mide como `cta_click` con posición `popup`). |
 
-Guarda en `sessionStorage` solo la marca «ya se mostró» (se borra al cerrar la pestaña; no es una cookie y no se envía a ningún sitio). Pruebas: `tests/e2e/teclado.spec.js` y `accesibilidad.spec.js`.
+Guarda en `sessionStorage` solo la marca «ya se vio» (se borra al cerrar la pestaña; no es una cookie y no se envía a ningún sitio). Para revisarla sin esperar ni borrar nada, abre **`/?popup=1`**: sale a los 0,3 s aunque ya se hubiera visto. Pruebas: `tests/e2e/teclado.spec.js` y `accesibilidad.spec.js`.
 
 ## 4. Verificación realizada y sus límites
 

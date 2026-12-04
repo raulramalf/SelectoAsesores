@@ -80,7 +80,7 @@ Qué hay en `tests/e2e/`:
 |---|---|
 | `accesibilidad.spec.js` | axe-core (WCAG 2.0/2.1/2.2 A y AA + buenas prácticas) en 15 páginas públicas × escritorio y móvil, el menú móvil abierto y 12 vistas de panel |
 | `seguridad.spec.js` | Cabeceras y CSP con *nonce*; **ninguna violación de la CSP ni error de consola** al navegar; un invitado no entra en los paneles |
-| `teclado.spec.js` | «Saltar al contenido», panel de Servicios con Esc, menú móvil (foco, `aria-expanded`, Esc), errores del formulario de contacto, diálogos de administración (foco atrapado, Esc, devolución del foco) |
+| `teclado.spec.js` | «Saltar al contenido», panel de Servicios con Esc, menú móvil (foco, `aria-expanded`, Esc), errores del formulario de contacto, diálogos de administración (foco atrapado, Esc, devolución del foco) y la ventana emergente de la portada (a los 6 s o al leer, `?popup=1`, una vez por sesión, no para clientes con sesión) |
 
 **Alcance de axe.** Detecta alrededor de un tercio de los problemas de accesibilidad. Que pase no sustituye
 una revisión con lector de pantalla (NVDA, VoiceOver), zoom al 200 % y reflujo a 320 px: ver
@@ -113,9 +113,9 @@ Ejecutado el 3-dic-2026 en un entorno con **PHP 8.3** (el repositorio pide 8.4),
 
 | Capa | Resultado |
 |---|---|
-| Pest | 173 tests, 877 aserciones, todos correctos |
+| Pest | 174 tests, 890 aserciones, todos correctos |
 | `npm run test:js` | 10 correctos |
-| Playwright + axe | 67 correctos (con los dos usuarios de prueba) |
+| Playwright + axe | 76 correctos (con los dos usuarios de prueba) |
 | `npm audit` | 0 vulnerabilidades |
 | `composer audit` | 2 avisos de `symfony/yaml` (solo desarrollo) |
 
