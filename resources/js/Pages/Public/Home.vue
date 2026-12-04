@@ -7,7 +7,6 @@ import Foto from '@/Components/Public/Foto.vue'
 import FounderProfile from '@/Components/Public/FounderProfile.vue'
 import ProcessSteps from '@/Components/Public/ProcessSteps.vue'
 import FaqList from '@/Components/Public/FaqList.vue'
-import OfertaLanzamiento from '@/Components/Public/OfertaLanzamiento.vue'
 import CierreCta from '@/Components/Public/CierreCta.vue'
 import PopupInicio from '@/Components/Public/PopupInicio.vue'
 
@@ -200,7 +199,6 @@ const preguntas = [
                         </Link>
                     </li>
                 </ol>
-                <div v-if="selecto.oferta" class="sx-mt"><OfertaLanzamiento /></div>
             </div>
         </section>
 

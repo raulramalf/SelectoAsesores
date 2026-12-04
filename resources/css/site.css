@@ -689,11 +689,6 @@ html { scroll-behavior: smooth; }
     .sx-plan + .sx-plan { border-left: 0; border-top: 1px solid var(--line-strong); }
 }
 
-.sx-offer { display: grid; gap: 14px; padding: clamp(24px, 3vw, 40px); border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.sx-offer h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--font-serif); color: var(--fg); }
-.sx-offer p { font-size: 16px; line-height: 1.7; color: var(--fg-soft); }
-.sx-offer .sx-btn { justify-self: start; margin-top: 6px; }
-
 /* Servicios: bloques de contenido por área */
 .sx-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 6vw, 96px); }
 .sx-area { padding: 30px 0 34px; border-top: 1px solid var(--line-strong); }

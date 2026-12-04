@@ -163,7 +163,7 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 |---|---|
 | `SELECTO_INSTAGRAM`, `SELECTO_LINKEDIN` | Instagram se muestra en el pie y en Contacto **solo** si pones una URL real. LinkedIn ya apunta a la página de empresa de Selecto Asesores; con `SELECTO_LINKEDIN=off` se oculta |
 | `SELECTO_FUNDADOR_FOTO`, `SELECTO_FUNDADOR_FORMACION` | Foto (ruta en `public/`) y formación (solo si es acreditable) |
-| `SELECTO_OFERTA/PRECIO/PAGO/MESES/HASTA/CONDICIONES` | Tarifa especial para nuevos autónomos: **200 € de pago único**, activa por defecto y «vigente hasta nuevo aviso». Con `SELECTO_OFERTA_HASTA=AAAA-MM-DD` se publica con fecha de fin y se retira sola al pasar; `SELECTO_OFERTA=false` la quita. El antiguo `SELECTO_OFERTA_ACTIVA` ya no se lee. Sale en la portada, en Autónomos y en la ventana emergente |
+| `SELECTO_OFERTA/PRECIO/PAGO/MESES/HASTA/CONDICIONES` | Tarifa especial para nuevos autónomos: **200 € de pago único**, activa por defecto y «vigente hasta nuevo aviso». Con `SELECTO_OFERTA_HASTA=AAAA-MM-DD` se publica con fecha de fin y se retira sola al pasar; `SELECTO_OFERTA=false` la quita. El antiguo `SELECTO_OFERTA_ACTIVA` ya no se lee. Se anuncia solo en la ventana emergente de la portada |
 | `SELECTO_TEST_FISCAL` | Activa/desactiva el test de orden fiscal |
 | `SELECTO_CALCULADORA` | Activa la calculadora (**en producción, `false` hasta verificar los parámetros**) |
 | `SELECTO_SUBVENCION` | Muestra u oculta la publicidad de la subvención (logotipos y texto en el pie y en «Nosotros»). Por defecto `true` |

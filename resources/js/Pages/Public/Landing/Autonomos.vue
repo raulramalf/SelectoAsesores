@@ -2,7 +2,6 @@
 import { usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import LandingPage from '@/Components/Public/LandingPage.vue'
-import OfertaLanzamiento from '@/Components/Public/OfertaLanzamiento.vue'
 
 const selecto = computed(() => usePage().props.selecto)
 const precio = computed(() => selecto.value.precios.autonomos)
@@ -72,7 +71,6 @@ const contenido = {
                 Desde <b>{{ precio.desde }} €</b> al mes <small>+ IVA</small>
             </p>
             <p class="sx-lead">El plan de autónomos incluye todo lo de la lista de arriba. Lo que no incluye se presupuesta aparte, antes de empezar.</p>
-            <div class="sx-mt"><OfertaLanzamiento /></div>
         </template>
     </LandingPage>
 </template>
