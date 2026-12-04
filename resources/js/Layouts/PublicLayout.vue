@@ -81,7 +81,7 @@ onUnmounted(() => {
         <a href="#contenido" class="sx-skip">Saltar al contenido</a>
 
         <!-- Franja de contacto (solo en el estilo «barra»): se va al bajar; la cabecera principal es la que queda fija. -->
-        <div v-if="selecto.cabecera === 'barra'" class="sx-topbar">
+        <section v-if="selecto.cabecera === 'barra'" class="sx-topbar" aria-label="Datos de contacto">
             <div class="sx-topbar__in">
                 <div class="sx-topbar__contact">
                     <a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a>
@@ -89,7 +89,7 @@ onUnmounted(() => {
                 </div>
                 <p>{{ contacto.horario }}</p>
             </div>
-        </div>
+        </section>
 
         <header class="sx-header" :data-cabecera="selecto.cabecera">
             <div class="sx-header__bar">
