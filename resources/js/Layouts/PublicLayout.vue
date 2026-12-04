@@ -80,10 +80,11 @@ onUnmounted(() => {
     <div>
         <a href="#contenido" class="sx-skip">Saltar al contenido</a>
 
-        <header class="sx-header">
+        <header class="sx-header" :data-cabecera="selecto.cabecera">
             <div class="sx-header__bar">
                 <Link :href="route('home')" class="sx-header__logo" aria-label="Selecto Asesores, inicio" @click="closeMenu">
-                    <img src="/images/logo.png" alt="Selecto Asesores" width="420" height="441" />
+                    <img src="/images/logo.png" alt="" width="420" height="441" />
+                    <span class="sx-header__name" aria-hidden="true">Selecto Asesores</span>
                 </Link>
 
                 <nav class="sx-nav" :class="{ 'sx-nav--cerrado': panelesCerrados }" aria-label="Principal" @mousemove="reabrirPaneles" @focusin="reabrirPaneles">

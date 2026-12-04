@@ -78,6 +78,7 @@ class HandleInertiaRequests extends Middleware
                 'motivos'     => Leads::MOTIVOS,
                 'actividades' => Leads::ACTIVIDADES,
             ],
+            'cabecera'  => in_array(config('selecto.cabecera'), ['compacta', 'centrada', 'clasica'], true) ? config('selecto.cabecera') : 'compacta',
             'contenido_actualizado' => config('selecto.contenido_actualizado'),
             'legal_actualizado'     => config('selecto.legal_actualizado'),
             'analitica' => $this->analitica(),

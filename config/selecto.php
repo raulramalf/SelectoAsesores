@@ -93,6 +93,14 @@ return [
     ],
 
     /*
+    | Estilo de la cabecera (menú superior): compacta | centrada | clasica.
+    |   compacta  → monograma + nombre a la izquierda, menú y acciones a la derecha.
+    |   centrada  → monograma en el centro, menú a la izquierda y acciones a la derecha.
+    |   clasica   → monograma pequeño, menú pegado a él y acciones a la derecha.
+    */
+    'cabecera' => env('SELECTO_CABECERA', 'compacta'),
+
+    /*
     | Fecha de la última revisión de los contenidos informativos de la web
     | (se muestra como «Contenido actualizado el …»).
     */
