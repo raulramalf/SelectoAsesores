@@ -93,12 +93,13 @@ return [
     ],
 
     /*
-    | Estilo de la cabecera (menú superior): compacta | centrada | clasica.
-    |   compacta  → monograma + nombre a la izquierda, menú y acciones a la derecha.
-    |   centrada  → monograma en el centro, menú a la izquierda y acciones a la derecha.
-    |   clasica   → monograma pequeño, menú pegado a él y acciones a la derecha.
+    | Estilo de la cabecera (menú superior): barra | bloque | centrada | clasica.
+    |   barra    → franja de contacto arriba; monograma a la izquierda, menú y acciones a la derecha.
+    |   bloque   → monograma en un recuadro propio pegado al borde, con el menú a su lado.
+    |   centrada → monograma en el centro, menú a la izquierda y acciones a la derecha.
+    |   clasica  → monograma a la izquierda, menú pegado a él y acciones a la derecha.
     */
-    'cabecera' => env('SELECTO_CABECERA', 'compacta'),
+    'cabecera' => env('SELECTO_CABECERA', 'barra'),
 
     /*
     | Fecha de la última revisión de los contenidos informativos de la web

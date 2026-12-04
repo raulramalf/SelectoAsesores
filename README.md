@@ -167,7 +167,7 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 | `SELECTO_TEST_FISCAL` | Activa/desactiva el test de orden fiscal |
 | `SELECTO_CALCULADORA` | Activa la calculadora (**en producción, `false` hasta verificar los parámetros**) |
 | `SELECTO_SUBVENCION` | Muestra u oculta la publicidad de la subvención (logotipos y texto en el pie y en «Nosotros»). Por defecto `true` |
-| `SELECTO_CABECERA` | Estilo de la cabecera: `compacta` (monograma + nombre a la izquierda; por defecto), `centrada` (monograma en el centro) o `clasica` (monograma pequeño con el menú pegado) |
+| `SELECTO_CABECERA` | Estilo de la cabecera: `barra` (franja de contacto arriba y monograma a la izquierda; por defecto), `bloque` (monograma en un recuadro propio), `centrada` (monograma en el centro) o `clasica` (monograma con el menú pegado) |
 | `SELECTO_AVISOS_EMAIL` | Quién recibe el aviso de cada solicitud nueva |
 | `ANALITICA_PROVEEDOR/DOMINIO/SCRIPT` | Analítica sin cookies (Plausible o Umami) |
 

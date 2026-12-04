@@ -80,11 +80,21 @@ onUnmounted(() => {
     <div>
         <a href="#contenido" class="sx-skip">Saltar al contenido</a>
 
+        <!-- Franja de contacto (solo en el estilo «barra»): se va al bajar; la cabecera principal es la que queda fija. -->
+        <div v-if="selecto.cabecera === 'barra'" class="sx-topbar">
+            <div class="sx-topbar__in">
+                <div class="sx-topbar__contact">
+                    <a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a>
+                    <a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a>
+                </div>
+                <p>{{ contacto.horario }}</p>
+            </div>
+        </div>
+
         <header class="sx-header" :data-cabecera="selecto.cabecera">
             <div class="sx-header__bar">
                 <Link :href="route('home')" class="sx-header__logo" aria-label="Selecto Asesores, inicio" @click="closeMenu">
-                    <img src="/images/logo.png" alt="" width="420" height="441" />
-                    <span class="sx-header__name" aria-hidden="true">Selecto Asesores</span>
+                    <img src="/images/logo.png" alt="Selecto Asesores" width="420" height="441" />
                 </Link>
 
                 <nav class="sx-nav" :class="{ 'sx-nav--cerrado': panelesCerrados }" aria-label="Principal" @mousemove="reabrirPaneles" @focusin="reabrirPaneles">

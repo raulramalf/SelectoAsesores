@@ -173,16 +173,33 @@ html { scroll-behavior: smooth; }
     align-items: center;
     gap: 24px;
 }
-.sx-header__logo { display: inline-flex; align-items: center; gap: 12px; justify-self: start; text-decoration: none; }
-.sx-header__logo img { height: 40px; width: auto; display: block; }
-.sx-header__name { display: none; font: 400 23px/1 var(--font-serif); letter-spacing: .005em; color: #fff; white-space: nowrap; }
+.sx-header__logo { display: inline-flex; align-items: center; justify-self: start; text-decoration: none; }
+.sx-header__logo img { height: 44px; width: auto; display: block; }
+
+/* Franja de contacto previa a la cabecera (estilo «barra») */
+.sx-topbar { background: #0e1620; border-bottom: 1px solid rgba(255, 255, 255, .06); font: 400 12.5px/1 var(--font-sans); color: #aab7c9; }
+.sx-topbar__in {
+    width: min(var(--sx-max), calc(100% - 2 * var(--sx-gutter)));
+    margin-inline: auto;
+    height: 36px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
+.sx-topbar__contact { display: flex; gap: 28px; }
+.sx-topbar a { color: #d6dde8; text-decoration: none; }
+.sx-topbar a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.sx-topbar p { margin: 0; text-align: right; }
+@media (max-width: 1099px) { .sx-topbar { display: none; } }  /* en móvil, el contacto está en el menú */
 
 /* --- Estilos de cabecera (config selecto.cabecera · SELECTO_CABECERA) ---------------------- */
-/* compacta: monograma + nombre a la izquierda; menú y acciones agrupados a la derecha */
-@media (min-width: 640px) { .sx-header[data-cabecera="compacta"] .sx-header__name { display: block; } }
+/* barra: franja de contacto arriba; monograma a la izquierda; menú y acciones agrupados a la derecha */
 @media (min-width: 1100px) {
-    .sx-header[data-cabecera="compacta"] .sx-header__bar { grid-template-columns: auto 1fr auto; }
-    .sx-header[data-cabecera="compacta"] .sx-nav { justify-self: end; margin-right: 12px; }
+    .sx-header[data-cabecera="barra"] .sx-header__bar { grid-template-columns: auto 1fr auto; }
+    .sx-header[data-cabecera="barra"] .sx-nav { justify-self: end; margin-right: 12px; }
+
+    /* bloque: monograma en un recuadro propio pegado al borde; el menú, a su lado */
+    .sx-header[data-cabecera="bloque"] .sx-header__bar { width: 100%; padding-right: var(--sx-gutter); grid-template-columns: auto 1fr auto; gap: 0; }
+    .sx-header[data-cabecera="bloque"] .sx-header__logo { height: var(--sx-header); padding: 0 34px; background: var(--sx-navy-2); border-right: 1px solid rgba(255, 255, 255, .1); }
+    .sx-header[data-cabecera="bloque"] .sx-nav { justify-self: start; margin-left: clamp(28px, 4vw, 56px); }
 
     /* clasica: monograma pequeño y el menú pegado a él; acciones a la derecha */
     .sx-header[data-cabecera="clasica"] .sx-header__bar { grid-template-columns: auto 1fr auto; }
@@ -195,7 +212,7 @@ html { scroll-behavior: smooth; }
     .sx-header[data-cabecera="centrada"] .sx-nav { grid-column: 1; grid-row: 1; justify-self: start; }
     .sx-header[data-cabecera="centrada"] .sx-header__logo { grid-column: 2; grid-row: 1; justify-self: center; }
     .sx-header[data-cabecera="centrada"] .sx-header__right { grid-column: 3; grid-row: 1; }
-    .sx-header[data-cabecera="centrada"] .sx-header__logo img { height: 46px; }
+    .sx-header[data-cabecera="centrada"] .sx-header__logo img { height: 48px; }
 }
 
 .sx-nav__list { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 40px); list-style: none; }
