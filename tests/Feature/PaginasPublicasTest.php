@@ -98,15 +98,16 @@ it('mantiene la calculadora apagada hasta verificar los parámetros', function (
     $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 40000, 'gastos' => 10000])->assertNotFound();
 });
 
-it('calcula el caso de aceptación cuando la calculadora está activada', function () {
+it('calcula el caso de referencia cuando la calculadora está activada', function () {
     config(['selecto.funciones.calculadora' => true]);
 
     $this->get('/calculadora-autonomos')->assertOk();
     $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 40000, 'gastos' => 10000])
         ->assertOk()
-        ->assertJsonPath('cuota_mensual', 427.21)
-        ->assertJsonPath('irpf_total', 4509.51)
-        ->assertJsonPath('te_queda_mensual', 1697);
+        ->assertJsonPath('tramo.nombre', 'General 6')
+        ->assertJsonPath('cuota_mensual', 401.47)
+        ->assertJsonPath('irpf_total', 4602.16)
+        ->assertJsonPath('te_queda_mensual', 1715.02);
 });
 
 it('valida los campos de la calculadora', function () {

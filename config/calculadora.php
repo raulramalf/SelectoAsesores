@@ -8,10 +8,12 @@
 | Alcance de la versión 1: autónomo persona física, estimación directa,
 | residente en Andalucía.
 |
-| ⚠ NO PUBLICAR (SELECTO_CALCULADORA=false) hasta contrastar con el BOE y la
-| AEAT los parámetros marcados como PENDIENTE_VERIFICACION / «Confirmar».
-| Las cifras fiscales cambian y un error aquí cuesta credibilidad.
-| Estado de cada parámetro según la auditoría del 12/11/2026 (ver 'parametros').
+| Revisada el 05/12/2026 contra fuentes públicas (ver 'parametros', con el estado
+| y la fuente de cada cifra). Desde el entorno de desarrollo no se pudo abrir el BOE
+| ni la sede de la AEAT, así que las cifras se contrastaron con ≥ 2 fuentes y con las
+| páginas de la AEAT que aparecen en búsqueda. Antes de publicar (SELECTO_CALCULADORA=true)
+| conviene abrir el BOE una vez y comprobar los tres puntos marcados «Confirmar en el BOE».
+| Las cifras cambian cada enero: revisa este archivo al empezar cada ejercicio.
 */
 
 return [
@@ -22,8 +24,14 @@ return [
     // + 0,90 cese + 0,10 formación + 0,90 MEI).
     'tipo_cotizacion' => 0.315,
 
-    // Tarifa plana (cuota reducida los 12 primeros meses). 80 € de cuota reducida;
-    // el prototipo usa 88,64 € efectivos (80 € + MEI). PENDIENTE_VERIFICACION.
+    // Deducción por gastos genéricos que se aplica al rendimiento neto para elegir el tramo:
+    // 7 % para el autónomo persona física (3 % para el societario, que esta calculadora no
+    // recoge). Las cuotas de autónomo no se restan: se vuelven a sumar antes de aplicarla,
+    // así que basta con ingresos − gastos (sin contar la cuota). Art. 308 LGSS.
+    'deduccion_cotizacion' => 0.07,
+
+    // Tarifa plana (cuota reducida los 12 primeros meses): 80 € más el MEI (0,9 % en 2026),
+    // que suman 88,64 € al mes. La cifra coincide en varias fuentes, no en una oficial.
     'tarifa_plana' => 88.64,
 
     // Tabla de 15 tramos de rendimientos netos mensuales (RETA 2026).
@@ -57,26 +65,34 @@ return [
             ['hasta' => 300000, 'tipo' => 0.225],
             ['hasta' => null,   'tipo' => 0.245],
         ],
-        // Escala autonómica de Andalucía. PENDIENTE_VERIFICACION contra la Ley 5/2021.
+        // Escala autonómica de Andalucía (Ley 5/2021, deflactada en 2022). El tramo del 18,5 %
+        // llega hasta 60.000 € (la versión anterior de este archivo decía 50.000 €).
+        // Ojo: la Junta tiene en trámite (presupuestos 2027, efectos desde el 1/1/2026) una
+        // rebaja de 0,25 puntos en los cuatro primeros tipos (9,25 / 11,75 / 14,75 / 18,25 %).
+        // No consta aprobada: cuando se publique en el BOJA, actualiza estos tipos.
         'andalucia' => [
             ['hasta' => 13000, 'tipo' => 0.095],
             ['hasta' => 21100, 'tipo' => 0.12],
             ['hasta' => 35200, 'tipo' => 0.15],
-            ['hasta' => 50000, 'tipo' => 0.185],
+            ['hasta' => 60000, 'tipo' => 0.185],
             ['hasta' => null,  'tipo' => 0.225],
         ],
-        // Mínimo personal y familiar (solo el del contribuyente). PENDIENTE_VERIFICACION.
+        // Mínimo personal (solo el del contribuyente, sin edad ni familia): 5.550 € estatal
+        // y 5.790 € en Andalucía, según la AEAT (Manual práctico de Renta, mínimo autonómico).
+        // Con más de 65 años se suman 1.200 €, caso que la calculadora deja fuera.
         'minimo_estatal'   => 5550,
         'minimo_andalucia' => 5790,
     ],
 
     // Estado de verificación de cada parámetro (para el equipo; no se muestra en la web).
     'parametros' => [
-        ['parametro' => 'Tipo de cotización RETA 2026 (31,50 %)', 'estado' => 'Coincide en dos fuentes. Confirmar en el BOE (Orden PJC/297/2026).'],
-        ['parametro' => 'Tabla de 15 tramos',                     'estado' => 'Coinciden UPTA y cuestioneslaborales.es. Confirmar en el BOE.'],
-        ['parametro' => 'Tarifa plana (80 € / 88,64 €)',          'estado' => 'PENDIENTE_VERIFICACION en la Seguridad Social.'],
-        ['parametro' => 'Escala estatal IRPF',                    'estado' => 'Verificada con un ejemplo resuelto. Confirmar en la AEAT.'],
-        ['parametro' => 'Escala IRPF Andalucía',                  'estado' => 'PENDIENTE_VERIFICACION contra la Ley 5/2021.'],
-        ['parametro' => 'Mínimos personales (5.550 € / 5.790 €)', 'estado' => 'PENDIENTE_VERIFICACION.'],
+        ['parametro' => 'Tipo de cotización RETA 2026 (31,50 %)', 'estado' => 'Verificado: 28,30 + 1,30 + 0,90 + 0,10 + 0,90 (MEI) = 31,50 %, en varias fuentes. Confirmar en el BOE (Orden PJC/297/2026, de 31/03/2026).'],
+        ['parametro' => 'Tabla de 15 tramos y bases',             'estado' => 'Verificado en varias fuentes: la Orden PJC/297/2026 mantiene las bases de 2025 y solo sube a 5.101,20 € la base máxima de los dos últimos tramos. Confirmar en el BOE.'],
+        ['parametro' => 'Deducción del 7 % para elegir tramo',    'estado' => 'Corregido el 05/12/2026: antes no se aplicaba. Art. 308 LGSS; fuentes: Vademecum Legal y Cuestiones Laborales. Confirmar en el BOE.'],
+        ['parametro' => 'Tarifa plana (88,64 €)',                 'estado' => 'Verificado en varias fuentes (80 € + MEI). Falta ver la cifra en la sede de la Seguridad Social.'],
+        ['parametro' => 'Escala estatal IRPF',                    'estado' => 'Verificado: 12.450 / 20.200 / 35.200 / 60.000 / 300.000 € al 9,5 / 12 / 15 / 18,5 / 22,5 / 24,5 %.'],
+        ['parametro' => 'Escala IRPF Andalucía',                  'estado' => 'Corregido el 05/12/2026: el 18,5 % llega hasta 60.000 € (no 50.000 €). Rebaja de 0,25 puntos en trámite, no aprobada.'],
+        ['parametro' => 'Mínimos personales (5.550 € / 5.790 €)', 'estado' => 'Verificado en la AEAT (mínimo estatal y autonómico de Andalucía).'],
+        ['parametro' => 'Reducciones del IRPF (no incluidas)',    'estado' => 'No se aplican: inicio de actividad (20 %), reducción de 2.000 €, gastos de difícil justificación (5 % / 2.000 €; el RDL 43/2026 de 25/11/2026 está pendiente de convalidación). El resultado tiende a sobrestimar el IRPF.'],
     ],
 ];

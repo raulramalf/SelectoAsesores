@@ -33,7 +33,7 @@ Estado: **✔ hecho** · **◐ hecho, pero necesita un dato o una decisión tuya
 | Recurso | Estado | Detalle |
 |---|---|---|
 | Test de orden fiscal | ✔ | `/test-orden-fiscal`. Semáforo (rojo 2 / ámbar 1 puntos; 0–2 baja, 3–5 media, ≥6 alta), tres acciones prioritarias, resultado **sin dejar datos** y formulario opcional con casilla de consentimiento propia. Lógica probada con `npm run test:js`. |
-| Calculadora de autónomo | ◐ | Hecha y probada con el caso de aceptación de la auditoría (40.000 € de ingresos y 10.000 € de gastos → cuota 427,21 €/mes, IRPF 4.509,51 €, te quedan 1.697 €/mes). **Apagada por defecto en producción** (`SELECTO_CALCULADORA=false`), como pide la auditoría, hasta verificar los parámetros (tabla de abajo). Antes de calcular pregunta si el caso encaja (societario, otros ingresos, módulos, familia a cargo) y avisa de qué no incluye. Rediseñada y con **apartado propio** (ver sección 3 bis). |
+| Calculadora de autónomo | ◐ | Hecha y probada. Revisada el 05/12/2026: se corrigió la escala de Andalucía y se aplica la deducción del 7 % al elegir el tramo (caso de referencia de 40.000 € de ingresos y 10.000 € de gastos → tramo General 6, cuota 401,47 €/mes, IRPF 4.602,16 €, te quedan 1.715,02 €/mes; el cálculo antiguo daba 427,21 € de cuota porque no aplicaba esa deducción). **Apagada por defecto en producción** (`SELECTO_CALCULADORA=false`) hasta que alguien confirme en el BOE los puntos de la tabla de abajo. Antes de calcular pregunta si el caso encaja (societario, otros ingresos, módulos, familia a cargo o más de 65 años, residencia fuera de Andalucía) y avisa de qué no incluye. Rediseñada y con **apartado propio** (ver sección 3 bis). |
 | Imágenes ligeras y autoalojadas | ✔ | Diez fotografías corporativas en WebP (≈ 1 MB en total, 1–2 por página) con una misma gradación, logo reducido de 1,4 MB a 12 KB, favicon, icono y miniatura para redes propios. **Son fotos de banco libre (Unsplash); conviene cambiarlas por fotos propias** (ver `docs/FOTOGRAFIAS.md`). |
 | Fuentes sin Google Fonts | ✔ | Inter e Instrument Serif autoalojadas (`@fontsource`), sin peticiones a terceros. |
 
@@ -61,18 +61,25 @@ Se ha rehecho la presentación de toda la web pública manteniendo **la identida
 
 **Rendimiento y accesibilidad:** fotos WebP con `srcset` y carga diferida (solo la imagen principal es prioritaria), fuentes autoalojadas, sin librerías de animación; enlaces con foco visible, `aria-current` en el menú, etiquetas en todos los campos, textos de enlace descriptivos y `prefers-reduced-motion` respetado.
 
-### Parámetros de la calculadora pendientes de verificar
+### Parámetros de la calculadora: revisión del 05/12/2026
 
-Están en `config/calculadora.php`; cada uno lleva su estado.
+Están en `config/calculadora.php`; cada uno lleva su estado y su fuente. Desde el entorno de desarrollo no se pudo abrir el BOE ni la sede de la AEAT, así que las cifras se contrastaron con varias fuentes públicas y con las páginas de la AEAT que aparecen en búsqueda. **Confirmar en el BOE** significa que falta ver la cifra en el texto oficial.
 
 | Parámetro | Valor usado | Estado |
 |---|---|---|
-| Tipo de cotización RETA 2026 | 31,5 % | Coincide en dos fuentes. Confirmar en el BOE. |
-| Tabla de 15 tramos | ver fichero | Coinciden dos fuentes. Confirmar en el BOE. |
-| Tarifa plana | 88,64 €/mes | **Pendiente** (Seguridad Social). |
-| Escala estatal del IRPF | ver fichero | Contrastada con un ejemplo resuelto. Confirmar en la AEAT. |
-| Escala del IRPF de Andalucía | ver fichero | **Pendiente** (Ley 5/2021). |
-| Mínimos personales | 5.550 € / 5.790 € | **Pendiente**. |
+| Tipo de cotización RETA 2026 | 31,5 % (28,30 + 1,30 + 0,90 + 0,10 + 0,90 de MEI) | Verificado en varias fuentes. Confirmar en el BOE (Orden PJC/297/2026, de 31/03/2026). |
+| Tabla de 15 tramos y bases | ver fichero | Verificado: la orden mantiene las bases de 2025 y solo sube a 5.101,20 € la base máxima de los dos últimos tramos. Confirmar en el BOE. |
+| Deducción del 7 % para elegir el tramo | 7 % (autónomo persona física) | **Corregido**: antes no se aplicaba. Art. 308 LGSS. Confirmar en el BOE. |
+| Tarifa plana | 88,64 €/mes (80 € + MEI) | Verificado en varias fuentes. Falta verla en la sede de la Seguridad Social. |
+| Escala estatal del IRPF | 12.450 / 20.200 / 35.200 / 60.000 / 300.000 € | Verificada. |
+| Escala del IRPF de Andalucía | 13.000 / 21.100 / 35.200 / 60.000 € | **Corregido**: el 18,5 % llega hasta 60.000 € (antes 50.000 €). |
+| Mínimos personales | 5.550 € / 5.790 € | Verificado en la AEAT. |
+
+**Pendiente de seguir:**
+
+* **Rebaja del IRPF de Andalucía:** la Junta tiene en trámite (presupuestos de 2027, con efectos desde el 1/1/2026) bajar 0,25 puntos los cuatro primeros tipos (9,25 / 11,75 / 14,75 / 18,25 %). No consta aprobada; cuando se publique en el BOJA hay que cambiar los tipos del fichero.
+* **Reducciones del IRPF para autónomos:** el Real Decreto-ley 43/2026 (BOE del 25/11/2026) toca los gastos de difícil justificación y está pendiente de convalidación. La calculadora no aplica estas reducciones ni la de inicio de actividad, por lo que tiende a **sobrestimar** el IRPF; así lo dice la propia página.
+* **Cada enero:** se publica una nueva orden de cotización y cambian los parámetros. La calculadora muestra el ejercicio en su cabecera: revisa el fichero entero antes de que acabe diciembre.
 
 ## 3 ter. Ventana emergente de la portada (diciembre 2026)
 

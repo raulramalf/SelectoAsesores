@@ -166,7 +166,7 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 | `SELECTO_SEGURO`, `SELECTO_SEGURO_ASEGURADORA`, `SELECTO_SEGURO_COBERTURA` | Seguro de responsabilidad civil: nota de texto en el pie (enlaza al Aviso legal) y mención en el Aviso legal y en «Nosotros». La aseguradora y la cobertura territorial se añaden solas cuando las rellenes (no se inventan); `SELECTO_SEGURO=false` lo oculta |
 | `SELECTO_OFERTA/PRECIO/PAGO/MESES/HASTA/CONDICIONES` | Tarifa especial para nuevos autónomos: **200 € de pago único**, activa por defecto y «vigente hasta nuevo aviso». Con `SELECTO_OFERTA_HASTA=AAAA-MM-DD` se publica con fecha de fin y se retira sola al pasar; `SELECTO_OFERTA=false` la quita. El antiguo `SELECTO_OFERTA_ACTIVA` ya no se lee. Se anuncia solo en la ventana emergente de la portada |
 | `SELECTO_TEST_FISCAL` | Activa/desactiva el test de orden fiscal |
-| `SELECTO_CALCULADORA` | Activa la calculadora (**en producción, `false` hasta verificar los parámetros**) |
+| `SELECTO_CALCULADORA` | Activa la calculadora (apagada por defecto; actívala tras confirmar en el BOE los puntos de `docs/ACTUALIZACION-AUDITORIA.md`) |
 | `SELECTO_SUBVENCION` | Muestra u oculta la publicidad de la subvención (logotipos y texto en el pie de todas las páginas y el apartado 08 de la Política de privacidad). Por defecto `true` |
 | `SELECTO_CABECERA` | Estilo de la cabecera: `izquierda` (monograma a la izquierda y menú a la derecha; por defecto), `bloque` (monograma en un recuadro propio), `centrada` (monograma en el centro) o `clasica` (monograma con el menú pegado) |
 | _(sin variable)_ | La ventana emergente de la portada sale en cuanto se hace scroll, una vez por pestaña, y no a clientes con sesión. Para verla siempre al revisarla, abre `/?popup=1` |
@@ -230,7 +230,7 @@ El repositorio conserva su `docker-compose.yml` (PHP-FPM, Nginx, PostgreSQL, Red
 
 Resumen (detalle en [`docs/ACTUALIZACION-AUDITORIA.md`](docs/ACTUALIZACION-AUDITORIA.md)):
 
-* **Calculadora:** déjala apagada en producción hasta contrastar con el BOE/AEAT los parámetros marcados como pendientes en `config/calculadora.php` (tarifa plana, escala IRPF de Andalucía y mínimos personales; el tipo de cotización y los 15 tramos, confirmarlos también).
+* **Calculadora:** revisada el 05/12/2026 (se corrigieron la escala de Andalucía y la deducción del 7 % para elegir el tramo). Sigue apagada por defecto: antes de activarla (`SELECTO_CALCULADORA=true`) comprueba una vez en el BOE el tipo de cotización, la tabla de tramos y el art. 308 LGSS (ver la tabla de `docs/ACTUALIZACION-AUDITORIA.md`). Revisa `config/calculadora.php` cada enero y cuando se apruebe la rebaja del IRPF andaluz.
 * **Textos legales:** la política de privacidad y la de cookies se han redactado a partir de los datos del Aviso legal. Que las revise quien firma los textos legales (plazos de conservación, proveedores, etc.).
 * **Foto y titulación** de quien da la cara: añádelas solo si puedes acreditarlas.
 * **Tarifa especial para nuevos autónomos:** 200 € de pago único, activa por defecto (se retira con `SELECTO_OFERTA=false`). La auditoría recomienda que toda oferta tenga fecha de fin: cuando la conozcas, ponla en `SELECTO_OFERTA_HASTA`. No hay precio tachado ni «plazas limitadas».

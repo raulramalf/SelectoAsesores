@@ -1,7 +1,7 @@
 <script setup>
 // Calculadora orientativa: cuota de autónomo + IRPF + lo que te queda.
 // El resultado se ve SIN dejar datos. Solo se publica cuando SELECTO_CALCULADORA=true
-// (hasta verificar los parámetros con el BOE y la AEAT; ver config/calculadora.php).
+// (parámetros y su estado de verificación en config/calculadora.php).
 import axios from 'axios'
 import { Link } from '@inertiajs/vue3'
 import { computed, nextTick, reactive, ref } from 'vue'
@@ -21,7 +21,8 @@ const EXCLUSIONES = [
     { id: 'societario', texto: 'Soy autónomo societario o administrador de una sociedad' },
     { id: 'otros', texto: 'Tengo otros ingresos (nómina, alquileres, otras actividades)' },
     { id: 'modulos', texto: 'Tributo por módulos (estimación objetiva)' },
-    { id: 'familia', texto: 'Tengo hijos o personas a mi cargo, o una discapacidad reconocida' },
+    { id: 'familia', texto: 'Tengo hijos o personas a mi cargo, una discapacidad reconocida o más de 65 años' },
+    { id: 'residencia', texto: 'Mi residencia fiscal no está en Andalucía' },
 ]
 
 const exclusiones = ref([])
@@ -155,7 +156,7 @@ const resumen = computed(() => {
                                     placeholder="10000" :class="{ 'calc-money--error': errores.gastos }" :disabled="noEncaja" />
                                 <span class="calc-money__suffix">€ / año</span>
                             </div>
-                            <p class="calc-field__hint">Gastos de tu actividad que puedas justificar. Pon 0 si no tienes.</p>
+                            <p class="calc-field__hint">Gastos de tu actividad que puedas justificar, sin contar tu cuota de autónomo. Pon 0 si no tienes.</p>
                             <p v-if="errores.gastos" class="form-error">{{ errores.gastos }}</p>
                         </div>
 
@@ -195,8 +196,8 @@ const resumen = computed(() => {
                         <details class="calc-how">
                             <summary>¿Cómo lo calculamos?</summary>
                             <ol>
-                                <li>Rendimiento neto = ingresos − gastos. Dividido entre 12 fija tu tramo de cotización.</li>
-                                <li>Cuota mensual = base mínima del tramo × tipo de cotización (o la tarifa plana).</li>
+                                <li>Rendimiento neto = ingresos − gastos. Para fijar tu tramo de cotización se le descuenta el 7 % de gastos genéricos y se divide entre 12.</li>
+                                <li>Cuota mensual = base mínima del tramo × tipo de cotización (o la tarifa plana). Puedes cotizar por una base mayor.</li>
                                 <li>IRPF = escala estatal + escala de Andalucía sobre tu rendimiento neto menos las cuotas, descontando el mínimo personal.</li>
                                 <li>Te queda = rendimiento neto − cuotas − IRPF.</li>
                             </ol>
@@ -273,7 +274,7 @@ const resumen = computed(() => {
                                 <p><strong>Es una estimación orientativa.</strong> No incluye:</p>
                                 <ul>
                                     <li>Otros ingresos que tengas, ni tu situación personal o familiar.</li>
-                                    <li>Deducciones ni reducciones a las que puedas tener derecho.</li>
+                                    <li>Deducciones ni reducciones del IRPF a las que puedas tener derecho (por ejemplo, la de inicio de actividad o los gastos de difícil justificación). Por eso el IRPF real puede salir menor.</li>
                                     <li>La regularización anual de la cuota de autónomo según tus rendimientos reales.</li>
                                     <li>El IVA, que no afecta a lo que te queda pero sí a lo que presentas cada trimestre.</li>
                                 </ul>

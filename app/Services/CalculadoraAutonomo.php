@@ -8,7 +8,9 @@ namespace App\Services;
  * Alcance: autónomo persona física, estimación directa, residente en Andalucía.
  *
  * Cálculo (auditoría web, apartado «Calculadora fiscal»):
- *  1. Rendimiento neto anual = ingresos − gastos. El mensual (÷12) fija el tramo de cotización.
+ *  1. Rendimiento neto anual = ingresos − gastos (sin contar la cuota de autónomo). Para fijar el
+ *     tramo de cotización se le aplica la deducción del 7 % por gastos genéricos y se divide
+ *     entre 12 (art. 308 LGSS); el rendimiento neto que se muestra no lleva esa deducción.
  *  2. Cuota mensual = base mínima del tramo × tipo de cotización (o la tarifa plana).
  *  3. IRPF = escala estatal + escala de Andalucía sobre (rendimiento neto − cuotas anuales
  *     de Seguridad Social), menos la cuota correspondiente a los mínimos personales.
@@ -43,7 +45,11 @@ class CalculadoraAutonomo
         $netoAnual = $ingresos - $gastos;
         $netoMensual = $netoAnual / 12;
 
-        $tramo = $this->tramo($netoMensual);
+        // Rendimiento computable para cotizar: neto menos la deducción por gastos genéricos.
+        $deduccion = (float) ($this->parametros['deduccion_cotizacion'] ?? 0);
+        $computableMensual = $netoAnual * (1 - $deduccion) / 12;
+
+        $tramo = $this->tramo($computableMensual);
         $tipo = (float) $this->parametros['tipo_cotizacion'];
 
         $cuotaMensual = $tarifaPlana
@@ -67,6 +73,7 @@ class CalculadoraAutonomo
         return [
             'rendimiento_neto_anual'   => round($netoAnual, 2),
             'rendimiento_neto_mensual' => round($netoMensual, 2),
+            'rendimiento_cotizacion_mensual' => round($computableMensual, 2),
             'tramo' => [
                 'nombre'     => $tramo['nombre'],
                 'base_min'   => $tramo['base_min'],
