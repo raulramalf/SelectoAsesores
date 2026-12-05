@@ -198,6 +198,38 @@ El `.env` empieza con `SECURITY_HSTS_MAX_AGE=300` (5 minutos): si el HTTPS falla
 obligar a usarlo durante meses. Cuando lleves un par de días y todo vaya bien por `https://`, edita el `.env` del servidor y pon
 `SECURITY_HSTS_MAX_AGE=31536000`. No actives `SECURITY_HSTS_PRELOAD` sin leer [`SEGURIDAD-SERVIDOR.md`](SEGURIDAD-SERVIDOR.md).
 
+## Si ya hay una web publicada en `www` (el caso de Selecto Asesores)
+
+El panel de ficheros de Selecto Asesores muestra en la raíz `db`, `log`, `rewrite`, `stats` y `www`, y dentro de `www`:
+`public/`, `selectoasesores/`, `.htaccess`, `check.php`, `favicon.ico` y `favicon.png` (1,4 MB cada uno), `index.php`,
+`link.php`, `robots.txt` (24 B) y `web.config`. Es la web anterior. Dos consecuencias:
+
+- **La opción A es posible:** hay carpetas al lado de `www`, así que `laravel/` se crea en la raíz, a su lado
+  (**Confírmalo** creando la carpeta; si la raíz no te deja, usa la B).
+- **Hay que dejar `www` limpio:** el paquete sobrescribe unos ficheros y deja otros intactos.
+
+**Orden seguro** (la web antigua sigue funcionando hasta el paso 5):
+
+1. **Copia de todo:** descarga `www/` entero y exporta la base de datos antigua (phpMyAdmin → *Exportar*).
+2. **Base de datos nueva y vacía** (no reutilices la antigua: el importador se detiene si ya hay tablas). Importa
+   `esquema-mysql.sql` (paso 3 de esta guía). Los datos de la web antigua **no pasan solos** a la nueva: si tenía clientes,
+   citas o documentos reales que conservar, hay que migrarlos antes de publicar (dímelo y preparo el traspaso).
+3. Crea tu usuario administrador (paso 4) y rellena el `.env` (paso 5), con `npm run comprobar:dinahosting`.
+4. Sube **`laravel/`** a la raíz, al lado de `www`. Los visitantes no lo ven.
+5. Sube **el contenido de `www/`**. Aquí cambia la web: el nuevo `index.php` y `.htaccess` sustituyen a los antiguos.
+6. Haz las comprobaciones del paso 7.
+7. **Limpieza**, cuando la nueva funcione:
+
+| En `www` | Qué hacer |
+|---|---|
+| `.htaccess`, `index.php`, `favicon.ico`, `favicon.png` | Se sobrescriben (los favicon nuevos pesan 11–15 KB, no 1,4 MB) |
+| `robots.txt` | **Bórralo.** Un `robots.txt` físico gana al que genera la web (con el sitemap y las áreas privadas bloqueadas). Comprueba que `/robots.txt` muestra la línea `Sitemap:` |
+| `web.config` | Bórralo (es de IIS; el `.htaccess` ya lo bloquea) |
+| `check.php`, `link.php` | No son de este proyecto. Ábrelos para ver qué hacen y **bórralos**: un script suelto accesible por URL es un riesgo |
+| `public/`, `selectoasesores/` | La aplicación antigua (código, `.env` con sus contraseñas, registros). Guarda la copia del paso 1 y **bórralos**. Si dentro hay scripts sueltos de depuración (`debug.php`, `ejecutar.php`, `destructor.php`…), bórralos aunque aún no despliegues |
+
+Las carpetas `db`, `log`, `rewrite` y `stats` de la raíz son del hosting: no las toques (en `log` suelen estar los registros del servidor, útiles si hay un error 500).
+
 ## Qué hace cada pieza
 
 | Fichero | Para qué |
