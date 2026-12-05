@@ -15,7 +15,7 @@ import { formatearImporte, parseImporte, posicionCursor } from '@/lib/importe'
 
 const props = defineProps({
     ejercicio: { type: Number, required: true },
-    importeMaximo: { type: Number, default: 1_000_000_000 },
+    importeMaximo: { type: Number, default: 1_000_000_000_000_000 },
 })
 
 // Casos que esta calculadora NO recoge: si marcas alguno, no calculamos y te lo decimos.
@@ -71,6 +71,15 @@ function alEscribir(campo, evento) {
     const posicion = posicionCursor(texto, antes)
     input.setSelectionRange(posicion, posicion)
 }
+
+// Cifras de billones: se achica la letra del campo para que no se metan bajo «€ / año».
+const claseLargo = (texto) => (texto.length > 17 ? 'calc-money--muy-largo' : texto.length > 13 ? 'calc-money--largo' : '')
+
+// Lo mismo para el importe grande del resultado.
+const claseGrande = computed(() => {
+    const largo = resultado.value ? formatoEntero(resultado.value.te_queda_mensual).length : 0
+    return largo > 15 ? 'calc-result__big--muy-largo' : largo > 10 ? 'calc-result__big--largo' : ''
+})
 
 function alEmpezar() {
     if (empezado) return
@@ -180,7 +189,7 @@ const resumen = computed(() => {
                             <label class="calc-field__label" for="calc-ingresos">Ingresos anuales previstos *</label>
                             <div class="calc-money">
                                 <input id="calc-ingresos" :value="datos.ingresos" type="text" inputmode="decimal" autocomplete="off"
-                                    placeholder="40.000" @input="alEscribir('ingresos', $event)" :class="{ 'calc-money--error': errores.ingresos }" :disabled="noEncaja" />
+                                    placeholder="40.000" @input="alEscribir('ingresos', $event)" :class="[{ 'calc-money--error': errores.ingresos }, claseLargo(datos.ingresos)]" :disabled="noEncaja" />
                                 <span class="calc-money__suffix">€ / año</span>
                             </div>
                             <p class="calc-field__hint">Lo que facturas en el año, sin IVA.</p>
@@ -191,7 +200,7 @@ const resumen = computed(() => {
                             <label class="calc-field__label" for="calc-gastos">Gastos deducibles anuales *</label>
                             <div class="calc-money">
                                 <input id="calc-gastos" :value="datos.gastos" type="text" inputmode="decimal" autocomplete="off"
-                                    placeholder="10.000" @input="alEscribir('gastos', $event)" :class="{ 'calc-money--error': errores.gastos }" :disabled="noEncaja" />
+                                    placeholder="10.000" @input="alEscribir('gastos', $event)" :class="[{ 'calc-money--error': errores.gastos }, claseLargo(datos.gastos)]" :disabled="noEncaja" />
                                 <span class="calc-money__suffix">€ / año</span>
                             </div>
                             <p class="calc-field__hint">Gastos de tu actividad que puedas justificar, sin contar tu cuota de autónomo. Pon 0 si no tienes.</p>
@@ -261,7 +270,7 @@ const resumen = computed(() => {
                         <!-- Resultado -->
                         <div v-else class="calc-result">
                             <p class="calc-result__label">Te quedarían al mes (estimación)</p>
-                            <p class="calc-result__big">{{ formatoEntero(resultado.te_queda_mensual) }}</p>
+                            <p class="calc-result__big" :class="claseGrande">{{ formatoEntero(resultado.te_queda_mensual) }}</p>
                             <p class="calc-result__year">≈ {{ formatoEntero(resultado.te_queda_anual) }} al año</p>
 
                             <div v-if="reparto" class="calc-chart">

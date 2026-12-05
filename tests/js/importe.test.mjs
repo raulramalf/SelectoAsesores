@@ -50,6 +50,8 @@ test('los puntos de miles aparecen solos al escribir', () => {
         '123456': '123.456',
         '1234567': '1.234.567',
         '1000000000': '1.000.000.000',
+        '1000000000000': '1.000.000.000.000',
+        '123456789012345': '123.456.789.012.345',
         // Un punto escrito a mano se descarta y se vuelve a poner donde toca.
         '1.0000': '10.000',
         '40.000': '40.000',
@@ -72,19 +74,21 @@ test('ignora letras y símbolos', () => {
     assert.equal(formatearImporte('').texto, '')
 })
 
-test('no deja pasar de mil millones de euros', () => {
-    assert.equal(IMPORTE_MAXIMO, 1_000_000_000)
-    assert.equal(formatearImporte('1000000000').excede, false)
-    assert.equal(formatearImporte('1000000001').excede, true)
-    assert.equal(formatearImporte('99999999999').excede, true)
-    assert.equal(formatearImporte('1000000000,5').excede, true)
+test('no deja pasar de mil billones de euros (10^15)', () => {
+    assert.equal(IMPORTE_MAXIMO, 1_000_000_000_000_000)
+    assert.equal(formatearImporte('1000000000000').excede, false) // 1 billón (1 «trillion» inglés)
+    assert.equal(formatearImporte('999999999999999').excede, false)
+    assert.equal(formatearImporte('1000000000000000').excede, false)
+    assert.equal(formatearImporte('1000000000000001').excede, true)
+    assert.equal(formatearImporte('99999999999999999999').excede, true)
+    assert.equal(formatearImporte('1000000000000000,5').excede, true)
     // El máximo se puede cambiar (viene de config/calculadora.php).
     assert.equal(formatearImporte('2000', 1500).excede, true)
     assert.equal(formatearImporte('1500', 1500).excede, false)
 })
 
 test('lo que se muestra al escribir se lee igual que lo escrito', () => {
-    for (const numero of ['1', '999', '1000', '40000', '123456', '1000000000']) {
+    for (const numero of ['1', '999', '1000', '40000', '123456', '1000000000', '1000000000000000']) {
         assert.equal(parseImporte(formatearImporte(numero).texto), Number(numero), numero)
     }
     assert.equal(parseImporte(formatearImporte('40000,5').texto), 40000.5)

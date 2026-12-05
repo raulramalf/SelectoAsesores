@@ -116,24 +116,27 @@ it('valida los campos de la calculadora', function () {
     $this->postJson('/calculadora-autonomos/calcular', [])->assertStatus(422)->assertJsonValidationErrors(['ingresos', 'gastos']);
 });
 
-it('no admite importes por encima de mil millones de euros y lo dice sin rodeos', function () {
+it('no admite importes por encima de mil billones de euros y lo dice sin rodeos', function () {
     config(['selecto.funciones.calculadora' => true]);
 
-    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 40000, 'gastos' => 1000000001])
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 40000, 'gastos' => 1000000000000001])
         ->assertStatus(422)
-        ->assertJsonPath('errors.gastos.0', 'Los gastos no pueden superar los 1.000.000.000 €.');
+        ->assertJsonPath('errors.gastos.0', 'Los gastos no pueden superar los 1.000.000.000.000.000 €.');
 
-    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 1000000001, 'gastos' => 0])
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 1000000000000001, 'gastos' => 0])
         ->assertStatus(422)
-        ->assertJsonPath('errors.ingresos.0', 'Los ingresos no pueden superar los 1.000.000.000 €.');
+        ->assertJsonPath('errors.ingresos.0', 'Los ingresos no pueden superar los 1.000.000.000.000.000 €.');
 
     $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => -1, 'gastos' => 0])
         ->assertStatus(422)
         ->assertJsonPath('errors.ingresos.0', 'Los ingresos no pueden ser negativos.');
 
-    // El límite es inclusivo: mil millones se calcula (y lo que antes se rechazaba, 5.000.001 €, también).
-    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 1000000000, 'gastos' => 1000000000])->assertOk();
+    // El límite es inclusivo, y las cifras de millones, billones y trillones se calculan.
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 1000000000000000, 'gastos' => 1000000000000000])->assertOk();
     $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 40000, 'gastos' => 5000001])->assertOk();
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 3000000000000, 'gastos' => 0])
+        ->assertOk()
+        ->assertJsonPath('rendimiento_neto_anual', 3000000000000);
 });
 
 it('pasa a la calculadora el importe máximo de la configuración', function () {
@@ -141,7 +144,7 @@ it('pasa a la calculadora el importe máximo de la configuración', function () 
 
     $this->get('/calculadora-autonomos')->assertInertia(fn (Assert $page) => $page
         ->component('Public/Recursos/Calculadora')
-        ->where('importeMaximo', 1000000000));
+        ->where('importeMaximo', 1000000000000000));
 });
 
 it('enlaza por defecto al LinkedIn y al Instagram de la empresa y los declara en los datos estructurados', function () {

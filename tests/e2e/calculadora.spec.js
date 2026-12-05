@@ -59,15 +59,30 @@ test.describe('calculadora de autónomo: importes a la española', () => {
         await expect(campo).toHaveValue('12.390.456')
     })
 
-    test('no deja pasar de mil millones de euros', async ({ page }) => {
+    test('admite billones y trillones, y no deja pasar de mil billones de euros', async ({ page }) => {
         const campo = page.locator('#calc-gastos')
         await campo.click()
-        await page.keyboard.type('1000000000')
-        await expect(campo).toHaveValue('1.000.000.000')
+        await page.keyboard.type('3000000000000')
+        await expect(campo).toHaveValue('3.000.000.000.000')
+        await campo.fill('')
+        await page.keyboard.type('1000000000000000')
+        await expect(campo).toHaveValue('1.000.000.000.000.000')
         await page.keyboard.type('0')
-        await expect(campo).toHaveValue('1.000.000.000')
+        await expect(campo).toHaveValue('1.000.000.000.000.000')
         await page.keyboard.type('9')
-        await expect(campo).toHaveValue('1.000.000.000')
+        await expect(campo).toHaveValue('1.000.000.000.000.000')
+    })
+
+    test('con cifras enormes todo cabe en pantalla, también en un móvil estrecho', async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 700 })
+        await page.click('#calc-ingresos')
+        await page.keyboard.type('1000000000000000')
+        await page.click('#calc-gastos')
+        await page.keyboard.type('123456789012345')
+        await page.click('button.calc-submit')
+        await expect(page.locator('.calc-result__big')).toBeVisible()
+        const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(sobra).toBeLessThanOrEqual(0)
     })
 
     test('un campo vacío pide el dato con el mensaje de siempre', async ({ page }) => {

@@ -45,7 +45,7 @@ export function parseImporte(texto) {
 // ---------------------------------------------------------------------------------------------
 
 /** Importe máximo que admite el campo (se pasa desde config/calculadora.php). */
-export const IMPORTE_MAXIMO = 1_000_000_000
+export const IMPORTE_MAXIMO = 1_000_000_000_000_000
 
 /**
  * Deja el texto como lo escribiría una persona en España: solo cifras, puntos de miles puestos

@@ -20,9 +20,11 @@ return [
 
     'ejercicio' => 2026,
 
-    // Importe máximo que admiten los campos de ingresos y gastos (1.000.000.000 €): por encima
-    // de eso la cifra sería irreal para un autónomo. El campo no deja escribir más.
-    'importe_maximo' => 1000000000,
+    // Importe máximo que admiten los campos de ingresos y gastos: 1.000.000.000.000.000 € (mil
+    // billones; 999 «trillions» en inglés). Es lo más alto que se puede calcular sin perder
+    // exactitud con números normales (el límite técnico está en unos 9 × 10^15). El campo no
+    // deja escribir más.
+    'importe_maximo' => 1000000000000000,
 
     // Tipo de cotización RETA 2026: 31,50 % (28,30 comunes + 1,30 profesionales
     // + 0,90 cese + 0,10 formación + 0,90 MEI).
