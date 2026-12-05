@@ -11,9 +11,10 @@
 | Revisada el 05/12/2026 contra fuentes públicas (ver 'parametros', con el estado
 | y la fuente de cada cifra). Desde el entorno de desarrollo no se pudo abrir el BOE
 | ni la sede de la AEAT, así que las cifras se contrastaron con ≥ 2 fuentes y con las
-| páginas de la AEAT que aparecen en búsqueda. Antes de publicar (SELECTO_CALCULADORA=true)
-| conviene abrir el BOE una vez y comprobar los tres puntos marcados «Confirmar en el BOE».
-| Las cifras cambian cada enero: revisa este archivo al empezar cada ejercicio.
+| páginas de la AEAT que aparecen en búsqueda. Está publicada (SELECTO_CALCULADORA=true en el
+| paquete de Dinahosting); conviene abrir el BOE y comprobar los puntos marcados «Confirmar en
+| el BOE». Las cifras cambian cada enero: a partir del 1 de enero del año siguiente al
+| 'ejercicio', la página avisa de que los importes están sin actualizar. Revisa este archivo.
 */
 
 return [

@@ -54,6 +54,8 @@ class PublicController extends Controller
         return Inertia::render('Public/Recursos/Calculadora', [
             'ejercicio' => config('calculadora.ejercicio'),
             'importeMaximo' => config('calculadora.importe_maximo'),
+            // true a partir del 1 de enero siguiente al ejercicio de los parámetros: la página lo avisa.
+            'desactualizada' => now()->year > (int) config('calculadora.ejercicio'),
         ]);
     }
 

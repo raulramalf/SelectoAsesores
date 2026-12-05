@@ -139,6 +139,16 @@ it('no admite importes por encima de mil billones de euros y lo dice sin rodeos'
         ->assertJsonPath('rendimiento_neto_anual', 3000000000000);
 });
 
+it('avisa en la calculadora de que los importes no están actualizados cuando empieza un año nuevo', function () {
+    config(['selecto.funciones.calculadora' => true, 'calculadora.ejercicio' => 2026]);
+
+    $this->travelTo(now()->setDate(2026, 12, 31));
+    $this->get('/calculadora-autonomos')->assertInertia(fn (Assert $page) => $page->where('desactualizada', false));
+
+    $this->travelTo(now()->setDate(2027, 1, 1));
+    $this->get('/calculadora-autonomos')->assertInertia(fn (Assert $page) => $page->where('desactualizada', true));
+});
+
 it('pasa a la calculadora el importe máximo de la configuración', function () {
     config(['selecto.funciones.calculadora' => true]);
 

@@ -16,6 +16,7 @@ import { formatearImporte, parseImporte, posicionCursor } from '@/lib/importe'
 const props = defineProps({
     ejercicio: { type: Number, required: true },
     importeMaximo: { type: Number, default: 1_000_000_000_000_000 },
+    desactualizada: { type: Boolean, default: false },
 })
 
 // Casos que esta calculadora NO recoge: si marcas alguno, no calculamos y te lo decimos.
@@ -325,6 +326,9 @@ const resumen = computed(() => {
                                     <li>La regularización anual de la cuota de autónomo según tus rendimientos reales.</li>
                                     <li>El IVA, que no afecta a lo que te queda pero sí a lo que presentas cada trimestre.</li>
                                 </ul>
+                                <p v-if="desactualizada" class="calc-disclaimer__aviso">
+                                    <strong>Importes de {{ ejercicio }}.</strong> Todavía no hemos actualizado los de este año, así que la cuota y el IRPF pueden variar. Escríbenos y lo calculamos con los importes vigentes.
+                                </p>
                                 <p>Los importes parten de la normativa vigente en {{ ejercicio }} y pueden cambiar. No sustituye el asesoramiento de un profesional.</p>
                             </div>
 

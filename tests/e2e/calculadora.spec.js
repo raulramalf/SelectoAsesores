@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-// La calculadora está apagada por defecto en producción (SELECTO_CALCULADORA=false): si está apagada, se omite.
+// Si la calculadora está apagada en este entorno (SELECTO_CALCULADORA=false), estas pruebas se omiten.
 test.describe('calculadora de autónomo: importes a la española', () => {
     test.beforeEach(async ({ page, request }) => {
         const respuesta = await request.get('/calculadora-autonomos')

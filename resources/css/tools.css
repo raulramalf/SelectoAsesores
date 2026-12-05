@@ -194,6 +194,7 @@
 .calc-badge { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; background: var(--gold-bg); color: var(--gold); border: 1px solid var(--gold-dim); border-radius: 100px; padding: 3px 10px; }
 
 .calc-disclaimer { font-size: 12px; line-height: 1.7; color: var(--text-light); background: rgba(226,203,174,.06); border-radius: 4px; padding: 16px 18px; }
+.calc-disclaimer__aviso { border-left: 2px solid var(--gold); padding-left: 12px; margin: 10px 0; color: #e6dccb; }
 .calc-disclaimer ul { margin: 8px 0 8px 18px; padding: 0; list-style: disc; }
 .calc-disclaimer li { display: list-item; margin: 0 0 4px; }
 
