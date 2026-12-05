@@ -84,10 +84,10 @@ return [
     ],
 
     /*
-    | Punto de Atención al Emprendedor (PAE). El pie lo indica con una etiqueta de texto y, en cuanto exista el
-    | fichero public/images/financiacion/pae.(svg|png|webp|jpg) con el logotipo oficial que entrega el
-    | Ministerio al acreditar el punto, lo sustituye por el logotipo. Solo si estás dado de alta como PAE:
-    | si no, es publicidad engañosa. SELECTO_PAE=false lo oculta todo.
+    | Punto de Atención al Emprendedor (PAE). El pie muestra los logotipos de public/images/financiacion/pae.png
+    | (Ministerio de Industria y Turismo + Red PAE, facilitados por el titular). Si se borra ese fichero (o se
+    | cambia por .svg/.webp/.jpg) se usa el que haya, y sin ninguno sale una etiqueta de texto. Solo si estás
+    | dado de alta como PAE: si no, es publicidad engañosa. SELECTO_PAE=false lo oculta todo.
     */
     'pae' => [
         'activo' => (bool) env('SELECTO_PAE', true),

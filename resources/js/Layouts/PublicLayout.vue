@@ -223,7 +223,7 @@ onUnmounted(() => {
                         <FinanciacionLogos v-if="funciones.subvencion" />
                         <div v-if="pae?.logo" class="sx-fondos sx-fondos--pae">
                             <img :src="pae.logo.src" :width="pae.logo.width ?? undefined" :height="pae.logo.height ?? undefined" loading="lazy"
-                                alt="Punto de Atención al Emprendedor (PAE)" />
+                                alt="Red PAE, Puntos de Atención al Emprendimiento. Gobierno de España, Ministerio de Industria y Turismo, Secretaría de Estado de Industria" />
                         </div>
                     </div>
                     <p v-if="funciones.subvencion">

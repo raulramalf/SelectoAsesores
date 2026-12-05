@@ -172,7 +172,12 @@ it('anuncia el seguro de responsabilidad civil sin inventar aseguradora ni cober
 
 it('muestra el logotipo del PAE solo cuando existe el fichero oficial y todo el sello se puede ocultar', function () {
     $ruta = public_path('images/financiacion/pae.png');
-    @unlink($ruta);
+    $copia = $ruta.'.test-bak';
+
+    // El fichero oficial ya está en el proyecto: se aparta mientras dura la prueba y se devuelve siempre
+    if (is_file($ruta)) {
+        rename($ruta, $copia);
+    }
 
     try {
         // Sin fichero oficial el pie muestra la etiqueta de texto (nunca un logotipo inventado)
@@ -190,7 +195,21 @@ it('muestra el logotipo del PAE solo cuando existe el fichero oficial y todo el 
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae', null));
     } finally {
         @unlink($ruta);
+        if (is_file($copia)) {
+            rename($copia, $ruta);
+        }
     }
+});
+
+it('el logotipo oficial de la Red PAE está en el proyecto y se publica en el pie', function () {
+    $ruta = public_path('images/financiacion/pae.png');
+
+    expect(is_file($ruta))->toBeTrue()->and(filesize($ruta))->toBeLessThan(60_000);
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('selecto.pae.logo.src', '/images/financiacion/pae.png')
+        ->where('selecto.pae.logo.width', 424)
+        ->where('selecto.pae.logo.height', 73));
 });
 
 it('la financiación pública vive en la política de privacidad y ya no en Nosotros', function () {
