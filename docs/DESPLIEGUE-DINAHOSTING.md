@@ -177,6 +177,7 @@ npm run comprobar:dinahosting
 ```
 
 Revisa el paquete **sin modificar nada** y avisa si queda algo de tu entorno de pruebas: `APP_URL` con `localhost`,
+una dirección absoluta grabada en `www/build` (por un `ASSET_URL` del `.env` local), un `ASSET_URL` en el `.env` del paquete,
 `APP_DEBUG=true`, `APP_ENV=local`, SQLite en vez de MySQL/PostgreSQL, algún `RELLENAR` sin sustituir, un servidor de correo de
 pruebas, el fichero `www/hot` del servidor de desarrollo, una base de datos `.sqlite`, o documentos, avatares y registros
 locales dentro de `storage/`. Si hay algún problema, termina con error y te dice qué corregir; si todo está bien, muestra
@@ -230,6 +231,7 @@ Errores típicos:
 | 🐘 `could not find driver` (en el registro) | El PHP del hosting no tiene la extensión `pdo_pgsql` | Pide a Dinahosting que la active, o usa una base de datos MySQL con el paquete normal |
 | 🐘 `relation "users" does not exist` | Falta importar `esquema-postgres.sql`, o se importó en otro esquema/base de datos | Repite el paso 3 con la base de datos correcta seleccionada |
 | Las imágenes y el CSS no cargan, la web sale sin estilo | `www/build/` sin subir, o el dominio no es `https://` | Sube `www/build/` completo |
+| Página en blanco y, en la consola del navegador (F12), cientos de «violates the following Content Security Policy directive» con direcciones tipo `https://selectoasesores.es/public/build/…` | El `.env` **local** del proyecto (el de la raíz, el de trabajar en tu PC) tenía un `ASSET_URL` copiado del servidor de la web anterior, y al compilar quedó grabado dentro de los ficheros de `www/build` | Borra o vacía `ASSET_URL` en ese `.env` local, `git pull`, vuelve a generar el paquete (desde esta versión el empaquetador compila siempre con `ASSET_URL` vacío y `comprobar:dinahosting` lo detecta), **borra `www/build` del servidor** y sube el `www/build` nuevo. No subas el `.env` del paquete nuevo |
 | Error 419 al enviar formularios | Cookies: el sitio se abrió por `http://` | Entra siempre por `https://www.` |
 
 ## 8. Subir HSTS a un año

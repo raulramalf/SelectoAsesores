@@ -133,6 +133,19 @@ function comprobarPaquete() {
     existsSync(join(WWW, 'index.php')) ? bien('www/index.php') : mal('Falta www/index.php')
     existsSync(join(WWW, '.htaccess')) ? bien('www/.htaccess (redirecciones y bloqueos)') : mal('Falta www/.htaccess: sin él no funcionan las subpáginas ni la seguridad')
     existsSync(join(WWW, 'build', 'manifest.json')) ? bien('www/build (parte visual compilada)') : mal('Falta www/build/manifest.json: la web saldría sin estilo')
+    // La parte visual no debe llevar grabada ninguna dirección absoluta (ASSET_URL del .env local al compilar)
+    const assets = join(WWW, 'build', 'assets')
+    const absolutas = new Set()
+    if (existsSync(assets)) {
+        for (const nombre of readdirSync(assets)) {
+            if (!/\.(js|css)$/i.test(nombre)) continue
+            for (const m of readFileSync(join(assets, nombre), 'utf8').matchAll(/https?:\/\/[^"'\s)]*?\/build\//g)) absolutas.add(m[0])
+        }
+    }
+    absolutas.size
+        ? mal(`www/build trae grabada la dirección ${[...absolutas][0]} (la de un ASSET_URL de tu .env LOCAL al compilar): la web cargaría estilos y fuentes de ahí y saldría en blanco. Borra ASSET_URL del .env de la raíz del proyecto y vuelve a generar el paquete`)
+        : bien('www/build sin direcciones absolutas grabadas')
+    valor('ASSET_URL') ? mal(`ASSET_URL del .env del paquete debe estar vacío (es «${valor('ASSET_URL')}»): la web pediría sus ficheros a esa dirección`) : bien('Sin ASSET_URL en el .env')
     existsSync(join(WWW, 'hot')) ? mal('Existe www/hot: es del servidor de desarrollo y rompería la web. Bórralo') : bien('Sin fichero «hot» de desarrollo')
     existsSync(join(app, 'vendor', 'autoload.php')) ? bien('vendor/ instalado') : mal('Falta vendor/autoload.php')
 
@@ -200,7 +213,10 @@ if (sinFrontend) {
 } else {
     titulo('Compilando la parte visual (npm run build)')
     if (!existsSync(join(RAIZ, 'node_modules'))) ejecutar('npm', ['ci'])
-    ejecutar('npm', ['run', 'build'])
+    // Si el .env local de desarrollo trae un ASSET_URL (por ejemplo copiado del servidor de una web anterior),
+    // Vite lo graba dentro de los ficheros compilados y la web cargaría estilos, fuentes y scripts desde
+    // esa dirección ajena. Aquí se fuerza vacío: en producción los ficheros se piden a la propia web.
+    ejecutar('npm', ['run', 'build'], { env: { ...process.env, ASSET_URL: '' } })
 }
 if (!existsSync(join(RAIZ, 'public', 'build', 'manifest.json'))) fallar('Falta public/build/manifest.json: la compilación no ha generado nada.')
 
