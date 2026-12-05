@@ -105,4 +105,6 @@ vacía, repetida, con formato incorrecto como `UA-…`, `GTM-…`, comillas o es
 PHP de esta versión están en su sitio, si existe `bootstrap/cache/config.php` (que ignoraría el `.env`), el estado de OPcache (que vacía en
 el momento) y el valor que ve Laravel al arrancar. Si la línea no aparece, enseña cuándo se guardó el `.env` por última vez, los
 *nombres* (nunca los valores) de sus últimas variables, si hay una línea parecida (nombre mal escrito o pegada detrás de otra sin salto de
-línea) y si otro fichero `.env*` cercano contiene la variable (señal de que se editó el equivocado). Acaba con una **conclusión** de una frase. No escribe nada en la web ni en la base de datos.
+línea) y si otro fichero `.env*` cercano contiene la variable (señal de que se editó el equivocado).
+Finalmente mira la carpeta `build` que hay junto al script (la parte visual): si trae el código y los estilos del banner, el nombre del
+fichero principal (`app-XXXX.js`, que debe coincidir con el del código fuente de la página) y si está completa o mezcla versiones. Acaba con una **conclusión** de una frase. No escribe nada en la web ni en la base de datos.

@@ -215,13 +215,76 @@ if ($base !== '') {
     }
 }
 
+// --- 7. Parte visual compilada (www/build): ¿trae el banner de cookies? ---------------------
+$p();
+$p('7) Parte visual compilada (carpeta build junto a esta)');
+$buildBanner = null; // true = el código compilado trae el banner · false = es de la versión vieja · null = no se pudo mirar
+$carpetaBuild = __DIR__.'/build';
+$manifest = null;
+foreach ([$carpetaBuild.'/manifest.json', $carpetaBuild.'/.vite/manifest.json'] as $mf) {
+    if (is_file($mf)) {
+        $manifest = $mf;
+        break;
+    }
+}
+if ($manifest === null) {
+    $p('   NO encuentro build/manifest.json junto a esta carpeta: falta subir la carpeta «build» del paquete nuevo.');
+} else {
+    $p('   manifest.json · '.number_format((int) filesize($manifest), 0, ',', '.').' bytes · modificado '.date('Y-m-d H:i', (int) filemtime($manifest)));
+    $datos = json_decode((string) file_get_contents($manifest), true);
+    $entrada = is_array($datos) ? ($datos['resources/js/app.js'] ?? null) : null;
+    if (! is_array($entrada) || ! isset($entrada['file'])) {
+        $p('   El manifest no tiene la entrada resources/js/app.js: la carpeta build está incompleta o dañada.');
+    } else {
+        $rutaApp = $carpetaBuild.'/'.$entrada['file'];
+        $p('   Fichero principal que carga la web: '.$entrada['file'].(is_file($rutaApp)
+            ? ' · '.number_format((int) filesize($rutaApp), 0, ',', '.').' bytes · modificado '.date('Y-m-d H:i', (int) filemtime($rutaApp))
+            : ' · ¡NO EXISTE en el servidor! (subida a medias)'));
+    }
+    $js = glob($carpetaBuild.'/assets/*.js') ?: [];
+    $css = glob($carpetaBuild.'/assets/*.css') ?: [];
+    $conBanner = [];
+    $conGoogle = [];
+    foreach ($js as $fichero) {
+        $t = (string) file_get_contents($fichero);
+        if (str_contains($t, 'sx_cookies')) {
+            $conBanner[] = basename($fichero);
+        }
+        if (str_contains($t, 'googletagmanager.com/gtag/js')) {
+            $conGoogle[] = basename($fichero);
+        }
+    }
+    $estilo = false;
+    foreach ($css as $fichero) {
+        if (str_contains((string) file_get_contents($fichero), 'sx-cookies')) {
+            $estilo = true;
+            break;
+        }
+    }
+    $p('   Ficheros .js en build/assets: '.count($js).' · .css: '.count($css));
+    $p('   Código del banner (sx_cookies) en: '.($conBanner === [] ? 'NINGÚN fichero → es la versión VIEJA' : implode(', ', $conBanner)));
+    $p('   Carga de Google (gtag) en: '.($conGoogle === [] ? 'NINGÚN fichero' : implode(', ', $conGoogle)));
+    $p('   Estilos del banner (sx-cookies) en los .css: '.($estilo ? 'SÍ' : 'NO'));
+    $buildBanner = $conBanner !== [] && $conGoogle !== [] && $estilo;
+    $viejos = array_filter($js, fn ($f) => filemtime($f) < filemtime($manifest) - 3600);
+    if ($viejos !== []) {
+        $p('   Aviso: '.count($viejos).' ficheros .js son más antiguos que el manifest en más de 1 hora: se mezclan versiones. Borra la carpeta build entera y sube la nueva.');
+    }
+}
+
 // --- Conclusión ----------------------------------------------------------------------------
 $p();
 $p(str_repeat('=', 64));
-if ($idWeb !== null) {
-    $p('CONCLUSIÓN: el servidor SÍ lee tu ID. Si el banner no sale, el problema es la parte visual:');
-    $p('  · borra /www/build, sube de nuevo la carpeta build del paquete nuevo, y');
-    $p('  · prueba en una ventana de incógnito con Ctrl+F5.');
+if ($idWeb !== null && $buildBanner === true) {
+    $p('CONCLUSIÓN: el servidor lee tu ID y la parte visual (build) trae el banner. Todo está en su sitio:');
+    $p('  · abre la web en una ventana de incógnito y pulsa Ctrl+F5 (el navegador puede guardar la versión vieja);');
+    $p('  · si aun así no sale, mira en F12 → Consola si hay algún error en rojo y envíalo.');
+} elseif ($idWeb !== null && $buildBanner === false) {
+    $p('CONCLUSIÓN: el servidor lee tu ID, pero la carpeta «build» del servidor es de la versión VIEJA o está subida a medias (sin el banner completo).');
+    $p('  · en tu PC: git pull y npm run empaquetar:dinahosting:postgres (o la variante que uses);');
+    $p('  · en FileZilla: borra la carpeta /selectoasesores/www/build y sube la carpeta build nueva del paquete.');
+} elseif ($idWeb !== null) {
+    $p('CONCLUSIÓN: el servidor lee tu ID, pero no encuentro la carpeta «build» junto a esta: sube la del paquete nuevo a www/.');
 } elseif ($definida) {
     $p('CONCLUSIÓN: el servidor define la variable por su cuenta y tapa al .env. Hay que quitarla de ahí');
     $p('  (panel de Dinahosting, variables de entorno) o poner en ella el ID correcto.');
