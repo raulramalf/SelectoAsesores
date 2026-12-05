@@ -176,7 +176,7 @@ onUnmounted(() => {
                         <Link :href="route('home')" aria-label="Selecto Asesores, inicio">
                             <img src="/images/logo.png" alt="Selecto Asesores" width="420" height="441" loading="lazy" />
                         </Link>
-                        <p>Asesoría fiscal y contable para autónomos y pequeños negocios. Cercana en Sevilla y el Aljarafe, online en toda España.</p>
+                        <p>Asesoría fiscal y contable para autónomos y pequeños negocios.</p>
                     </div>
 
                     <div>

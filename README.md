@@ -236,6 +236,7 @@ Resumen (detalle en [`docs/ACTUALIZACION-AUDITORIA.md`](docs/ACTUALIZACION-AUDIT
 * **Precios de empresas (200 €) y particulares (30 €):** se han mantenido los que ya figuraban en la web. Confírmalos.
 * **Redes sociales:** no se enseñan hasta que haya una URL real.
 * **Analítica:** elige Plausible o Umami (sin cookies, no requiere banner) y rellena `ANALITICA_*`.
+* **Legal, RGPD y fiscal (revisión de diciembre de 2026):** hallazgos con su norma y evidencia, lo que ya está bien, lo que falta fuera de la web y el orden recomendado en [`docs/AUDITORIA-LEGAL.md`](docs/AUDITORIA-LEGAL.md). Las que más cuentan: domicilio completo en el Aviso legal, IVA de la tarifa especial, si el registro de clientes sigue abierto y si eres sujeto obligado en prevención del blanqueo.
 * **Seguridad y accesibilidad (auditoría de diciembre de 2026):** hallazgos, lista de despliegue, decisiones pendientes y lo que queda **a verificar** en el servidor en [`docs/AUDITORIA-SEGURIDAD.md`](docs/AUDITORIA-SEGURIDAD.md). Las que más cuentan: registro abierto de clientes (¿lo quieres?), domicilio completo en el Aviso legal, códigos de recuperación del 2FA (no existen) y copias de seguridad.
 
 ---

@@ -203,6 +203,7 @@ obligar a usarlo durante meses. Cuando lleves un par de días y todo vaya bien p
 | `public/.htaccess` | Dominio único con `www`, HTTPS, ficheros ocultos bloqueados, caché de `build/`, compresión |
 | `database/dinahosting/esquema-mysql.sql` | Esquema para importar en phpMyAdmin (un test avisa si se queda desfasado) |
 | `scripts/dinahosting/generar-esquema-sql.sh` | Regenera ese esquema cuando se añade una migración (necesita MySQL/MariaDB local) |
+| `php artisan solicitudes:purgar` | Borra las solicitudes sin contratar con más de 12 meses (por defecto solo las cuenta; `--borrar` las elimina) |
 | `php artisan usuario:crear` | Crea tu cuenta sin pasar por el seeder de pruebas (con `--sql`, genera el INSERT para phpMyAdmin) |
 | `FILESYSTEM_PUBLIC_ROOT` | Hace que los avatares se guarden dentro de `www/storage`, porque por FTP no se pueden crear enlaces simbólicos |
 
@@ -226,7 +227,11 @@ Dinahosting hace sus propias copias, pero **no dependas de ellas**. Guarda de ve
 
 ## Qué no hace falta
 
-- **Tareas programadas (cron):** el proyecto no tiene ninguna.
+- **Tareas programadas (cron):** la web funciona sin ellas. Solo hay una tarea de mantenimiento, el borrado mensual de
+  solicitudes sin contratar con más de 12 meses (plazo que promete la política de privacidad). Si tu plan permite
+  tareas programadas, crea una que ejecute cada minuto `php /ruta/a/laravel/artisan schedule:run`; si no, lanza tú
+  una vez al mes `php artisan solicitudes:purgar --borrar` (sin `--borrar` solo cuenta lo que borraría). Nunca toca
+  cuentas, documentos ni citas de clientes.
 - **Colas:** van en modo `sync`.
 - **`php artisan storage:link`:** sustituido por `FILESYSTEM_PUBLIC_ROOT`.
 - **`config:cache` y `route:cache`:** opcionales y solo con SSH; la web va bien sin ellos.

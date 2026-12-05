@@ -560,7 +560,9 @@ html { scroll-behavior: smooth; }
 .sx-footer__text { font-size: 14.5px; line-height: 1.6; color: #a9b6c9; }
 .sx-footer__bottom {
     margin-top: clamp(44px, 5vw, 72px);
-    padding: 26px 0 30px;
+    /* Margen inferior extra: el botón flotante de WhatsApp (54 px + 22 px de separación) queda en este espacio
+       vacío al llegar al final de la página y no tapa ni se pega a ningún enlace del pie. */
+    padding: 26px 0 96px;
     border-top: 1px solid rgba(255, 255, 255, .1);
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 32px;
     font-size: 13px; color: #8f9db3;

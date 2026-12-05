@@ -40,7 +40,6 @@ const proceso = [
                 </div>
                 <div>
                     <dl class="sx-facts-list">
-                        <div><dt>Zona</dt><dd>Sevilla, el Aljarafe y online en toda España</dd></div>
                         <div><dt>Teléfono</dt><dd><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></dd></div>
                         <div><dt>Email</dt><dd><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></dd></div>
                         <div><dt>Horario</dt><dd>{{ contacto.horario }}</dd></div>
