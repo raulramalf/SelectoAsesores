@@ -85,7 +85,8 @@ if ($base !== '' && is_file($base.'/.env')) {
         $p('   ⚠ El .env empieza con una marca invisible (BOM): ábrelo con un editor que guarde en UTF-8 sin BOM.');
     }
     $encontradas = 0;
-    foreach (preg_split('/\r\n|\n|\r/', $crudo) as $n => $linea) {
+    $lineas = preg_split('/\r\n|\n|\r/', $crudo);
+    foreach ($lineas as $n => $linea) {
         if (! preg_match('/^\s*(#\s*)?GOOGLE_ANALYTICS_ID\s*=(.*)$/', $linea, $m)) {
             continue;
         }
@@ -121,11 +122,46 @@ if ($base !== '' && is_file($base.'/.env')) {
     }
     if ($encontradas === 0) {
         $p('   NO HAY ninguna línea GOOGLE_ANALYTICS_ID en el .env (¿está guardado el cambio en ESTE .env, el de la carpeta laravel?).');
+        // Líneas parecidas: nombre mal escrito, o pegada detrás de otra línea sin salto de línea.
+        foreach ($lineas as $n => $linea) {
+            if (preg_match('/[A-Za-z_]*analytic[A-Za-z_]*/i', $linea, $mm, PREG_OFFSET_CAPTURE)) {
+                $p(sprintf('   Parecida en la línea %d: nombre escrito «%s»%s', $n + 1, $mm[0][0],
+                    $mm[0][1] > 0 ? ' · hay texto DELANTE en la misma línea (falta un salto de línea antes de ella)' : ' · no se llama exactamente GOOGLE_ANALYTICS_ID'));
+            }
+        }
     } elseif ($encontradas > 1) {
         $p('   ⚠ Hay '.$encontradas.' líneas: si se repite, gana la ÚLTIMA activa. Deja solo una.');
     }
+    // Estado del fichero y nombres (sin valores) de sus últimas variables: ¿se subió el cambio?
+    $nombres = [];
+    foreach ($lineas as $n => $linea) {
+        if (preg_match('/^\s*(#\s*)?([A-Za-z_][A-Za-z0-9_.]*)\s*=/', $linea, $mm)) {
+            $nombres[] = ($n + 1).': '.($mm[1] !== '' ? '#' : '').$mm[2];
+        }
+    }
+    $p(sprintf('   Fichero .env: %d bytes · %d líneas · guardado por última vez el %s', strlen($crudo), count($lineas), date('Y-m-d H:i:s', (int) filemtime($base.'/.env'))));
+    $p('   Últimas variables (solo nombres): '.implode(' | ', array_slice($nombres, -6)));
+    $p('   Última línea del fichero '.(preg_match('/[\r\n]$/', $crudo) ? 'termina' : 'NO termina').' con salto de línea.');
 } elseif ($base !== '') {
     $p('   NO existe el fichero .env en la carpeta de la aplicación.');
+}
+// ¿Hay otros ficheros .env* cerca con esa variable? (por si se editó otro, no el que lee la web)
+if ($base !== '') {
+    $otros = [];
+    $sitios = array_unique(array_filter([$base, dirname($base), __DIR__, $base.'/public']));
+    foreach ($sitios as $dir) {
+        foreach (glob($dir.'/.env*') ?: [] as $fichero) {
+            if (is_file($fichero) && realpath($fichero) !== realpath($base.'/.env')) {
+                $otros[] = sprintf('%s/%s (%s · %s)', basename($dir), basename($fichero),
+                    str_contains((string) file_get_contents($fichero), 'GOOGLE_ANALYTICS_ID') ? 'CONTIENE GOOGLE_ANALYTICS_ID' : 'sin esa variable',
+                    date('Y-m-d H:i', (int) filemtime($fichero)));
+            }
+        }
+    }
+    $p('   Otros ficheros .env* cercanos: '.($otros === [] ? 'ninguno' : ''));
+    foreach ($otros as $o) {
+        $p('     · '.$o);
+    }
 }
 
 // --- 4. Ficheros nuevos en su sitio ---------------------------------------------------------

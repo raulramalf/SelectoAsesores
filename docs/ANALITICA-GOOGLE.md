@@ -103,4 +103,6 @@ Cuando el `.env` «parece bien» y aun así la web no enseña el banner (en el c
 Informa de: si el propio servidor define `GOOGLE_ANALYTICS_ID` (tapa al `.env`), cada línea de esa variable en el `.env` (comentada,
 vacía, repetida, con formato incorrecto como `UA-…`, `GTM-…`, comillas o espacios, o con el script entero pegado), si los cuatro ficheros
 PHP de esta versión están en su sitio, si existe `bootstrap/cache/config.php` (que ignoraría el `.env`), el estado de OPcache (que vacía en
-el momento) y el valor que ve Laravel al arrancar. Acaba con una **conclusión** de una frase. No escribe nada en la web ni en la base de datos.
+el momento) y el valor que ve Laravel al arrancar. Si la línea no aparece, enseña cuándo se guardó el `.env` por última vez, los
+*nombres* (nunca los valores) de sus últimas variables, si hay una línea parecida (nombre mal escrito o pegada detrás de otra sin salto de
+línea) y si otro fichero `.env*` cercano contiene la variable (señal de que se editó el equivocado). Acaba con una **conclusión** de una frase. No escribe nada en la web ni en la base de datos.
