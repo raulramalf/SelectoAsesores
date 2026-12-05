@@ -11,6 +11,7 @@ import PageHero from '@/Components/Public/PageHero.vue'
 import ContenidoOrientativo from '@/Components/Public/ContenidoOrientativo.vue'
 import ResourceLeadForm from '@/Components/Public/ResourceLeadForm.vue'
 import { track } from '@/analytics'
+import { parseImporte } from '@/lib/importe'
 
 const props = defineProps({
     ejercicio: { type: Number, required: true },
@@ -55,11 +56,19 @@ async function calcular() {
 
     if (noEncaja.value) return
 
+    // Los importes se escriben «a la española» (40.000, 40.000,50…): los leemos aquí y enviamos números.
+    const ingresos = parseImporte(datos.ingresos)
+    const gastos = parseImporte(datos.gastos)
+    const ayuda = 'Escribe solo números, por ejemplo 40000 o 40.000,50.'
+    if (Number.isNaN(ingresos)) errores.value.ingresos = ayuda
+    if (Number.isNaN(gastos)) errores.value.gastos = ayuda
+    if (Object.keys(errores.value).length) return
+
     calculando.value = true
     try {
         const { data } = await axios.post('/calculadora-autonomos/calcular', {
-            ingresos: datos.ingresos === '' ? null : datos.ingresos,
-            gastos: datos.gastos === '' ? null : datos.gastos,
+            ingresos,
+            gastos,
             tarifa_plana: datos.tarifa_plana,
         })
         resultado.value = data
@@ -141,8 +150,8 @@ const resumen = computed(() => {
                         <div class="calc-field">
                             <label class="calc-field__label" for="calc-ingresos">Ingresos anuales previstos *</label>
                             <div class="calc-money">
-                                <input id="calc-ingresos" v-model="datos.ingresos" type="number" inputmode="decimal" min="0" step="any"
-                                    placeholder="40000" :class="{ 'calc-money--error': errores.ingresos }" :disabled="noEncaja" />
+                                <input id="calc-ingresos" v-model="datos.ingresos" type="text" inputmode="decimal" autocomplete="off"
+                                    placeholder="40.000" :class="{ 'calc-money--error': errores.ingresos }" :disabled="noEncaja" />
                                 <span class="calc-money__suffix">€ / año</span>
                             </div>
                             <p class="calc-field__hint">Lo que facturas en el año, sin IVA.</p>
@@ -152,8 +161,8 @@ const resumen = computed(() => {
                         <div class="calc-field">
                             <label class="calc-field__label" for="calc-gastos">Gastos deducibles anuales *</label>
                             <div class="calc-money">
-                                <input id="calc-gastos" v-model="datos.gastos" type="number" inputmode="decimal" min="0" step="any"
-                                    placeholder="10000" :class="{ 'calc-money--error': errores.gastos }" :disabled="noEncaja" />
+                                <input id="calc-gastos" v-model="datos.gastos" type="text" inputmode="decimal" autocomplete="off"
+                                    placeholder="10.000" :class="{ 'calc-money--error': errores.gastos }" :disabled="noEncaja" />
                                 <span class="calc-money__suffix">€ / año</span>
                             </div>
                             <p class="calc-field__hint">Gastos de tu actividad que puedas justificar, sin contar tu cuota de autónomo. Pon 0 si no tienes.</p>

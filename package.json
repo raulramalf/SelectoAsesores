@@ -5,7 +5,7 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "test:js": "node --test tests/js/diagnostico.test.mjs",
+        "test:js": "node --test tests/js/diagnostico.test.mjs tests/js/importe.test.mjs",
         "test:e2e": "playwright test",
         "empaquetar:dinahosting": "node scripts/dinahosting/empaquetar.mjs",
         "comprobar:dinahosting": "node scripts/dinahosting/empaquetar.mjs --comprobar"

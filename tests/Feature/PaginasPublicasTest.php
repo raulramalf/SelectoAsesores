@@ -116,6 +116,21 @@ it('valida los campos de la calculadora', function () {
     $this->postJson('/calculadora-autonomos/calcular', [])->assertStatus(422)->assertJsonValidationErrors(['ingresos', 'gastos']);
 });
 
+it('avisa con un mensaje claro cuando un importe de la calculadora es absurdo', function () {
+    config(['selecto.funciones.calculadora' => true]);
+
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 40000, 'gastos' => 5000001])
+        ->assertStatus(422)
+        ->assertJsonPath('errors.gastos.0', 'Los gastos no pueden superar los 5.000.000 €. Revisa la cifra: quizá sobra algún cero.');
+
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => -1, 'gastos' => 0])
+        ->assertStatus(422)
+        ->assertJsonPath('errors.ingresos.0', 'Los ingresos no pueden ser negativos.');
+
+    // El límite es inclusivo: 5.000.000 € se calcula.
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 5000000, 'gastos' => 5000000])->assertOk();
+});
+
 it('enlaza por defecto al LinkedIn y al Instagram de la empresa y los declara en los datos estructurados', function () {
     $this->get('/contacto')->assertInertia(fn (Assert $page) => $page
         ->where('selecto.contacto.linkedin', 'https://www.linkedin.com/company/selecto-asesores/')

@@ -137,7 +137,7 @@ npm run test:js
 ```
 
 * `php artisan test` (Pest): SEO (títulos y descripciones únicos), páginas públicas, formularios, calculadora y utilidades; permisos por rol (matriz rol × ruta), webhook de n8n, documentos privados, autenticación y 2FA, cabeceras de seguridad.
-* `npm run test:js`: lógica del test de orden fiscal (semáforo, prioridades y acciones).
+* `npm run test:js`: lógica del test de orden fiscal (semáforo, prioridades y acciones) y lectura de los importes de la calculadora (`40.000`, `40.000,50`…).
 * `npm run test:e2e` (Playwright + axe, necesita la web en marcha): accesibilidad WCAG 2.2 AA en 41 vistas, CSP sin violaciones y manejo con teclado. Cómo prepararlo, variables y qué cubre cada prueba: [`docs/QA.md`](docs/QA.md).
 
 Todo esto se ejecuta solo en GitHub Actions (`.github/workflows/ci.yml`) en cada *push*.
