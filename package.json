@@ -8,6 +8,7 @@
         "test:js": "node --test tests/js/diagnostico.test.mjs tests/js/importe.test.mjs",
         "test:e2e": "playwright test",
         "empaquetar:dinahosting": "node scripts/dinahosting/empaquetar.mjs",
+        "empaquetar:dinahosting:postgres": "node scripts/dinahosting/empaquetar.mjs --bd=pgsql",
         "comprobar:dinahosting": "node scripts/dinahosting/empaquetar.mjs --comprobar"
     },
     "devDependencies": {

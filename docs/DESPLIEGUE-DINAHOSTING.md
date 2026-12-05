@@ -1,12 +1,19 @@
 # Publicar la web en Dinahosting (por FTP)
 
-Guía para subir Selecto Asesores a un hosting de Dinahosting **solo con FTP/SFTP y phpMyAdmin**, sin necesidad de consola.
+Guía para subir Selecto Asesores a un hosting de Dinahosting **solo con FTP/SFTP y la herramienta web de la base de datos**
+(phpMyAdmin si es MySQL; la de PostgreSQL si es PostgreSQL), sin necesidad de consola.
 El proyecto genera por ti la carpeta lista para subir: no tienes que decidir qué copiar.
+
+> **¿MySQL o PostgreSQL?** Sirven las dos. Mira qué tipo de base de datos creaste en el panel: la guía es la misma salvo
+> cuatro puntos, que van marcados con **🐘 PostgreSQL** (el comando para generar el paquete, el fichero SQL, el comando del
+> usuario administrador y un requisito del PHP del hosting). Si no marcas nada, entiendes MySQL.
 
 > **Qué está comprobado y qué no.** El paquete se ha probado en un servidor **Apache real** con PHP, **MariaDB 10.11**
 > (las 20 migraciones, el importador SQL y toda la batería de pruebas), HTTPS, inicio de sesión, subida de avatar y las
-> reglas de `.htaccess`. Lo que **no** he podido ver es el panel ni el servidor de Dinahosting: los datos que dependen de
-> ellos (servidor de MySQL, servidor SMTP, si puedes crear carpetas al lado de `www`) están marcados con **«Confírmalo»**
+> reglas de `.htaccess`. Con **PostgreSQL 16** se han comprobado las 20 migraciones, la importación de `esquema-postgres.sql`
+> sobre una base vacía, el alta del administrador con el SQL que genera `usuario:crear --motor=pgsql` y toda la batería de
+> pruebas (Pest). Lo que **no** he podido ver es el panel ni el servidor de Dinahosting: los datos que dependen de
+> ellos (servidor de la base de datos, herramienta web para importar, servidor SMTP, si puedes crear carpetas al lado de `www`) están marcados con **«Confírmalo»**
 > y la lista de comprobaciones del [paso 7](#7-comprobar-que-todo-funciona) detecta cualquier diferencia.
 
 Lo que sí consta en la ayuda de Dinahosting: la carpeta pública es **`www`**; la versión de PHP se cambia en el panel
@@ -21,10 +28,10 @@ con autenticación se usa el usuario y la contraseña de una cuenta de correo de
 
 | # | Dónde | Qué |
 |---|---|---|
-| 1 | Panel de Dinahosting | PHP 8.4, base de datos MySQL, cuenta de correo, datos de FTP |
-| 2 | Tu PC | `npm run empaquetar:dinahosting` → carpeta `dinahosting-paquete/` |
-| 3 | phpMyAdmin | Importar `esquema-mysql.sql` |
-| 4 | Tu PC + phpMyAdmin | Crear tu usuario administrador |
+| 1 | Panel de Dinahosting | PHP 8.4, base de datos (MySQL o PostgreSQL), cuenta de correo, datos de FTP |
+| 2 | Tu PC | `npm run empaquetar:dinahosting` (🐘 `…:postgres`) → carpeta `dinahosting-paquete/` |
+| 3 | phpMyAdmin / herramienta de PostgreSQL | Importar `esquema-mysql.sql` (🐘 `esquema-postgres.sql`) |
+| 4 | Tu PC + herramienta de la base de datos | Crear tu usuario administrador |
 | 5 | Tu PC | Rellenar `laravel/.env` |
 | 6 | FileZilla | Subir `laravel/` y `www/` |
 | 7 | Navegador | Comprobaciones |
@@ -40,8 +47,13 @@ con autenticación se usa el usuario y la contraseña de una cuenta de correo de
 ## 1. En el panel de Dinahosting
 
 1. **PHP 8.4**: *Hosting → Servidor → PHP → Versión PHP*. La aplicación lo exige (`composer.json`).
-2. **Base de datos MySQL**: *Hosting → Bases de datos* → crea una base de datos y un usuario. Apunta **servidor, nombre,
-   usuario y contraseña** (el servidor suele no ser `localhost`: **Confírmalo** en esa pantalla).
+2. **Base de datos**: *Hosting → Bases de datos* → crea una base de datos y un usuario. Apunta **servidor, nombre,
+   usuario y contraseña** (el servidor suele no ser `localhost`: **Confírmalo** en esa pantalla) y **el puerto** si el panel
+   lo indica. Anota también si es **MySQL** o **PostgreSQL**.
+   **🐘 PostgreSQL:** el PHP de tu hosting necesita la extensión **`pdo_pgsql`**. No he podido verlo en el servidor de
+   Dinahosting: **Confírmalo** en el panel (*PHP → extensiones*) o preguntándoles. Si no estuviera, la web daría error 500
+   al abrir cualquier página que use la base de datos (en `laravel/storage/logs/` verías «could not find driver»); en ese caso
+   pide que la activen o crea una base de datos MySQL y usa el paquete normal.
 3. **Cuenta de correo** del propio dominio para los avisos (por ejemplo `info@selectoasesores.es`) y los datos de su
    servidor SMTP (servidor, puerto, cifrado). **Confírmalo** en la ayuda de tu cuenta de correo. La cuenta remitente debe existir en el hosting.
 
@@ -56,6 +68,12 @@ npm ci
 npm run empaquetar:dinahosting
 ```
 
+**🐘 PostgreSQL:** el último comando es este (deja `DB_CONNECTION=pgsql`, `DB_PORT=5432` y el SQL de PostgreSQL):
+
+```bash
+npm run empaquetar:dinahosting:postgres
+```
+
 El script compila la parte visual, copia solo lo necesario, instala las dependencias de PHP **de producción**, genera una
 `APP_KEY` nueva, comprueba que la copia arranca y te dice qué falta por rellenar. Crea esto (no toca tus carpetas de trabajo):
 
@@ -63,7 +81,7 @@ El script compila la parte visual, copia solo lo necesario, instala las dependen
 dinahosting-paquete/
 ├── laravel/            ← la aplicación (código, dependencias y .env). NO es pública.
 ├── www/                ← lo que va dentro de la carpeta «www» de Dinahosting
-└── esquema-mysql.sql   ← se importa en phpMyAdmin (no se sube por FTP)
+└── esquema-mysql.sql   ← se importa en phpMyAdmin (no se sube por FTP). 🐘 Con PostgreSQL: esquema-postgres.sql
 ```
 
 **Dos formas de colocarlo.** Elige según lo que te deje hacer Dinahosting por FTP:
@@ -79,14 +97,27 @@ Para saber si puedes usar la A: conéctate por FTP y mira si, además de `www`, 
 > El paquete pesa unos 80 MB y más de 14.000 ficheros (casi todo es `vendor/`). La primera subida tarda; las siguientes,
 > no (ver «Actualizar la web»).
 
-## 3. Crear las tablas (phpMyAdmin)
+## 3. Crear las tablas (phpMyAdmin / herramienta de PostgreSQL)
+
+**MySQL:**
 
 1. En el panel, abre phpMyAdmin (*Hosting → Bases de datos*) y **selecciona tu base de datos** en la columna izquierda.
 2. Pestaña **Importar** → elige `dinahosting-paquete/esquema-mysql.sql` → **Importar**.
 3. Deben aparecer **17 tablas** (`users`, `appointments`, `contact_messages`, `documents`…). Está vacío: no contiene
    usuarios ni datos.
 
-Si ya había tablas con esos nombres, el importador dará error y no tocará nada: usa una base de datos nueva.
+**🐘 PostgreSQL:**
+
+1. En el panel, abre la herramienta web de PostgreSQL que ofrezca tu hosting (suele ser phpPgAdmin o Adminer;
+   **Confírmalo**) y **entra en tu base de datos** (esquema `public`).
+2. Si tiene pestaña **Importar**, sube `dinahosting-paquete/esquema-postgres.sql`. Si no, abre el fichero con el Bloc de
+   notas, copia **todo** su contenido y pégalo en la pestaña **SQL** → **Ejecutar**.
+3. Deben aparecer **17 tablas** en `public` (`users`, `appointments`, `contact_messages`, `documents`…) y la tabla
+   `migrations` con 20 filas. Está vacío: no contiene usuarios ni datos. El fichero no usa ninguna orden propia de `psql`
+   (`\restrict`, `\connect`…), así que sirve para cualquier herramienta web.
+
+Si ya había tablas con esos nombres, el importador dará error: usa una base de datos nueva (o borra las tablas
+creadas a medias y repite).
 
 ## 4. Crear tu usuario administrador
 
@@ -109,6 +140,13 @@ php artisan usuario:crear tu-correo@ejemplo.com --nombre="Tu nombre" --sql
 Copia la línea `INSERT INTO …` que imprime, ve a phpMyAdmin → tu base de datos → pestaña **SQL**, pégala y pulsa
 **Continuar**. Para crear un asesor en vez de administrador añade `--rol=asesor`.
 
+**🐘 PostgreSQL:** añade `--motor=pgsql` (la sentencia usa comillas dobles, que es lo que entiende PostgreSQL) y pégala en
+la pestaña **SQL** de tu herramienta con la base de datos seleccionada:
+
+```bash
+php artisan usuario:crear tu-correo@ejemplo.com --nombre="Tu nombre" --sql --motor=pgsql
+```
+
 Con SSH, es más directo (crea el usuario en la base de datos del servidor): `php artisan usuario:crear tu-correo@ejemplo.com`.
 
 La contraseña debe tener al menos 10 caracteres, con letras y números. Cámbiala si alguna vez sospechas que se ha filtrado.
@@ -120,7 +158,7 @@ Abre `dinahosting-paquete/laravel/.env` (o `…/www/laravel/.env` en la opción 
 
 | Variable | Qué poner |
 |---|---|
-| `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Los datos de la base de datos del paso 1 |
+| `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Los datos de la base de datos del paso 1. `DB_CONNECTION` y `DB_PORT` ya vienen puestos (MySQL: `mysql` y 3306; 🐘 PostgreSQL: `pgsql` y 5432); cambia el puerto solo si el panel indica otro |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Los de tu cuenta de correo. Puerto 465 → `MAIL_SCHEME=smtps`; puerto 587 → déjalo en `null` |
 
 El resto ya está puesto para producción: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://www.selectoasesores.es`,
@@ -139,7 +177,7 @@ npm run comprobar:dinahosting
 ```
 
 Revisa el paquete **sin modificar nada** y avisa si queda algo de tu entorno de pruebas: `APP_URL` con `localhost`,
-`APP_DEBUG=true`, `APP_ENV=local`, SQLite en vez de MySQL, algún `RELLENAR` sin sustituir, un servidor de correo de
+`APP_DEBUG=true`, `APP_ENV=local`, SQLite en vez de MySQL/PostgreSQL, algún `RELLENAR` sin sustituir, un servidor de correo de
 pruebas, el fichero `www/hot` del servidor de desarrollo, una base de datos `.sqlite`, o documentos, avatares y registros
 locales dentro de `storage/`. Si hay algún problema, termina con error y te dice qué corregir; si todo está bien, muestra
 «Todo correcto. Ya puedes subirlo». Si usaste una carpeta distinta, añade `-- --salida=<carpeta>`.
@@ -188,7 +226,9 @@ Errores típicos:
 |---|---|---|
 | «No application encryption key has been specified» | No se subió el `.env` (es un fichero oculto) | Activa «mostrar archivos ocultos» y vuelve a subirlo |
 | Página en blanco o `Class … not found` | `vendor/` incompleto | Vuelve a subir `laravel/vendor` |
-| `SQLSTATE … Access denied` | Datos de la base de datos mal copiados | Revisa `DB_*` en el `.env` del servidor |
+| `SQLSTATE … Access denied` (MySQL) o `password authentication failed` (PostgreSQL) | Datos de la base de datos mal copiados | Revisa `DB_*` en el `.env` del servidor |
+| 🐘 `could not find driver` (en el registro) | El PHP del hosting no tiene la extensión `pdo_pgsql` | Pide a Dinahosting que la active, o usa una base de datos MySQL con el paquete normal |
+| 🐘 `relation "users" does not exist` | Falta importar `esquema-postgres.sql`, o se importó en otro esquema/base de datos | Repite el paso 3 con la base de datos correcta seleccionada |
 | Las imágenes y el CSS no cargan, la web sale sin estilo | `www/build/` sin subir, o el dominio no es `https://` | Sube `www/build/` completo |
 | Error 419 al enviar formularios | Cookies: el sitio se abrió por `http://` | Entra siempre por `https://www.` |
 
@@ -210,9 +250,9 @@ El panel de ficheros de Selecto Asesores muestra en la raíz `db`, `log`, `rewri
 
 **Orden seguro** (la web antigua sigue funcionando hasta el paso 5):
 
-1. **Copia de todo:** descarga `www/` entero y exporta la base de datos antigua (phpMyAdmin → *Exportar*).
+1. **Copia de todo:** descarga `www/` entero y exporta la base de datos antigua (phpMyAdmin → *Exportar*; en PostgreSQL, la opción de volcado/exportar de tu herramienta).
 2. **Base de datos nueva y vacía** (no reutilices la antigua: el importador se detiene si ya hay tablas). Importa
-   `esquema-mysql.sql` (paso 3 de esta guía). Los datos de la web antigua **no pasan solos** a la nueva: si tenía clientes,
+   `esquema-mysql.sql` (🐘 `esquema-postgres.sql`) (paso 3 de esta guía). Los datos de la web antigua **no pasan solos** a la nueva: si tenía clientes,
    citas o documentos reales que conservar, hay que migrarlos antes de publicar (dímelo y preparo el traspaso).
 3. Crea tu usuario administrador (paso 4) y rellena el `.env` (paso 5), con `npm run comprobar:dinahosting`.
 4. Sube **`laravel/`** a la raíz, al lado de `www`. Los visitantes no lo ven.
@@ -240,8 +280,10 @@ Las carpetas `db`, `log`, `rewrite` y `stats` de la raíz son del hosting: no la
 | `public/.htaccess` | Dominio único con `www`, HTTPS, ficheros ocultos bloqueados, caché de `build/`, compresión |
 | `database/dinahosting/esquema-mysql.sql` | Esquema para importar en phpMyAdmin (un test avisa si se queda desfasado) |
 | `scripts/dinahosting/generar-esquema-sql.sh` | Regenera ese esquema cuando se añade una migración (necesita MySQL/MariaDB local) |
+| `database/dinahosting/esquema-postgres.sql` | Lo mismo para PostgreSQL (otro test avisa si se queda desfasado) |
+| `scripts/dinahosting/generar-esquema-postgres.sh` | Regenera el esquema de PostgreSQL (necesita PostgreSQL local, `pdo_pgsql` y `pg_dump`) |
 | `php artisan solicitudes:purgar` | Borra las solicitudes sin contratar con más de 12 meses (por defecto solo las cuenta; `--borrar` las elimina) |
-| `php artisan usuario:crear` | Crea tu cuenta sin pasar por el seeder de pruebas (con `--sql`, genera el INSERT para phpMyAdmin) |
+| `php artisan usuario:crear` | Crea tu cuenta sin pasar por el seeder de pruebas (con `--sql`, genera el INSERT para phpMyAdmin; con `--sql --motor=pgsql`, el de PostgreSQL) |
 | `FILESYSTEM_PUBLIC_ROOT` | Hace que los avatares se guarden dentro de `www/storage`, porque por FTP no se pueden crear enlaces simbólicos |
 
 ## Actualizar la web más adelante
@@ -258,7 +300,7 @@ Las carpetas `db`, `log`, `rewrite` y `stats` de la raíz son del hosting: no la
 
 Dinahosting hace sus propias copias, pero **no dependas de ellas**. Guarda de vez en cuando:
 
-- La base de datos (phpMyAdmin → *Exportar*).
+- La base de datos (phpMyAdmin → *Exportar*; en PostgreSQL, el volcado/exportación de tu herramienta).
 - `laravel/storage/app/private/` (documentos de clientes) y `www/storage/avatars/`.
 - Tu `laravel/.env` en un lugar privado (un gestor de contraseñas): sin él no puedes descifrar las sesiones ni restaurar la web igual.
 

@@ -14,7 +14,9 @@
  *   6. Prueba que la copia arranca y te dice qué falta por rellenar
  *
  * Requisitos en tu PC: PHP 8.4, Composer y Node.js (los mismos que para trabajar en local).
- * Opciones: --sin-frontend (no vuelve a compilar), --salida=<carpeta>, --composer-args="<opciones extra>"
+ * Opciones: --sin-frontend (no vuelve a compilar), --salida=<carpeta>, --composer-args="<opciones extra>",
+ *           --bd=mysql (por defecto) o --bd=pgsql si la base de datos de Dinahosting es PostgreSQL
+ *           (también: npm run empaquetar:dinahosting:postgres). Cambia el .env y el SQL que acompaña al paquete.
  *
  *   npm run comprobar:dinahosting     → revisa el paquete YA generado y con el .env rellenado, ANTES de subirlo:
  *                                       sin valores de prueba (localhost, depuración, SQLite…), sin datos locales
@@ -33,6 +35,17 @@ const sinFrontend = argumentos.includes('--sin-frontend')
 const composerExtra = (opcion('composer-args') ?? '').split(/\s+/).filter(Boolean)
 const SALIDA = resolve(RAIZ, opcion('salida') ?? 'dinahosting-paquete')
 const MARCA = '.paquete-selecto-asesores'
+
+// Motor de la base de datos del hosting. El .env y el SQL de importación dependen de él.
+const MOTORES = {
+    mysql: { nombre: 'MySQL', puerto: '3306', sql: 'esquema-mysql.sql', herramienta: 'phpMyAdmin' },
+    pgsql: { nombre: 'PostgreSQL', puerto: '5432', sql: 'esquema-postgres.sql', herramienta: 'la herramienta de PostgreSQL del panel (phpPgAdmin, Adminer…)' },
+}
+const bd = opcion('bd') ?? 'mysql'
+if (!MOTORES[bd]) {
+    console.error(`\n\x1b[31m✗ --bd debe ser mysql o pgsql (has puesto «${bd}»).\x1b[0m\n`)
+    process.exit(1)
+}
 
 const WWW = join(SALIDA, 'www')
 const APP = dentroDeWww ? join(WWW, 'laravel') : join(SALIDA, 'laravel')
@@ -98,8 +111,16 @@ function comprobarPaquete() {
         if (new URL(url).hostname !== 'www.selectoasesores.es') ojo(`APP_URL no es www.selectoasesores.es (es ${new URL(url).hostname}): el .htaccess redirige a ese dominio`)
     }
     /^base64:.{40,}$/.test(valor('APP_KEY')) ? bien('APP_KEY generada') : mal('Falta APP_KEY: vuelve a generar el paquete')
-    valor('DB_CONNECTION') === 'mysql' ? bien('Base de datos: MySQL') : mal(`DB_CONNECTION debe ser mysql (es «${valor('DB_CONNECTION')}»)`)
-    if (['localhost', '127.0.0.1'].includes(valor('DB_HOST'))) ojo(`DB_HOST=${valor('DB_HOST')}: si el panel de Dinahosting indica otro servidor de MySQL, cámbialo`)
+    const motor = valor('DB_CONNECTION')
+    if (MOTORES[motor]) {
+        bien(`Base de datos: ${MOTORES[motor].nombre}`)
+        // El fallo típico al cambiar de motor: dejar el puerto del otro (3306 de MySQL, 5432 de PostgreSQL).
+        const puerto = valor('DB_PORT')
+        if (puerto && puerto !== MOTORES[motor].puerto) ojo(`DB_PORT=${puerto}, pero el puerto habitual de ${MOTORES[motor].nombre} es ${MOTORES[motor].puerto}: confírmalo en el panel`)
+        if (['localhost', '127.0.0.1'].includes(valor('DB_HOST'))) ojo(`DB_HOST=${valor('DB_HOST')}: si el panel de Dinahosting indica otro servidor de ${MOTORES[motor].nombre}, cámbialo`)
+    } else {
+        mal(`DB_CONNECTION debe ser mysql o pgsql (es «${motor}»)`)
+    }
     valor('MAIL_MAILER') === 'smtp' ? bien('Correo: SMTP') : ojo(`MAIL_MAILER=${valor('MAIL_MAILER')}: los avisos de solicitudes NO se enviarán por email`)
     valor('SESSION_SECURE_COOKIE') === 'true' ? bien('Cookies de sesión solo por HTTPS') : mal('SESSION_SECURE_COOKIE debe ser true')
     const esperado = opcionB ? '../storage' : '../www/storage'
@@ -138,7 +159,7 @@ function comprobarPaquete() {
     sqlite(join(app, 'database'))
     ajenos.length ? mal(`Hay ficheros locales dentro de storage (documentos, avatares o registros de pruebas): ${ajenos.slice(0, 3).join(', ')}${ajenos.length > 3 ? '…' : ''}`) : bien('storage vacío: ningún documento, avatar ni registro local')
     bases.length ? mal(`Hay una base de datos local dentro del paquete: ${bases.join(', ')}`) : bien('Ninguna base de datos local en el paquete')
-    existsSync(join(app, 'database', 'dinahosting')) ? ojo('database/dinahosting no debería estar en el servidor (el SQL se importa desde phpMyAdmin)') : bien('Sin el SQL de importación en el servidor')
+    existsSync(join(app, 'database', 'dinahosting')) ? ojo('database/dinahosting no debería estar en el servidor (el SQL se importa desde la herramienta de base de datos del panel)') : bien('Sin el SQL de importación en el servidor')
 
     const marcas = { ok: '\x1b[32m✓\x1b[0m', mal: '\x1b[31m✗\x1b[0m', ojo: '\x1b[33m!\x1b[0m' }
     for (const r of resultados) console.log(`  ${marcas[r.tipo]} ${r.texto}`)
@@ -342,6 +363,9 @@ if (!clave.ok || !clave.salida.startsWith('base64:')) fallar(`No se pudo generar
 let env = readFileSync(join(RAIZ, '.env.dinahosting.example'), 'utf8')
 env = env.replace(/^APP_KEY=.*$/m, `APP_KEY=${clave.salida}`)
 env = env.replace(/^FILESYSTEM_PUBLIC_ROOT=.*$/m, `FILESYSTEM_PUBLIC_ROOT=${dentroDeWww ? '../storage' : '../www/storage'}`)
+// La plantilla viene preparada para MySQL; con --bd=pgsql se cambian el motor y el puerto.
+env = env.replace(/^DB_CONNECTION=.*$/m, `DB_CONNECTION=${bd}`)
+env = env.replace(/^DB_PORT=.*$/m, `DB_PORT=${MOTORES[bd].puerto}`)
 writeFileSync(join(APP, '.env'), env)
 
 // --- 6. Prueba de arranque ------------------------------------------------------------------------
@@ -357,7 +381,7 @@ if (!arranque.ok) fallar(`La aplicación empaquetada no arranca:\n${arranque.err
 const rutas = JSON.parse(arranque.salida).length
 console.log(`  Arranca bien (${rutas} rutas registradas)`)
 
-copyFileSync(join(RAIZ, 'database', 'dinahosting', 'esquema-mysql.sql'), join(SALIDA, 'esquema-mysql.sql'))
+copyFileSync(join(RAIZ, 'database', 'dinahosting', MOTORES[bd].sql), join(SALIDA, MOTORES[bd].sql))
 
 // --- Resumen --------------------------------------------------------------------------------------
 const pendientes = [...env.matchAll(/^([A-Z_]+)=RELLENAR\s*$/gm)].map((m) => m[1])
@@ -365,9 +389,11 @@ const carpetaApp = relative(SALIDA, APP).split(sep).join('/')
 console.log(`
 \x1b[32m✓ Paquete listo en ${SALIDA}\x1b[0m
 
+  Base de datos: ${MOTORES[bd].nombre}
+
   ${relative(SALIDA, WWW)}/        → contenido de la carpeta «www» de Dinahosting
   ${carpetaApp}/    → ${dentroDeWww ? 'se sube DENTRO de www (opción B)' : 'se sube al lado de «www», no dentro (opción A)'}
-  esquema-mysql.sql → se importa en phpMyAdmin (no se sube por FTP)
+  ${MOTORES[bd].sql} → se importa en ${MOTORES[bd].herramienta} (no se sube por FTP)
 
   ANTES de subir, abre ${join(relative(RAIZ, APP) || APP, '.env')} y rellena:
 ${pendientes.length ? pendientes.map((p) => `    · ${p}`).join('\n') : '    (nada pendiente)'}

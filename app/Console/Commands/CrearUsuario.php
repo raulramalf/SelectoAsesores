@@ -20,7 +20,9 @@ use Illuminate\Validation\Rules\Password;
  * cumple la política de la web (mínimo 10 caracteres, con letras y números).
  *
  * Con --sql no se toca ninguna base de datos: se imprime la sentencia INSERT con la contraseña ya
- * cifrada, para pegarla en phpMyAdmin cuando el hosting no ofrece consola (alta por FTP).
+ * cifrada, para pegarla en la herramienta web de la base de datos (phpMyAdmin, phpPgAdmin, Adminer…)
+ * cuando el hosting no ofrece consola (alta por FTP). Con --motor=pgsql la sentencia es la de PostgreSQL
+ * (identificadores entre comillas dobles); por defecto es la de MySQL/MariaDB.
  */
 class CrearUsuario extends Command
 {
@@ -28,19 +30,24 @@ class CrearUsuario extends Command
                             {email : Correo con el que iniciará sesión}
                             {--nombre= : Nombre que se muestra en el panel}
                             {--rol=admin : admin, asesor o cliente}
-                            {--sql : Solo imprime el INSERT (no usa la base de datos)}';
+                            {--sql : Solo imprime el INSERT (no usa la base de datos)}
+                            {--motor=mysql : Con --sql, base de datos de destino: mysql o pgsql}';
 
     protected $description = 'Crea una cuenta con una contraseña elegida por ti (sin usuarios de prueba)';
 
     public function handle(): int
     {
         $datos = Validator::make(
-            ['email' => $this->argument('email'), 'rol' => $this->option('rol')],
+            ['email' => $this->argument('email'), 'rol' => $this->option('rol'), 'motor' => $this->option('motor')],
             [
                 'email' => ['required', 'email:rfc'],
                 'rol'   => ['required', Rule::in(['admin', 'asesor', 'cliente'])],
+                'motor' => ['required', Rule::in(['mysql', 'pgsql'])],
             ],
-            ['rol.in' => 'El rol debe ser admin, asesor o cliente.'],
+            [
+                'rol.in'   => 'El rol debe ser admin, asesor o cliente.',
+                'motor.in' => 'El motor debe ser mysql o pgsql.',
+            ],
         );
 
         if ($datos->fails()) {
@@ -85,9 +92,12 @@ class CrearUsuario extends Command
         }
 
         if ($soloSql) {
-            $this->line($this->insert($nombre, $email, $rol, Hash::make($clave)));
+            $motor = (string) $this->option('motor');
+            $this->line($this->insert($nombre, $email, $rol, Hash::make($clave), $motor));
             $this->newLine();
-            $this->info('Pega la línea anterior en phpMyAdmin (pestaña SQL) con tu base de datos seleccionada.');
+            $this->info($motor === 'pgsql'
+                ? 'Pega la línea anterior en la herramienta SQL de PostgreSQL de tu hosting (phpPgAdmin, Adminer…) con tu base de datos seleccionada.'
+                : 'Pega la línea anterior en phpMyAdmin (pestaña SQL) con tu base de datos seleccionada.');
 
             return self::SUCCESS;
         }
@@ -101,11 +111,20 @@ class CrearUsuario extends Command
         return self::SUCCESS;
     }
 
-    private function insert(string $nombre, string $email, string $rol, string $hash): string
+    private function insert(string $nombre, string $email, string $rol, string $hash, string $motor): string
     {
-        $q = fn (string $v): string => "'".str_replace(['\\', "'"], ['\\\\', "''"], $v)."'";
+        // MySQL trata la barra invertida como escape dentro de un texto; PostgreSQL (con la configuración
+        // normal, standard_conforming_strings) no: allí solo hay que duplicar la comilla simple.
+        $q = $motor === 'pgsql'
+            ? fn (string $v): string => "'".str_replace("'", "''", $v)."'"
+            : fn (string $v): string => "'".str_replace(['\\', "'"], ['\\\\', "''"], $v)."'";
+        $i = $motor === 'pgsql'
+            ? fn (string $v): string => '"'.$v.'"'
+            : fn (string $v): string => '`'.$v.'`';
 
-        return 'INSERT INTO `users` (`name`, `email`, `role`, `password`, `email_verified_at`, `created_at`, `updated_at`) '
+        $columnas = implode(', ', array_map($i, ['name', 'email', 'role', 'password', 'email_verified_at', 'created_at', 'updated_at']));
+
+        return 'INSERT INTO '.$i('users').' ('.$columnas.') '
             .'VALUES ('.$q($nombre).', '.$q($email).', '.$q($rol).', '.$q($hash).', NOW(), NOW(), NOW());';
     }
 }

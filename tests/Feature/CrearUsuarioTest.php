@@ -52,3 +52,29 @@ it('con --sql imprime el INSERT con la contraseña cifrada y no toca la base de 
 
     expect(User::count())->toBe(0);
 });
+
+it('con --sql --motor=pgsql imprime el INSERT para PostgreSQL (comillas dobles y sin escapes de MySQL)', function () {
+    $this->artisan('usuario:crear', ['email' => 'ana@selectoasesores.es', '--nombre' => "Ana O'Brien \\ Sur", '--sql' => true, '--motor' => 'pgsql'])
+        ->expectsQuestion('Contraseña (mínimo 10 caracteres, con letras y números)', 'Clave-segura-2026')
+        ->expectsQuestion('Repite la contraseña', 'Clave-segura-2026')
+        // Una sola comprobación para toda la línea (Laravel solo asigna una subcadena esperada a cada línea de salida).
+        // PostgreSQL: identificadores con comillas dobles, la comilla simple se duplica y la barra invertida se queda tal cual.
+        ->expectsOutputToContain('INSERT INTO "users" ("name", "email", "role", "password", "email_verified_at", "created_at", "updated_at") '
+            ."VALUES ('Ana O''Brien \\ Sur', 'ana@selectoasesores.es', 'admin', '\$2y\$")
+        ->expectsOutputToContain('herramienta SQL de PostgreSQL')
+        ->assertSuccessful();
+
+    expect(User::count())->toBe(0);
+});
+
+it('con --sql el motor por defecto sigue siendo MySQL y solo admite mysql o pgsql', function () {
+    $this->artisan('usuario:crear', ['email' => 'ana@selectoasesores.es', '--nombre' => 'Ana', '--sql' => true])
+        ->expectsQuestion('Contraseña (mínimo 10 caracteres, con letras y números)', 'Clave-segura-2026')
+        ->expectsQuestion('Repite la contraseña', 'Clave-segura-2026')
+        ->expectsOutputToContain('INSERT INTO `users` (`name`, `email`, `role`, `password`')
+        ->assertSuccessful();
+
+    $this->artisan('usuario:crear', ['email' => 'ana@selectoasesores.es', '--sql' => true, '--motor' => 'oracle'])
+        ->expectsOutputToContain('El motor debe ser mysql o pgsql')
+        ->assertFailed();
+});

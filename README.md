@@ -179,7 +179,8 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 
 > **Hosting de Dinahosting por FTP** (el caso de www.selectoasesores.es): no sigas esta sección, usa la guía
 > [`docs/DESPLIEGUE-DINAHOSTING.md`](docs/DESPLIEGUE-DINAHOSTING.md). Un solo comando (`npm run empaquetar:dinahosting`)
-> deja lista la carpeta que se sube, con el `.htaccess`, el `.env` de producción y el esquema SQL para phpMyAdmin, y
+> deja lista la carpeta que se sube, con el `.htaccess`, el `.env` de producción y el esquema SQL para phpMyAdmin
+> (con base de datos PostgreSQL: `npm run empaquetar:dinahosting:postgres`), y
 > `npm run comprobar:dinahosting` verifica antes de subir que no queda nada de entorno local (`localhost`, depuración, SQLite…).
 > Lo que sigue describe el despliegue con acceso a consola (IIS, Docker, un servidor propio).
 
@@ -218,7 +219,7 @@ Requisitos del hosting: **PHP 8.4+**, Composer y Node.js (o compilar en tu PC y 
 6. Envíate a ti mismo una solicitud desde `/reserva` y comprueba que llega el aviso por email.
 7. Registra el sitio en Google Search Console y envía el `sitemap.xml`.
 
-La base de datos por defecto es SQLite (un fichero en `database/`). **MySQL/MariaDB está probado**: las 20 migraciones y toda la batería de Pest pasan sobre MariaDB 10.11 (cambia las variables `DB_*` del `.env`). PostgreSQL no se ha probado.
+La base de datos por defecto es SQLite (un fichero en `database/`). **MySQL/MariaDB está probado**: las 20 migraciones y toda la batería de Pest pasan sobre MariaDB 10.11 (cambia las variables `DB_*` del `.env`). **PostgreSQL 16 también**: las 20 migraciones y los 210 tests de Pest pasan sobre PostgreSQL (`DB_CONNECTION=pgsql`, puerto 5432), y el paquete de Dinahosting tiene su propio esquema (`database/dinahosting/esquema-postgres.sql`) y comando (`npm run empaquetar:dinahosting:postgres`).
 
 ### Docker (opcional)
 
