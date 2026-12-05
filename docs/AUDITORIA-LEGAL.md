@@ -20,16 +20,16 @@ cifra o un plazo legal no he podido contrastarlo con la fuente oficial, lo digo 
 | Área | Estado | Comentario |
 |---|---|---|
 | Identificación del titular (art. 10 LSSI-CE) | 🟠 | Falta el domicilio completo (L-01). NIF con letra de control válida. |
-| Protección de datos en la web (formularios, bases, derechos) | 🟢 | Bien resuelto; mejoras de texto (L-08) y de evidencia (L-09). |
+| Protección de datos en la web (formularios, bases, derechos) | 🟢 | Bien resuelto; registro público cerrado (L-05); mejoras de texto (L-08) y de evidencia (L-09). |
 | Conservación de datos | 🟢 corregido | La política prometía borrar a los 12 meses y no había ningún proceso (L-03). |
 | Cookies y almacenamiento | 🟢 | Solo cookies técnicas: no hace falta banner. Una nota menor (L-12). |
 | Datos que el titular trata como profesional (clientes, nóminas) | 🟠 | Encargo de tratamiento y blanqueo de capitales (L-02, L-04): se resuelven fuera de la web. |
-| Consumidores y precios | 🟠 | IVA de la oferta, desistimiento, hojas de reclamaciones (L-06, L-07). |
+| Consumidores y precios | 🟠 | IVA de la oferta ya corregido; quedan «especial» sin fecha, desistimiento y hojas de reclamaciones (L-06, L-07). |
 | Fiscal / facturación | 🟡 | Fecha de Verifactu y coherencia del IVA (L-11). |
 | Patrones de diseño y prácticas comerciales | 🟢 | Sin patrones oscuros ni afirmaciones indemostrables. |
 | Seguridad técnica | 🟢 | Ver `docs/AUDITORIA-SEGURIDAD.md`. |
 
-Recuento: **4 altos** (1 corregido), **7 medios**, **4 bajos / informativos**.
+Recuento: **4 altos** (1 corregido), **7 medios** (1 corregido y 1 parcialmente), **4 bajos / informativos**.
 
 ---
 
@@ -82,25 +82,25 @@ Recuento: **4 altos** (1 corregido), **7 medios**, **4 bajos / informativos**.
 
 ### Medios
 
-**L-05 · Registro público abierto, sin información de privacidad y sin verificar el correo** · *Decisión tuya*
+**L-05 · Registro público abierto, sin información de privacidad y sin verificar el correo** · **Corregido**
 - **Norma:** art. 13 RGPD (información en el momento de recoger los datos) y art. 11 LOPDGDD (primera capa).
-- **Evidencia:** `routes/auth.php` publica `GET/POST /register`; `Auth/Register.vue` pide nombre, correo y contraseña sin
-  ningún texto de privacidad. No hay un enlace visible en la web, pero la dirección funciona. Ya constaba en
-  `docs/AUDITORIA-SEGURIDAD.md` como «registro abierto» sin verificación de correo.
-- **Qué hacer (elige una):** (a) cerrar el registro y crear las cuentas tú (`php artisan usuario:crear`), que es lo más
-  seguro si tus clientes los das de alta tú; o (b) mantenerlo, añadiendo la primera capa de privacidad y exigiendo
-  verificación del correo. Dime cuál prefieres y lo aplico.
+- **Evidencia (antes):** `routes/auth.php` publicaba `GET/POST /register`; la página pedía nombre, correo y contraseña sin
+  ningún texto de privacidad ni verificación del correo.
+- **Corrección:** el registro público **ya no existe** (`/register` da 404; se eliminaron la ruta, el controlador, la
+  página y el limitador). Las cuentas de cliente solo las crea el asesor o el administrador desde el panel
+  (Admin → Clientes), con la misma política de contraseña que el resto del sitio (10 caracteres, letras y números) y
+  siempre con el rol de cliente. La pantalla de acceso lo explica: «¿Aún no eres cliente? Solicita una cita: tu asesor te
+  dará de alta». Tests en `AltaClientesTest`.
 
-**L-06 · La tarifa especial de 200 € no dice si lleva IVA, y «especial» sin precio de referencia** · *Decisión tuya (ya preguntado)*
+**L-06 · La tarifa especial de 200 € no decía si llevaba IVA, y «especial» sin precio de referencia** · **IVA corregido; el resto, decisión tuya**
 - **Norma:** los arts. 20 y 60 TRLGDCU exigen que el precio al consumidor sea el final, con impuestos; a un autónomo
   (profesional, no consumidor) se le puede mostrar sin IVA pero **debe decirse**. El art. 5 de la Ley 3/1991 (competencia
   desleal) sanciona las ofertas que induzcan a error.
-- **Evidencia:** el popup muestra «200 € pago único» sin «+ IVA» (en cambio, el precio normal sí dice «+ IVA» y la tabla de
-  Servicios también). Además la oferta no tiene fecha («hasta nuevo aviso»): un precio «especial» permanente puede
-  entenderse como engañoso.
-- **Qué hacer:** añadir «+ IVA» (200 € + 21 % = 242 €) o decir «IVA incluido», lo que sea cierto; indicar qué incluye y, si
-  es un precio permanente, llamarlo «precio de alta» en vez de «tarifa especial», o ponerle una fecha de fin.
-  «Sin permanencia» debe constar igual en la hoja de encargo.
+- **Corregido:** el popup muestra ahora «**200 € + IVA, pago único**» (y, si algún día es mensual, «+ IVA, al mes»). El importe
+  es siempre sin IVA; el IVA (21 %) se añade en la factura.
+- **Sigue pendiente (decisión tuya):** la oferta no tiene fecha («hasta nuevo aviso»), y un precio «especial» permanente
+  puede entenderse como engañoso. O le pones una fecha de fin (`SELECTO_OFERTA_HASTA`) o la llamas «precio de alta» en
+  vez de «tarifa especial». «Sin permanencia» debe constar igual en la hoja de encargo.
 
 **L-07 · Contratación con particulares (consumidores): faltan las informaciones de consumo** · *Se resuelve en hoja de encargo y web*
 - **Norma:** TRLGDCU (arts. 97 y 102 y ss.): contratos a distancia con consumidores exigen informar, antes de contratar, del
@@ -172,7 +172,7 @@ texto condicional ya está preparado). Con Google Analytics haría falta banner 
 La Ley 11/2023 (que traspone la Directiva europea de accesibilidad, aplicable desde el 28/06/2025) afecta a servicios de
 comercio electrónico. Una web informativa con formulario de contacto es previsiblemente ajena y hay una exención para
 microempresas de servicios (**verificar** umbrales en el BOE). En cualquier caso la web pasa las pruebas automáticas
-axe-core (WCAG 2.2 AA) en 43 vistas y las de teclado (ver `docs/QA.md`). Esas pruebas detectan solo parte de los problemas:
+axe-core (WCAG 2.2 AA) en 41 vistas y las de teclado (ver `docs/QA.md`). Esas pruebas detectan solo parte de los problemas:
 queda pendiente una revisión con lector de pantalla (NVDA, VoiceOver). Una «Declaración de accesibilidad» es opcional.
 
 ---
@@ -224,8 +224,8 @@ Lo que un auditor te pediría ver en una inspección y que la web no puede darte
 | # | Qué | Quién | Esfuerzo |
 |---|---|---|---|
 | 1 | Domicilio completo (L-01) | Tú: dato → yo: una línea | 5 min |
-| 2 | «+ IVA» en la oferta y revisar «especial» (L-06) | Tú: decisión → yo | 15 min |
-| 3 | Cerrar o completar el registro (L-05) | Tú: decisión → yo | 30 min |
+| 2 | ~~«+ IVA» en la oferta~~ (hecho) · fecha de fin o «precio de alta» (L-06) | Tú: decisión → yo | 5 min |
+| 3 | ~~Cerrar el registro público (L-05)~~ | hecho | — |
 | 4 | Ampliar la política de privacidad (L-08, anexo B) | Yo, con tu visto bueno | 30 min |
 | 5 | Confirmar blanqueo de capitales y encargo del tratamiento (L-02, L-04) | Tú, con gestor/colegio | variable |
 | 6 | Versión del texto en el consentimiento (L-09) | Yo | 30 min |

@@ -7,7 +7,6 @@ use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
-use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\TwoFactorController;
@@ -15,10 +14,7 @@ use App\Http\Controllers\Auth\TwoFactorController;
 Route::middleware('guest')->group(function () {
     Route::get('2fa-challenge', [TwoFactorController::class, 'challenge'])->name('2fa.challenge');
     Route::post('2fa-challenge', [TwoFactorController::class, 'verify'])->middleware('throttle:20,1')->name('2fa.verify');
-    Route::get('register', [RegisteredUserController::class, 'create'])
-        ->name('register');
-
-    Route::post('register', [RegisteredUserController::class, 'store'])->middleware('throttle:registro');
+    // No hay registro público: las cuentas de cliente las crea el asesor desde el panel (Admin → Clientes).
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

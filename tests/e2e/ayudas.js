@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 export const RUTAS_PUBLICAS = [
     '/', '/servicios', '/nosotros', '/autonomos', '/ecommerce', '/contacto', '/reserva',
     '/test-orden-fiscal', '/aviso-legal', '/politica-de-privacidad', '/politica-de-cookies',
-    '/noticias', '/login', '/register', '/forgot-password',
+    '/noticias', '/login', '/forgot-password',
 ]
 
 export const PANEL_ADMIN = ['/admin', '/admin/clientes', '/admin/citas', '/admin/documentos', '/admin/perfil', '/admin/noticias', '/admin/analisis']

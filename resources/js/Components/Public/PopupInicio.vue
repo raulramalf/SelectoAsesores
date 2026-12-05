@@ -6,11 +6,12 @@
 //  · El importe sale de config/selecto.php: la tarifa especial para nuevos autónomos (200 € de pago único)
 //    se anuncia mientras esté activa y no haya pasado su fecha de fin (si la tiene); si no, se muestra el
 //    precio normal («desde X € al mes + IVA»).
-//  · No salta nada más cargar (0,8 s era demasiado brusco): a los 2 s o cuando el visitante ya ha bajado un
-//    poco la página, una sola vez por sesión (se da por visto al cerrarlo), y no si está escribiendo en un
+//  · No salta nada más cargar: aparece en cuanto el visitante hace scroll (basta con bajar unos píxeles; no hay
+//    temporizador), una sola vez por sesión (se da por visto al cerrarlo), y no si está escribiendo en un
 //    formulario ni si es un cliente con sesión iniciada. El equipo (asesores y administradores) sí lo ve,
-//    para poder revisarlo. El retraso se cambia en RETARDO_MS.
-//  · Para verlo enseguida, aunque ya se haya visto en esta pestaña: añadir ?popup=1 a la dirección de la portada.
+//    para poder revisarlo. Lo que hay que bajar se cambia en UMBRAL_PX.
+//  · Para verlo enseguida, sin hacer scroll y aunque ya se haya visto en esta pestaña: añadir ?popup=1 a la
+//    dirección de la portada.
 //  · Diálogo accesible (directiva v-dialogo): role=dialog, aria-modal, foco dentro, Tab atrapado, Esc cierra y
 //    el foco vuelve a donde estaba. Cierra con la X, con «Ahora no», con Esc o pulsando fuera.
 //  · Fotografía propia de la web (no una imagen de Unsplash cargada desde fuera) y sin estilos en línea.
@@ -31,8 +32,7 @@ let espera = null
 let aliviado = false
 const forzado = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('popup') === '1'
 
-const RETARDO_MS = 2000 // espera antes de abrirse
-const DESPLAZAMIENTO = 0.15 // …o fracción de la página que se baja, lo que ocurra antes
+const UMBRAL_PX = 8 // píxeles que hay que bajar para que se abra (el primer scroll)
 const CLAVE = 'sx_popup_visto'
 const yaVisto = () => { try { return sessionStorage.getItem(CLAVE) === '1' } catch { return false } }
 const marcarVisto = () => { try { sessionStorage.setItem(CLAVE, '1') } catch { /* sin almacenamiento: se mostrará una vez por carga */ } }
@@ -58,8 +58,7 @@ function cerrar() {
 }
 
 function alDesplazar() {
-    const alto = document.documentElement.scrollHeight - window.innerHeight
-    if (alto > 0 && window.scrollY / alto >= DESPLAZAMIENTO) abrir()
+    if (window.scrollY > UMBRAL_PX) abrir()
 }
 
 function quitarAvisos() {
@@ -70,8 +69,12 @@ function quitarAvisos() {
 
 onMounted(() => {
     if (page.props.auth?.user?.role === 'cliente' || (!forzado && yaVisto())) return
-    espera = setTimeout(abrir, forzado ? 300 : RETARDO_MS)
+    if (forzado) {
+        espera = setTimeout(abrir, 300) // ?popup=1: para revisarlo sin tener que hacer scroll
+        return
+    }
     window.addEventListener('scroll', alDesplazar, { passive: true })
+    alDesplazar() // por si el navegador ya ha restaurado una posición de scroll al recargar
 })
 onUnmounted(() => {
     if (!aliviado) quitarAvisos()
@@ -95,7 +98,7 @@ onUnmounted(() => {
                         </h2>
 
                         <p v-if="oferta" class="sx-popup__price">
-                            <strong>{{ importe(oferta) }}</strong> {{ modalidad(oferta) }}
+                            <strong>{{ importe(oferta) }}</strong> + IVA, {{ modalidad(oferta) }}
                             <small>{{ vigencia(oferta) }}</small>
                         </p>
                         <p v-else class="sx-popup__price">

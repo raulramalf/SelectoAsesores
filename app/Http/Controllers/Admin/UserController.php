@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use App\Models\User;
 
@@ -46,13 +47,18 @@ class UserController extends Controller
         ]);
     }
 
+    /**
+     * Alta de un cliente. Es la ÚNICA forma de crear cuentas de cliente: no hay registro público.
+     * El rol no se recibe del formulario: siempre es «cliente» (un asesor no puede crear administradores).
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|max:255|unique:users',
             'phone'    => 'nullable|string|max:20',
-            'password' => 'required|string|min:8|confirmed',
+            // Misma política que en todo el sitio (mínimo 10, con letras y números)
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
         User::create([

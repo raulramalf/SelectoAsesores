@@ -80,15 +80,15 @@ Se ha recuperado la ventana emergente de la portada (`resources/js/Components/Pu
 
 | Antes | Ahora |
 |---|---|
-| Precio tachado de 300 € y «200 € único» | Sin precio tachado. Anuncia la **tarifa especial para nuevos autónomos: 200 € · pago único**, vigente hasta nuevo aviso (o hasta la fecha que pongas) y «Para nuevas altas, sin permanencia» (sale de `config/selecto.php`). Si apagas la oferta, muestra «Desde 80 € al mes + IVA». |
+| Precio tachado de 300 € y «200 € único» | Sin precio tachado. Anuncia la **tarifa especial para nuevos autónomos: 200 € + IVA · pago único**, vigente hasta nuevo aviso (o hasta la fecha que pongas) y «Para nuevas altas, sin permanencia» (sale de `config/selecto.php`). Si apagas la oferta, muestra «Desde 80 € al mes + IVA». |
 | «Plazas limitadas» | Quitado: no hay urgencia inventada. |
 | «Asesor personal asignado» | Quitado (promesa sin respaldo). Solo lista lo que ya publica la página de Servicios para autónomos. |
-| Saltaba a los 0,8 s y siempre (borraba el aviso de «ya visto» en cada carga) | A los 2 s o al bajar un poco la página, **una vez por sesión** (se da por vista al cerrarla, no al abrirla, así que si se recarga sin cerrarla vuelve a salir); no salta si el visitante está escribiendo en un formulario ni a los clientes con sesión iniciada. El equipo (admin/asesor) sí la ve, para poder revisarla. |
+| Saltaba a los 0,8 s y siempre (borraba el aviso de «ya visto» en cada carga) | **En cuanto el visitante hace scroll** (basta con bajar unos píxeles; no hay temporizador), **una vez por sesión** (se da por vista al cerrarla, no al abrirla, así que si se recarga sin cerrarla vuelve a salir); no salta si el visitante está escribiendo en un formulario ni a los clientes con sesión iniciada. El equipo (admin/asesor) sí la ve, para poder revisarla. |
 | Sin accesibilidad (sin rol, sin foco, sin Esc) | `role="dialog"` + `aria-modal`, foco dentro, Tab atrapado, Esc, X y «Ahora no» cierran, el foco vuelve a donde estaba; botones de 44 px; sin animación con «reducir movimiento». |
 | Imagen de Unsplash cargada desde fuera, estilos en línea | Fotografía propia de la web y CSS en `site.css` (compatible con la CSP). |
 | Botón «Reclamar mi plaza» | «Cuéntanos tu caso», el CTA único de toda la web (se mide como `cta_click` con posición `popup`). |
 
-Guarda en `sessionStorage` solo la marca «ya se vio» (se borra al cerrar la pestaña; no es una cookie y no se envía a ningún sitio). Para revisarla sin esperar ni borrar nada, abre **`/?popup=1`**: sale a los 0,3 s aunque ya se hubiera visto. Pruebas: `tests/e2e/teclado.spec.js` y `accesibilidad.spec.js`.
+Guarda en `sessionStorage` solo la marca «ya se vio» (se borra al cerrar la pestaña; no es una cookie y no se envía a ningún sitio). Para revisarla sin hacer scroll ni borrar nada, abre **`/?popup=1`**: sale a los 0,3 s aunque ya se hubiera visto. Lo que hay que bajar se cambia en `UMBRAL_PX`. Pruebas: `tests/e2e/teclado.spec.js` y `accesibilidad.spec.js`.
 
 ## 4. Verificación realizada y sus límites
 

@@ -90,7 +90,7 @@ function submit() {
                 </form>
 
                 <div class="login-box__footer">
-                    <p>¿No tienes cuenta? <Link href="/reserva" class="login-link">Solicita una cita</Link></p>
+                    <p>¿Aún no eres cliente? <Link href="/reserva" class="login-link">Solicita una cita</Link>: tu asesor te dará de alta.</p>
                     <Link href="/" class="login-back">← Volver a la web</Link>
                 </div>
             </div>

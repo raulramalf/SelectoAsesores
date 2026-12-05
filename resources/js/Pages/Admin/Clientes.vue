@@ -155,15 +155,19 @@ const flashDeleted = computed(() => page.props.flash?.status === 'cliente-elimin
                             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
                                 <div>
                                     <label style="font-size:11px; color:#8a9ab5; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; display:block;">Contraseña *</label>
-                                    <input v-model="form.password" type="password" required style="width:100%; padding:10px 14px; background:#1c2d3f; border:1px solid rgba(255,255,255,0.1); border-radius:4px; color:#fff; font-size:13px; outline:none;" placeholder="••••••••" />
+                                    <input v-model="form.password" type="password" required autocomplete="new-password" style="width:100%; padding:10px 14px; background:#1c2d3f; border:1px solid rgba(255,255,255,0.1); border-radius:4px; color:#fff; font-size:13px; outline:none;" placeholder="••••••••" />
                                     <div v-if="form.errors.password" style="color:#e57373; font-size:11px; margin-top:4px;">{{ form.errors.password }}</div>
                                 </div>
 
                                 <div>
                                     <label style="font-size:11px; color:#8a9ab5; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; display:block;">Confirmar Contraseña *</label>
-                                    <input v-model="form.password_confirmation" type="password" required style="width:100%; padding:10px 14px; background:#1c2d3f; border:1px solid rgba(255,255,255,0.1); border-radius:4px; color:#fff; font-size:13px; outline:none;" placeholder="••••••••" />
+                                    <input v-model="form.password_confirmation" type="password" required autocomplete="new-password" style="width:100%; padding:10px 14px; background:#1c2d3f; border:1px solid rgba(255,255,255,0.1); border-radius:4px; color:#fff; font-size:13px; outline:none;" placeholder="••••••••" />
                                 </div>
                             </div>
+                            <p style="font-size:11px; color:#8a9ab5; line-height:1.5; margin:0;">
+                                Mínimo 10 caracteres, con letras y números. Las cuentas de cliente solo se crean aquí:
+                                entrega la contraseña al cliente por un canal seguro (teléfono, en persona…) y recomiéndale cambiarla.
+                            </p>
                         </div>
 
                         <div class="modal__footer">

@@ -1,5 +1,7 @@
 // Textos de la oferta a partir de lo que comparte el servidor (HandleInertiaRequests::ofertaVigente).
-// Un solo sitio para que la portada, la página de autónomos y la ventana emergente digan lo mismo.
+// Un solo sitio para que todo lo que muestre la oferta diga lo mismo.
+// El importe es SIEMPRE sin IVA (es una tarifa para autónomos, que son profesionales): quien lo muestre debe
+// añadir «+ IVA» junto al importe, como hace la ventana emergente.
 
 export function importe(oferta) {
     return `${oferta.precio} €`

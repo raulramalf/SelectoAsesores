@@ -30,35 +30,6 @@ it('cada rol entra en su panel al iniciar sesión (el asesor ya no acaba en un 4
     $this->get(route($destino))->assertOk();
 })->with([['cliente', 'client.index'], ['asesor', 'admin.index'], ['admin', 'admin.index']]);
 
-it('registrarse crea una cuenta de cliente y lleva a su panel (antes: error 500)', function () {
-    $this->post('/register', [
-        'name' => 'Nueva Cliente', 'email' => 'nueva@example.com',
-        'password' => 'Clave-segura-123', 'password_confirmation' => 'Clave-segura-123',
-    ])->assertRedirect(route('dashboard'));
-
-    $this->assertAuthenticated();
-    expect(User::where('email', 'nueva@example.com')->value('role'))->toBe('cliente');
-    $this->get('/panel')->assertRedirect(route('client.index'));
-});
-
-it('no se puede elegir el rol al registrarse', function () {
-    $this->post('/register', [
-        'name' => 'Intruso', 'email' => 'intruso@example.com', 'role' => 'admin',
-        'password' => 'Clave-segura-123', 'password_confirmation' => 'Clave-segura-123',
-    ]);
-
-    expect(User::where('email', 'intruso@example.com')->value('role'))->toBe('cliente');
-});
-
-it('limita los registros por IP', function () {
-    for ($i = 0; $i < 5; $i++) {
-        $this->post('/register', ['name' => "U$i", 'email' => "u$i@example.com", 'password' => 'x', 'password_confirmation' => 'y']);
-    }
-
-    $this->post('/register', ['name' => 'U', 'email' => 'u@example.com', 'password' => 'x', 'password_confirmation' => 'y'])
-        ->assertStatus(429);
-});
-
 it('bloquea el login tras cinco contraseñas incorrectas', function () {
     $usuario = User::factory()->create(['password' => Hash::make('Clave-segura-123')]);
 
@@ -174,14 +145,3 @@ it('las citas creadas por el equipo solo admiten clientes y una hora con formato
     $this->actingAs($asesor)->post(route('admin.citas.store'), $base + ['client_id' => $cliente->id, 'time' => '10:30'])
         ->assertSessionHasNoErrors();
 });
-
-it('exige una contraseña de al menos 10 caracteres con letras y números', function (string $clave) {
-    $this->post('/register', [
-        'name' => 'Alta Prueba',
-        'email' => 'alta@ejemplo.test',
-        'password' => $clave,
-        'password_confirmation' => $clave,
-    ])->assertSessionHasErrors('password');
-
-    $this->assertGuest();
-})->with(['corta1', 'sololetrasaquimuchas', '1234567890123']);

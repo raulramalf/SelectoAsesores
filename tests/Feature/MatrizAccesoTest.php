@@ -67,7 +67,7 @@ it('cada rol solo entra donde le corresponde', function (string $metodo, string 
 
 it('las rutas del webhook y las públicas no exigen sesión', function (string $url) {
     $this->get($url)->assertSuccessful();
-})->with(['/', '/servicios', '/contacto', '/reserva', '/login', '/register', '/noticias', '/sitemap.xml', '/robots.txt']);
+})->with(['/', '/servicios', '/contacto', '/reserva', '/login', '/noticias', '/sitemap.xml', '/robots.txt']);
 
 it('un cliente solo ve sus propias citas y documentos', function () {
     $yo = usuarioDe('cliente');

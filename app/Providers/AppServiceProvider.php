@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        // Política de contraseñas única (registro, restablecer, cambiar desde el perfil):
+        // Política de contraseñas única (alta de cliente por el asesor, restablecer, cambiar desde el perfil):
         // mínimo 10, con letras y números. En producción además se rechazan las que constan en
         // filtraciones públicas (Have I Been Pwned, por k-anonimato: solo sale un prefijo del
         // hash SHA-1, nunca la contraseña ni el correo; si el servicio no responde, se acepta).
@@ -49,8 +49,5 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by($request->ip()),
             Limit::perHour(30)->by($request->ip()),
         ]);
-
-        // Altas de cuentas: 5 por hora y por IP
-        RateLimiter::for('registro', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
     }
 }

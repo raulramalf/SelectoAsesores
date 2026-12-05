@@ -18,7 +18,7 @@ Fecha: 3-dic-2026 · Rama: `claude/bold-bardeen-t0a0dc` · Alcance: código del 
 | Cabeceras de seguridad / CSP | Ninguna | CSP con *nonce*, HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP |
 | `npm audit` | 17 (2 críticas, 11 altas) | 0 |
 | `composer audit` (lock) | 79 avisos en 12 paquetes | 2 (paquete **de desarrollo**, inalcanzable en producción) |
-| axe-core WCAG 2.2 AA | 12 vistas de acceso/paneles con fallos + fallos en la web pública | 0 violaciones en 43 vistas |
+| axe-core WCAG 2.2 AA | 12 vistas de acceso/paneles con fallos + fallos en la web pública | 0 violaciones en 41 vistas |
 | Tests | 5 de Breeze rotos, sin tests de seguridad | Pest 173 · Vitest 10 · Playwright 67 |
 
 **Lo que tienes que hacer tú antes o al desplegar** está en el apartado 5; lo más urgente (P0): configurar
@@ -101,7 +101,7 @@ Cada hallazgo es **un commit**; el número es el del commit para `git show`.
 
 | Zona | Invitado | Cliente | Asesor | Admin |
 |---|---|---|---|---|
-| Web pública, `/noticias`, `/reserva`, `/contacto`, `/login`, `/register`, `sitemap.xml`, `robots.txt` | ✔ | ✔ | ✔ | ✔ |
+| Web pública, `/noticias`, `/reserva`, `/contacto`, `/login`, `sitemap.xml`, `robots.txt` | ✔ | ✔ | ✔ | ✔ |
 | `/dashboard`, `/dashboard/{citas,documentos,perfil,reserva}` | → login | ✔ (solo lo suyo) | 403 | 403 |
 | `/admin`, `/admin/{analisis,citas,documentos,perfil,noticias,clientes}` y sus acciones | → login | 403 | ✔ | ✔ |
 | Descarga de un documento | → login | solo si es suyo | ✔ | ✔ |
@@ -136,7 +136,7 @@ Si el despacho crece y cada asesor debe ver solo los suyos, hay que añadir `adv
 
 | Tema | Situación | Opción por defecto |
 |---|---|---|
-| Registro abierto | Cualquiera puede crear una cuenta de cliente (límite 5/h por IP). El correo **no** se verifica (sin `verified`). | Si el registro no es necesario, ciérralo o exige verificación de correo. |
+| ~~Registro abierto~~ | **Cerrado (diciembre de 2026).** `/register` ya no existe (404): las cuentas de cliente solo las crea el asesor o el administrador desde el panel (`POST /admin/clientes`, con la misma política de contraseña que el resto del sitio). | Nada que hacer. |
 | Consentimiento RGPD | Se guarda `consent_at` (contacto y solicitudes). No se guardan versión de la política ni IP. | Es minimización de datos: añade la versión de la política si necesitas acreditarla; la IP, solo si hay motivo. |
 | Códigos de recuperación 2FA | No existen: si pierdes el móvil, solo un administrador puede resetearlo. | Añadirlos (esfuerzo M). |
 | Asesores ven todos los clientes | Decisión actual, fijada en test. | Revisar si el equipo crece. |
@@ -157,7 +157,7 @@ Si el despacho crece y cada asesor debe ver solo los suyos, hay que añadir `adv
 
 ## 6. Accesibilidad (WCAG 2.2 AA)
 
-**Verificada** con axe-core (reglas `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa`) en Chromium sobre **43 vistas**
+**Verificada** con axe-core (reglas `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa`) en Chromium sobre **41 vistas**
 (web pública en escritorio y móvil, menú móvil abierto, acceso, panel de cliente y de administración): **0 violaciones**;
 antes, 12 vistas de acceso y paneles con fallos y varios en la pública (ver A11Y-01/02).
 

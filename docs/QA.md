@@ -7,7 +7,7 @@ Tres capas. Las tres se ejecutan solas en cada *push* y *pull request* con GitHu
 |---|---|---|---|
 | PHP | Pest | Rutas y permisos (matriz rol × ruta), webhook de n8n, documentos privados, autenticación y 2FA, formularios y antispam, cabeceras, SEO, calculadora | `php artisan test` |
 | JavaScript | `node --test` | Lógica del test de orden fiscal (semáforo, prioridades, acciones) | `npm run test:js` |
-| Navegador | Playwright + axe-core | WCAG 2.2 AA en 43 vistas, CSP sin violaciones, teclado y diálogos | `npm run test:e2e` |
+| Navegador | Playwright + axe-core | WCAG 2.2 AA en 41 vistas, CSP sin violaciones, teclado y diálogos | `npm run test:e2e` |
 
 Además, la CI ejecuta `composer audit --locked --no-dev` y `npm audit --audit-level=high`
 (falla si aparece algo de producción o una vulnerabilidad alta/crítica).
@@ -78,7 +78,7 @@ Qué hay en `tests/e2e/`:
 
 | Fichero | Qué comprueba |
 |---|---|
-| `accesibilidad.spec.js` | axe-core (WCAG 2.0/2.1/2.2 A y AA + buenas prácticas) en 15 páginas públicas × escritorio y móvil, el menú móvil abierto y 12 vistas de panel |
+| `accesibilidad.spec.js` | axe-core (WCAG 2.0/2.1/2.2 A y AA + buenas prácticas) en 14 páginas públicas × escritorio y móvil, el menú móvil abierto y 12 vistas de panel |
 | `seguridad.spec.js` | Cabeceras y CSP con *nonce*; **ninguna violación de la CSP ni error de consola** al navegar; un invitado no entra en los paneles |
 | `teclado.spec.js` | «Saltar al contenido», panel de Servicios con Esc, menú móvil (foco, `aria-expanded`, Esc), errores del formulario de contacto, diálogos de administración (foco atrapado, Esc, devolución del foco) y la ventana emergente de la portada (a los ~2 s o al bajar, oferta de 200 €, `?popup=1`, una vez por sesión, no para clientes con sesión) |
 
@@ -113,10 +113,10 @@ Ejecutado el 5-dic-2026 en un entorno con **PHP 8.3** (el repositorio pide 8.4),
 
 | Capa | Resultado |
 |---|---|
-| Pest (SQLite) | 195 tests, 1053 aserciones, todos correctos |
+| Pest (SQLite) | 196 tests, 1068 aserciones, todos correctos |
 | Pest (MariaDB 10.11) | 187 correctos (migraciones incluidas); los 8 nuevos (seeder, purga de solicitudes, Aviso legal) usan solo Eloquent y no dependen del motor |
 | `npm run test:js` | 10 correctos |
-| Playwright + axe | 76 correctos (con los dos usuarios de prueba) |
+| Playwright + axe | 73 correctos (con los dos usuarios de prueba) |
 | `npm audit` | 0 vulnerabilidades |
 | `composer audit` | 2 avisos de `symfony/yaml` (solo desarrollo) |
 

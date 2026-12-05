@@ -94,6 +94,11 @@ La web **no trae usuarios**. **No ejecutes `php artisan db:seed`** en producció
 conocidas (`admin1234`). Por seguridad, el seeder se niega a ejecutarse cuando `APP_ENV=production` y termina con un
 aviso, así que ni por error puede dejar esas cuentas en la web real.
 
+No hay registro público: `/register` no existe. Tú creas tu cuenta de administrador con este paso y, a partir de ahí, las
+cuentas de **clientes** las da de alta el asesor desde el panel (**Admin → Clientes → Añadir cliente**). Ese formulario
+exige la misma contraseña que el resto de la web (10 caracteres, con letras y números) y entrega tú la contraseña al cliente
+por un canal seguro.
+
 Sin consola, genera la sentencia en tu PC (la contraseña se pide por teclado, no se muestra ni queda en el historial; el
 resultado ya lleva la contraseña cifrada):
 
@@ -165,7 +170,7 @@ Haz estas comprobaciones en este orden. Cada una dice qué hacer si falla.
 
 | # | Abre | Debe pasar | Si falla |
 |---|---|---|---|
-| 1 | `https://www.selectoasesores.es/` | Carga la portada y a los ~2 s sale el popup de la tarifa de 200 € | Error 500 → mira el registro (abajo) |
+| 1 | `https://www.selectoasesores.es/` | Carga la portada y, al hacer scroll, sale el popup de la tarifa de 200 € + IVA | Error 500 → mira el registro (abajo) |
 | 2 | `https://www.selectoasesores.es/laravel/.env` (en la opción A también) | **Error 403 o 404. Si ves texto, corta ahí**: borra `laravel/.env` del servidor y avísame | Opción B: el servidor no respeta `.htaccess`: **usa la opción A**; si tampoco puedes, escríbeme y buscamos otra vía |
 | 3 | `http://selectoasesores.es/servicios` | Redirige a `https://www.selectoasesores.es/servicios` | `ERR_TOO_MANY_REDIRECTS` → en `.htaccess` borra las dos reglas del apartado «Dominio único» |
 | 4 | `/servicios`, `/contacto`, `/reserva`, `/test-orden-fiscal`, `/sitemap.xml`, `/robots.txt`, `/up` | Todas cargan (200) | 404 solo en subpáginas → `.htaccess` no se ha subido (están ocultos) |

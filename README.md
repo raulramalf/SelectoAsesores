@@ -138,7 +138,7 @@ npm run test:js
 
 * `php artisan test` (Pest): SEO (títulos y descripciones únicos), páginas públicas, formularios, calculadora y utilidades; permisos por rol (matriz rol × ruta), webhook de n8n, documentos privados, autenticación y 2FA, cabeceras de seguridad.
 * `npm run test:js`: lógica del test de orden fiscal (semáforo, prioridades y acciones).
-* `npm run test:e2e` (Playwright + axe, necesita la web en marcha): accesibilidad WCAG 2.2 AA en 43 vistas, CSP sin violaciones y manejo con teclado. Cómo prepararlo, variables y qué cubre cada prueba: [`docs/QA.md`](docs/QA.md).
+* `npm run test:e2e` (Playwright + axe, necesita la web en marcha): accesibilidad WCAG 2.2 AA en 41 vistas, CSP sin violaciones y manejo con teclado. Cómo prepararlo, variables y qué cubre cada prueba: [`docs/QA.md`](docs/QA.md).
 
 Todo esto se ejecuta solo en GitHub Actions (`.github/workflows/ci.yml`) en cada *push*.
 
@@ -168,7 +168,7 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 | `SELECTO_CALCULADORA` | Activa la calculadora (**en producción, `false` hasta verificar los parámetros**) |
 | `SELECTO_SUBVENCION` | Muestra u oculta la publicidad de la subvención (logotipos y texto en el pie y en «Nosotros»). Por defecto `true` |
 | `SELECTO_CABECERA` | Estilo de la cabecera: `izquierda` (monograma a la izquierda y menú a la derecha; por defecto), `bloque` (monograma en un recuadro propio), `centrada` (monograma en el centro) o `clasica` (monograma con el menú pegado) |
-| _(sin variable)_ | La ventana emergente de la portada sale a los 2 s o al bajar un poco la página, una vez por pestaña, y no a clientes con sesión. Para verla siempre al revisarla, abre `/?popup=1` |
+| _(sin variable)_ | La ventana emergente de la portada sale en cuanto se hace scroll, una vez por pestaña, y no a clientes con sesión. Para verla siempre al revisarla, abre `/?popup=1` |
 | `SELECTO_AVISOS_EMAIL` | Quién recibe el aviso de cada solicitud nueva |
 | `ANALITICA_PROVEEDOR/DOMINIO/SCRIPT` | Analítica sin cookies (Plausible o Umami) |
 
@@ -236,8 +236,8 @@ Resumen (detalle en [`docs/ACTUALIZACION-AUDITORIA.md`](docs/ACTUALIZACION-AUDIT
 * **Precios de empresas (200 €) y particulares (30 €):** se han mantenido los que ya figuraban en la web. Confírmalos.
 * **Redes sociales:** no se enseñan hasta que haya una URL real.
 * **Analítica:** elige Plausible o Umami (sin cookies, no requiere banner) y rellena `ANALITICA_*`.
-* **Legal, RGPD y fiscal (revisión de diciembre de 2026):** hallazgos con su norma y evidencia, lo que ya está bien, lo que falta fuera de la web y el orden recomendado en [`docs/AUDITORIA-LEGAL.md`](docs/AUDITORIA-LEGAL.md). Las que más cuentan: domicilio completo en el Aviso legal, IVA de la tarifa especial, si el registro de clientes sigue abierto y si eres sujeto obligado en prevención del blanqueo.
-* **Seguridad y accesibilidad (auditoría de diciembre de 2026):** hallazgos, lista de despliegue, decisiones pendientes y lo que queda **a verificar** en el servidor en [`docs/AUDITORIA-SEGURIDAD.md`](docs/AUDITORIA-SEGURIDAD.md). Las que más cuentan: registro abierto de clientes (¿lo quieres?), domicilio completo en el Aviso legal, códigos de recuperación del 2FA (no existen) y copias de seguridad.
+* **Legal, RGPD y fiscal (revisión de diciembre de 2026):** hallazgos con su norma y evidencia, lo que ya está bien, lo que falta fuera de la web y el orden recomendado en [`docs/AUDITORIA-LEGAL.md`](docs/AUDITORIA-LEGAL.md). Las que más cuentan: domicilio completo en el Aviso legal, fecha de fin de la tarifa especial, si eres sujeto obligado en prevención del blanqueo.
+* **Seguridad y accesibilidad (auditoría de diciembre de 2026):** hallazgos, lista de despliegue, decisiones pendientes y lo que queda **a verificar** en el servidor en [`docs/AUDITORIA-SEGURIDAD.md`](docs/AUDITORIA-SEGURIDAD.md). Las que más cuentan: domicilio completo en el Aviso legal, códigos de recuperación del 2FA (no existen) y copias de seguridad.
 
 ---
 
