@@ -84,8 +84,23 @@ Los nombres exactos pueden cambiar; búscalos en **Administrar**.
 
 | Síntoma | Causa y solución |
 |---|---|
-| No aparece el banner | `GOOGLE_ANALYTICS_ID` vacío, mal escrito (debe ser `G-` + letras/números) o no has subido el `www/build` nuevo. |
+| No aparece el banner | `GOOGLE_ANALYTICS_ID` vacío, mal escrito (debe ser `G-` + letras/números) o no has subido el `www/build` nuevo. Si no lo ves claro, usa el diagnóstico de la sección siguiente. |
 | Banner sí, pero Google no recibe visitas tras aceptar | Consola del navegador: si dice `Refused to load the script … Content Security Policy`, falta subir `app/Http/Middleware/SecurityHeaders.php` y `app/Support/GoogleAnalytics.php`. |
 | Visitas duplicadas en Google | Desactiva «Cambios de página basados en eventos del historial» (apartado 2). |
 | El banner reaparece en cada visita | Navegación privada o almacenamiento bloqueado: es lo esperado, no se puede recordar la elección. |
 | Quiero quitar Google Analytics | Vacía `GOOGLE_ANALYTICS_ID` en el `.env`. Desaparecen banner, carga de Google y los textos de Google en las políticas. |
+
+## Si el banner no sale: diagnóstico en el servidor
+
+Cuando el `.env` «parece bien» y aun así la web no enseña el banner (en el código fuente de la página aparece
+`"google_analytics":null`), el fichero `scripts/dinahosting/diagnostico-analitica.php` cuenta qué lee el servidor de verdad:
+
+1. Súbelo por FTP a `/selectoasesores/www/` (la carpeta donde está `index.php`).
+2. Ábrelo en el navegador: `https://www.selectoasesores.es/diagnostico-analitica.php`.
+3. Copia el texto completo que sale (no contiene secretos: el ID va recortado) y envíalo a quien te ayude.
+4. Se **borra solo** al terminar (también si la aplicación se para al arrancar). Si al final dice que no ha podido, bórralo desde FileZilla.
+
+Informa de: si el propio servidor define `GOOGLE_ANALYTICS_ID` (tapa al `.env`), cada línea de esa variable en el `.env` (comentada,
+vacía, repetida, con formato incorrecto como `UA-…`, `GTM-…`, comillas o espacios, o con el script entero pegado), si los cuatro ficheros
+PHP de esta versión están en su sitio, si existe `bootstrap/cache/config.php` (que ignoraría el `.env`), el estado de OPcache (que vacía en
+el momento) y el valor que ve Laravel al arrancar. Acaba con una **conclusión** de una frase. No escribe nada en la web ni en la base de datos.
