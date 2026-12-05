@@ -14,6 +14,12 @@ class DatabaseSeeder extends Seeder
     
     public function run(): void
     {
+        // Estas cuentas tienen contraseñas conocidas (están en el README): solo sirven para trabajar en local.
+        // En producción se crea la cuenta real con «php artisan usuario:crear».
+        if (app()->isProduction()) {
+            throw new \RuntimeException('DatabaseSeeder crea usuarios de prueba con contraseñas conocidas y no se ejecuta en producción. Usa: php artisan usuario:crear');
+        }
+
         // Crear el Asesor
         User::factory()->create([
             'name' => 'Asesor de Prueba',

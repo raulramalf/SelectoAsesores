@@ -91,7 +91,8 @@ Si ya había tablas con esos nombres, el importador dará error y no tocará nad
 ## 4. Crear tu usuario administrador
 
 La web **no trae usuarios**. **No ejecutes `php artisan db:seed`** en producción: crea cuentas de prueba con contraseñas
-conocidas (`admin1234`).
+conocidas (`admin1234`). Por seguridad, el seeder se niega a ejecutarse cuando `APP_ENV=production` y termina con un
+aviso, así que ni por error puede dejar esas cuentas en la web real.
 
 Sin consola, genera la sentencia en tu PC (la contraseña se pide por teclado, no se muestra ni queda en el historial; el
 resultado ya lleva la contraseña cifrada):
@@ -123,6 +124,20 @@ avisos por email se envían en la propia petición) y `SECURITY_HSTS_MAX_AGE=300
 
 Este fichero lleva contraseñas reales. **No lo subas a git, no lo mandes por correo** y no lo dejes en carpetas compartidas
 (la carpeta `dinahosting-paquete/` ya está en `.gitignore`).
+
+### Comprobar el paquete antes de subirlo
+
+Cuando hayas rellenado el `.env`, ejecuta:
+
+```bash
+npm run comprobar:dinahosting
+```
+
+Revisa el paquete **sin modificar nada** y avisa si queda algo de tu entorno de pruebas: `APP_URL` con `localhost`,
+`APP_DEBUG=true`, `APP_ENV=local`, SQLite en vez de MySQL, algún `RELLENAR` sin sustituir, un servidor de correo de
+pruebas, el fichero `www/hot` del servidor de desarrollo, una base de datos `.sqlite`, o documentos, avatares y registros
+locales dentro de `storage/`. Si hay algún problema, termina con error y te dice qué corregir; si todo está bien, muestra
+«Todo correcto. Ya puedes subirlo». Si usaste una carpeta distinta, añade `-- --salida=<carpeta>`.
 
 ## 6. Subir por FTP
 
@@ -183,6 +198,7 @@ obligar a usarlo durante meses. Cuando lleves un par de días y todo vaya bien p
 | Fichero | Para qué |
 |---|---|
 | `scripts/dinahosting/empaquetar.mjs` | Genera el paquete (copia, `composer --no-dev`, `index.php` adaptado, `.env`, prueba de arranque) |
+| `npm run comprobar:dinahosting` | Revisa el paquete y su `.env` antes de subir: nada de `localhost`, depuración ni datos locales |
 | `.env.dinahosting.example` | Plantilla del `.env` de producción (sin contraseñas) |
 | `public/.htaccess` | Dominio único con `www`, HTTPS, ficheros ocultos bloqueados, caché de `build/`, compresión |
 | `database/dinahosting/esquema-mysql.sql` | Esquema para importar en phpMyAdmin (un test avisa si se queda desfasado) |

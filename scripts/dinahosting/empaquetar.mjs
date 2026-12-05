@@ -15,6 +15,10 @@
  *
  * Requisitos en tu PC: PHP 8.4, Composer y Node.js (los mismos que para trabajar en local).
  * Opciones: --sin-frontend (no vuelve a compilar), --salida=<carpeta>, --composer-args="<opciones extra>"
+ *
+ *   npm run comprobar:dinahosting     → revisa el paquete YA generado y con el .env rellenado, ANTES de subirlo:
+ *                                       sin valores de prueba (localhost, depuración, SQLite…), sin datos locales
+ *                                       dentro y con todo lo necesario. No modifica nada; sale con error si algo falla.
  */
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -54,6 +58,96 @@ function capturar(orden, args, opciones = {}) {
     const r = spawnSync(orden, preparar(args), { cwd: RAIZ, encoding: 'utf8', shell: enWindows, ...opciones })
     return { ok: !r.error && r.status === 0, salida: (r.stdout ?? '').trim(), error: (r.stderr ?? '').trim() }
 }
+
+// --- Modo --comprobar: revisa un paquete ya generado y editado -------------------------------------
+function comprobarPaquete() {
+    const resultados = []
+    const bien = (texto) => resultados.push({ tipo: 'ok', texto })
+    const mal = (texto) => resultados.push({ tipo: 'mal', texto })
+    const ojo = (texto) => resultados.push({ tipo: 'ojo', texto })
+
+    const app = [join(SALIDA, 'laravel'), join(WWW, 'laravel')].find((c) => existsSync(join(c, '.env')))
+    if (!app) {
+        console.error(`\n\x1b[31m✗ No encuentro ningún .env en ${SALIDA}. Genera antes el paquete con «npm run empaquetar:dinahosting».\x1b[0m\n`)
+        process.exit(1)
+    }
+    const opcionB = app === join(WWW, 'laravel')
+    const env = readFileSync(join(app, '.env'), 'utf8')
+    const valor = (clave) => env.match(new RegExp(`^${clave}=(.*)$`, 'm'))?.[1].trim().replace(/^["']|["']$/g, '') ?? ''
+    const local = (url) => {
+        try {
+            const host = new URL(url).hostname.toLowerCase()
+            return /^(localhost|127\.|0\.0\.0\.0|\[?::1\]?)/.test(host) || /\.(test|local|localhost|invalid)$/.test(host)
+        } catch {
+            return true
+        }
+    }
+
+    console.log(`\n\x1b[1mRevisando ${app}\x1b[0m (opción ${opcionB ? 'B' : 'A'})\n`)
+
+    // Valores de producción
+    const sinRellenar = [...env.matchAll(/^([A-Z_]+)=RELLENAR\s*$/gm)].map((m) => m[1])
+    sinRellenar.length ? mal(`Faltan por rellenar en el .env: ${sinRellenar.join(', ')}`) : bien('No queda ningún «RELLENAR» en el .env')
+    valor('APP_ENV') === 'production' ? bien('APP_ENV=production') : mal(`APP_ENV debe ser production (es «${valor('APP_ENV')}»)`)
+    valor('APP_DEBUG') === 'false' ? bien('APP_DEBUG=false (la web no enseña errores internos)') : mal(`APP_DEBUG debe ser false (es «${valor('APP_DEBUG')}»): enseñaría rutas y contraseñas en pantalla`)
+    const url = valor('APP_URL')
+    if (!url.startsWith('https://') || local(url)) {
+        mal(`APP_URL debe ser la dirección pública con https (es «${url}»): de ahí salen el canonical, el sitemap y los enlaces`)
+    } else {
+        bien(`APP_URL=${url}`)
+        if (new URL(url).hostname !== 'www.selectoasesores.es') ojo(`APP_URL no es www.selectoasesores.es (es ${new URL(url).hostname}): el .htaccess redirige a ese dominio`)
+    }
+    /^base64:.{40,}$/.test(valor('APP_KEY')) ? bien('APP_KEY generada') : mal('Falta APP_KEY: vuelve a generar el paquete')
+    valor('DB_CONNECTION') === 'mysql' ? bien('Base de datos: MySQL') : mal(`DB_CONNECTION debe ser mysql (es «${valor('DB_CONNECTION')}»)`)
+    if (['localhost', '127.0.0.1'].includes(valor('DB_HOST'))) ojo(`DB_HOST=${valor('DB_HOST')}: si el panel de Dinahosting indica otro servidor de MySQL, cámbialo`)
+    valor('MAIL_MAILER') === 'smtp' ? bien('Correo: SMTP') : ojo(`MAIL_MAILER=${valor('MAIL_MAILER')}: los avisos de solicitudes NO se enviarán por email`)
+    valor('SESSION_SECURE_COOKIE') === 'true' ? bien('Cookies de sesión solo por HTTPS') : mal('SESSION_SECURE_COOKIE debe ser true')
+    const esperado = opcionB ? '../storage' : '../www/storage'
+    valor('FILESYSTEM_PUBLIC_ROOT') === esperado ? bien(`Avatares en ${esperado}`) : mal(`FILESYSTEM_PUBLIC_ROOT debería ser ${esperado} (es «${valor('FILESYSTEM_PUBLIC_ROOT')}»)`)
+    if (valor('MAIL_MAILER') === 'smtp' && /localhost|127\.0\.0\.1|mailpit|mailhog/i.test(valor('MAIL_HOST'))) {
+        mal('MAIL_HOST apunta a un servidor de pruebas: pon el servidor SMTP de tu cuenta de correo')
+    }
+
+    // Ficheros imprescindibles y nada de desarrollo
+    existsSync(join(WWW, 'index.php')) ? bien('www/index.php') : mal('Falta www/index.php')
+    existsSync(join(WWW, '.htaccess')) ? bien('www/.htaccess (redirecciones y bloqueos)') : mal('Falta www/.htaccess: sin él no funcionan las subpáginas ni la seguridad')
+    existsSync(join(WWW, 'build', 'manifest.json')) ? bien('www/build (parte visual compilada)') : mal('Falta www/build/manifest.json: la web saldría sin estilo')
+    existsSync(join(WWW, 'hot')) ? mal('Existe www/hot: es del servidor de desarrollo y rompería la web. Bórralo') : bien('Sin fichero «hot» de desarrollo')
+    existsSync(join(app, 'vendor', 'autoload.php')) ? bien('vendor/ instalado') : mal('Falta vendor/autoload.php')
+
+    // Nada de datos locales dentro del paquete
+    const ajenos = []
+    const buscar = (carpeta, permitidos) => {
+        if (!existsSync(carpeta)) return
+        for (const nombre of readdirSync(carpeta)) {
+            const ruta = join(carpeta, nombre)
+            if (statSync(ruta).isDirectory()) buscar(ruta, permitidos)
+            else if (!permitidos.includes(nombre)) ajenos.push(relative(SALIDA, ruta))
+        }
+    }
+    buscar(join(app, 'storage'), ['.gitignore'])
+    buscar(join(WWW, 'storage'), ['.htaccess', '.gitignore'])
+    const bases = []
+    const sqlite = (carpeta) => {
+        for (const nombre of readdirSync(carpeta)) {
+            const ruta = join(carpeta, nombre)
+            if (statSync(ruta).isDirectory()) sqlite(ruta)
+            else if (/\.(sqlite3?|db)$/i.test(nombre)) bases.push(relative(SALIDA, ruta))
+        }
+    }
+    sqlite(join(app, 'database'))
+    ajenos.length ? mal(`Hay ficheros locales dentro de storage (documentos, avatares o registros de pruebas): ${ajenos.slice(0, 3).join(', ')}${ajenos.length > 3 ? '…' : ''}`) : bien('storage vacío: ningún documento, avatar ni registro local')
+    bases.length ? mal(`Hay una base de datos local dentro del paquete: ${bases.join(', ')}`) : bien('Ninguna base de datos local en el paquete')
+    existsSync(join(app, 'database', 'dinahosting')) ? ojo('database/dinahosting no debería estar en el servidor (el SQL se importa desde phpMyAdmin)') : bien('Sin el SQL de importación en el servidor')
+
+    const marcas = { ok: '\x1b[32m✓\x1b[0m', mal: '\x1b[31m✗\x1b[0m', ojo: '\x1b[33m!\x1b[0m' }
+    for (const r of resultados) console.log(`  ${marcas[r.tipo]} ${r.texto}`)
+    const fallos = resultados.filter((r) => r.tipo === 'mal').length
+    const avisos = resultados.filter((r) => r.tipo === 'ojo').length
+    console.log(fallos ? `\n\x1b[31m✗ ${fallos} problema(s): corrígelos y vuelve a ejecutar la comprobación antes de subir.\x1b[0m\n` : `\n\x1b[32m✓ Todo correcto${avisos ? ` (${avisos} aviso(s) a revisar)` : ''}. Ya puedes subirlo.\x1b[0m\n`)
+    process.exit(fallos ? 1 : 0)
+}
+if (argumentos.includes('--comprobar')) comprobarPaquete()
 
 // --- 0. Comprobaciones ----------------------------------------------------------------------------
 titulo('Comprobando herramientas')
@@ -278,5 +372,6 @@ console.log(`
   ANTES de subir, abre ${join(relative(RAIZ, APP) || APP, '.env')} y rellena:
 ${pendientes.length ? pendientes.map((p) => `    · ${p}`).join('\n') : '    (nada pendiente)'}
 
+  Cuando lo hayas rellenado, compruébalo antes de subir:  npm run comprobar:dinahosting
   Guía paso a paso: docs/DESPLIEGUE-DINAHOSTING.md
 `)

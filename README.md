@@ -178,7 +178,8 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 
 > **Hosting de Dinahosting por FTP** (el caso de www.selectoasesores.es): no sigas esta sección, usa la guía
 > [`docs/DESPLIEGUE-DINAHOSTING.md`](docs/DESPLIEGUE-DINAHOSTING.md). Un solo comando (`npm run empaquetar:dinahosting`)
-> deja lista la carpeta que se sube, con el `.htaccess`, el `.env` de producción y el esquema SQL para phpMyAdmin.
+> deja lista la carpeta que se sube, con el `.htaccess`, el `.env` de producción y el esquema SQL para phpMyAdmin, y
+> `npm run comprobar:dinahosting` verifica antes de subir que no queda nada de entorno local (`localhost`, depuración, SQLite…).
 > Lo que sigue describe el despliegue con acceso a consola (IIS, Docker, un servidor propio).
 
 Requisitos del hosting: **PHP 8.4+**, Composer y Node.js (o compilar en tu PC y subir `public/build`), con el **document root apuntando a `public/`**.
