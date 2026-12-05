@@ -1,3 +1,13 @@
+# Selecto Asesores · Apache (Dinahosting y cualquier hosting con .htaccess).
+# Es el .htaccess de Laravel más: dominio único con www, HTTPS, ficheros ocultos bloqueados y caché de
+# los ficheros compilados. Guía: docs/DESPLIEGUE-DINAHOSTING.md
+
+# Si un proxy delante del servidor termina el HTTPS, que PHP lo sepa (así Laravel genera enlaces https,
+# envía HSTS y marca las cookies como seguras).
+<IfModule mod_setenvif.c>
+    SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
@@ -5,6 +15,31 @@
 
     RewriteEngine On
 
+    # --- Dominio único: selectoasesores.es → www.selectoasesores.es, siempre por HTTPS (301) -------------
+    # Solo actúa con el dominio real: con una IP o un dominio temporal de pruebas no redirige.
+    # Si el navegador dice «demasiadas redirecciones», borra las dos reglas de este apartado: significa
+    # que el HTTPS lo termina otro servidor que no avisa y la comprobación de abajo falla.
+    RewriteCond %{HTTP_HOST} ^selectoasesores\.es$ [NC]
+    RewriteRule ^ https://www.selectoasesores.es%{REQUEST_URI} [L,R=301]
+
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+    RewriteCond %{HTTP_HOST} ^www\.selectoasesores\.es$ [NC]
+    RewriteRule ^ https://www.selectoasesores.es%{REQUEST_URI} [L,R=301]
+
+    # --- Nada oculto ni interno se sirve nunca ---------------------------------------------------------
+    # .env, .git, .htpasswd… (se deja pasar /.well-known/ para la renovación de certificados y security.txt)
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+    # Configuración de IIS (no se usa aquí)
+    RewriteRule ^web\.config$ - [F,L]
+    # Si la aplicación se sube dentro de esta carpeta (docs/DESPLIEGUE-DINAHOSTING.md, opción B), su código
+    # y su .env quedan inaccesibles desde la web. Es una segunda barrera además del .htaccess de esa carpeta.
+    RewriteRule ^laravel(/|$) - [F,L]
+
+    # Ficheros compilados con huella en el nombre (nunca cambian con el mismo nombre): caché de un año.
+    RewriteRule ^build/ - [E=SX_INMUTABLE:1]
+
+    # --- Laravel ---------------------------------------------------------------------------------------
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -22,4 +57,16 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Los ficheros estáticos no pasan por PHP: se les pone aquí lo mínimo (el resto de cabeceras de
+    # seguridad las añade la aplicación en las páginas, ver app/Http/Middleware/SecurityHeaders.php).
+    Header always set X-Content-Type-Options "nosniff"
+    Header always unset X-Powered-By
+    Header set Cache-Control "public, max-age=31536000, immutable" env=SX_INMUTABLE
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/javascript application/json image/svg+xml
 </IfModule>

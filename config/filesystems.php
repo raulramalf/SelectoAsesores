@@ -48,9 +48,13 @@ return [
             'throw' => true,
         ],
 
+        // Archivos con URL pública (avatares, en /storage/...). Normalmente es storage/app/public + el enlace
+        // simbólico de «php artisan storage:link». En un hosting sin SSH no se pueden crear enlaces: con
+        // FILESYSTEM_PUBLIC_ROOT (ruta relativa a la carpeta de la aplicación, p. ej. ../www/storage) el disco
+        // escribe directamente dentro de la carpeta web. Ver docs/DESPLIEGUE-DINAHOSTING.md.
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            'root' => env('FILESYSTEM_PUBLIC_ROOT') ? base_path(env('FILESYSTEM_PUBLIC_ROOT')) : storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,

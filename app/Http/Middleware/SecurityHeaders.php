@@ -77,8 +77,9 @@ class SecurityHeaders
             'script-src' => array_filter(["'self'", $nonce ? "'nonce-{$nonce}'" : null, $extra('script_extra')]),
             // Vite genera hojas de estilo externas; los estilos de los componentes se aplican por CSSOM.
             'style-src' => ["'self'"],
-            // data: para el QR del 2FA y miniaturas; https: para las imágenes de las noticias que llegan por n8n.
-            'img-src' => ["'self'", 'data:', 'https:'],
+            // data: para el QR del 2FA y miniaturas; blob: para la vista previa del avatar antes de subirlo
+            // (la crea el propio navegador con el archivo elegido); https: para las imágenes de las noticias de n8n.
+            'img-src' => ["'self'", 'data:', 'blob:', 'https:'],
             'font-src' => ["'self'"],
             'connect-src' => array_filter(["'self'", $extra('connect_extra')]),
             'frame-src' => array_filter($extra('frame_extra') !== '' ? [$extra('frame_extra')] : ["'none'"]),

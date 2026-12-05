@@ -1,0 +1,216 @@
+# Publicar la web en Dinahosting (por FTP)
+
+Guía para subir Selecto Asesores a un hosting de Dinahosting **solo con FTP/SFTP y phpMyAdmin**, sin necesidad de consola.
+El proyecto genera por ti la carpeta lista para subir: no tienes que decidir qué copiar.
+
+> **Qué está comprobado y qué no.** El paquete se ha probado en un servidor **Apache real** con PHP, **MariaDB 10.11**
+> (las 20 migraciones, el importador SQL y toda la batería de pruebas), HTTPS, inicio de sesión, subida de avatar y las
+> reglas de `.htaccess`. Lo que **no** he podido ver es el panel ni el servidor de Dinahosting: los datos que dependen de
+> ellos (servidor de MySQL, servidor SMTP, si puedes crear carpetas al lado de `www`) están marcados con **«Confírmalo»**
+> y la lista de comprobaciones del [paso 7](#7-comprobar-que-todo-funciona) detecta cualquier diferencia.
+
+Lo que sí consta en la ayuda de Dinahosting: la carpeta pública es **`www`**; la versión de PHP se cambia en el panel
+(**Hosting → Servidor → PHP → Versión PHP**) y **PHP 8.4 está disponible**; phpMyAdmin viene instalado (**Hosting → Bases
+de datos**); el FTP y el SFTP se activan en la sección FTP; hay consola SSH en los hostings Linux; y para enviar correo
+con autenticación se usa el usuario y la contraseña de una cuenta de correo del hosting. Fuentes:
+[FTP](https://dinahosting.com/ayuda/ftp/), [PHP 8.4](https://dinahosting.com/blog/nuevo-php-8-4/),
+[correo con PHP](https://dinahosting.com/ayuda/como-puedo-enviar-correos-con-php/),
+[tareas programadas](https://dinahosting.com/ayuda/tareas-programadas-linux/).
+
+## Resumen
+
+| # | Dónde | Qué |
+|---|---|---|
+| 1 | Panel de Dinahosting | PHP 8.4, base de datos MySQL, cuenta de correo, datos de FTP |
+| 2 | Tu PC | `npm run empaquetar:dinahosting` → carpeta `dinahosting-paquete/` |
+| 3 | phpMyAdmin | Importar `esquema-mysql.sql` |
+| 4 | Tu PC + phpMyAdmin | Crear tu usuario administrador |
+| 5 | Tu PC | Rellenar `laravel/.env` |
+| 6 | FileZilla | Subir `laravel/` y `www/` |
+| 7 | Navegador | Comprobaciones |
+| 8 | Unos días después | Subir HSTS a un año |
+
+## 0. Qué necesitas
+
+- En tu PC, lo mismo que para trabajar en local: **PHP 8.4**, **Composer** y **Node.js** (ver el README).
+- **FileZilla** (o cualquier cliente FTP). En FileZilla activa *Servidor → Forzar mostrar archivos ocultos*: sin eso no verás
+  `.htaccess` ni `.env`, que son imprescindibles.
+- Los datos de FTP del panel (servidor, usuario, contraseña). Si el panel ofrece **SFTP**, úsalo: va cifrado.
+
+## 1. En el panel de Dinahosting
+
+1. **PHP 8.4**: *Hosting → Servidor → PHP → Versión PHP*. La aplicación lo exige (`composer.json`).
+2. **Base de datos MySQL**: *Hosting → Bases de datos* → crea una base de datos y un usuario. Apunta **servidor, nombre,
+   usuario y contraseña** (el servidor suele no ser `localhost`: **Confírmalo** en esa pantalla).
+3. **Cuenta de correo** del propio dominio para los avisos (por ejemplo `info@selectoasesores.es`) y los datos de su
+   servidor SMTP (servidor, puerto, cifrado). **Confírmalo** en la ayuda de tu cuenta de correo. La cuenta remitente debe existir en el hosting.
+
+## 2. Generar el paquete (en tu PC)
+
+Dentro de la carpeta del proyecto, con PHP 8.4:
+
+```bash
+git pull
+composer install
+npm ci
+npm run empaquetar:dinahosting
+```
+
+El script compila la parte visual, copia solo lo necesario, instala las dependencias de PHP **de producción**, genera una
+`APP_KEY` nueva, comprueba que la copia arranca y te dice qué falta por rellenar. Crea esto (no toca tus carpetas de trabajo):
+
+```
+dinahosting-paquete/
+├── laravel/            ← la aplicación (código, dependencias y .env). NO es pública.
+├── www/                ← lo que va dentro de la carpeta «www» de Dinahosting
+└── esquema-mysql.sql   ← se importa en phpMyAdmin (no se sube por FTP)
+```
+
+**Dos formas de colocarlo.** Elige según lo que te deje hacer Dinahosting por FTP:
+
+| Opción | Cómo se genera | Dónde queda en el servidor | Seguridad |
+|---|---|---|---|
+| **A (recomendada)** | `npm run empaquetar:dinahosting` | `laravel/` **al lado** de `www/`, fuera de la carpeta pública | El código y el `.env` no se pueden pedir por URL |
+| **B** | `npm run empaquetar:dinahosting -- --dentro-de-www` | todo dentro de `www/` (la aplicación en `www/laravel/`) | Depende de que el servidor respete `.htaccess` (hay dos barreras; compruébalo en el paso 7) |
+
+Para saber si puedes usar la A: conéctate por FTP y mira si, además de `www`, puedes crear una carpeta en el mismo nivel.
+**Confírmalo**: si tu cuenta FTP está limitada a `www`, usa la B.
+
+> El paquete pesa unos 80 MB y más de 14.000 ficheros (casi todo es `vendor/`). La primera subida tarda; las siguientes,
+> no (ver «Actualizar la web»).
+
+## 3. Crear las tablas (phpMyAdmin)
+
+1. En el panel, abre phpMyAdmin (*Hosting → Bases de datos*) y **selecciona tu base de datos** en la columna izquierda.
+2. Pestaña **Importar** → elige `dinahosting-paquete/esquema-mysql.sql` → **Importar**.
+3. Deben aparecer **17 tablas** (`users`, `appointments`, `contact_messages`, `documents`…). Está vacío: no contiene
+   usuarios ni datos.
+
+Si ya había tablas con esos nombres, el importador dará error y no tocará nada: usa una base de datos nueva.
+
+## 4. Crear tu usuario administrador
+
+La web **no trae usuarios**. **No ejecutes `php artisan db:seed`** en producción: crea cuentas de prueba con contraseñas
+conocidas (`admin1234`).
+
+Sin consola, genera la sentencia en tu PC (la contraseña se pide por teclado, no se muestra ni queda en el historial; el
+resultado ya lleva la contraseña cifrada):
+
+```bash
+php artisan usuario:crear tu-correo@ejemplo.com --nombre="Tu nombre" --sql
+```
+
+Copia la línea `INSERT INTO …` que imprime, ve a phpMyAdmin → tu base de datos → pestaña **SQL**, pégala y pulsa
+**Continuar**. Para crear un asesor en vez de administrador añade `--rol=asesor`.
+
+Con SSH, es más directo (crea el usuario en la base de datos del servidor): `php artisan usuario:crear tu-correo@ejemplo.com`.
+
+La contraseña debe tener al menos 10 caracteres, con letras y números. Cámbiala si alguna vez sospechas que se ha filtrado.
+
+## 5. Rellenar el `.env`
+
+Abre `dinahosting-paquete/laravel/.env` (o `…/www/laravel/.env` en la opción B) con un editor de texto y rellena lo que dice
+`RELLENAR`:
+
+| Variable | Qué poner |
+|---|---|
+| `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Los datos de la base de datos del paso 1 |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Los de tu cuenta de correo. Puerto 465 → `MAIL_SCHEME=smtps`; puerto 587 → déjalo en `null` |
+
+El resto ya está puesto para producción: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://www.selectoasesores.es`,
+cookies de sesión seguras y cifradas, cola `sync` (un hosting compartido no puede mantener procesos en segundo plano: los
+avisos por email se envían en la propia petición) y `SECURITY_HSTS_MAX_AGE=300`.
+
+Este fichero lleva contraseñas reales. **No lo subas a git, no lo mandes por correo** y no lo dejes en carpetas compartidas
+(la carpeta `dinahosting-paquete/` ya está en `.gitignore`).
+
+## 6. Subir por FTP
+
+**Antes, haz copia de lo que hay ahora** en `www` (descárgalo a una carpeta de tu PC): si algo falla, puedes volver atrás.
+
+Opción **A**:
+
+1. Sube la carpeta **`laravel/`** entera al mismo nivel que `www` (no dentro de ella). Es lo que más tarda. Si se corta,
+   FileZilla puede reanudar; si queda algún fichero a medias, `vendor/` fallará con un «Class not found»: vuelve a subir.
+2. Cuando termine, sube **el contenido** de `www/` (no la carpeta, su contenido: `index.php`, `.htaccess`, `build/`,
+   `images/`…) dentro de la carpeta `www` de Dinahosting, sobrescribiendo.
+
+Opción **B**: sube **el contenido** de `www/` dentro de la carpeta `www` de Dinahosting; incluye la subcarpeta `laravel/`.
+
+Ajustes de FileZilla que ayudan: *Transferencias → Número máximo de transferencias simultáneas* a 5–8 y tipo de transferencia
+*Binario*. Comprueba al terminar que el servidor tiene los mismos ficheros que tu paquete (el tamaño de `vendor/` es la pista).
+
+Permisos: `laravel/storage/` y `laravel/bootstrap/cache/` deben poder escribirse por el servidor web. Normalmente ya lo están.
+Si ves errores de «Permission denied», en FileZilla →
+clic derecho en esas carpetas → *Atributos de archivo* → `775`, marcando «Reiniciar a subdirectorios».
+
+## 7. Comprobar que todo funciona
+
+Haz estas comprobaciones en este orden. Cada una dice qué hacer si falla.
+
+| # | Abre | Debe pasar | Si falla |
+|---|---|---|---|
+| 1 | `https://www.selectoasesores.es/` | Carga la portada y a los ~2 s sale el popup de la tarifa de 200 € | Error 500 → mira el registro (abajo) |
+| 2 | `https://www.selectoasesores.es/laravel/.env` (en la opción A también) | **Error 403 o 404. Si ves texto, corta ahí**: borra `laravel/.env` del servidor y avísame | Opción B: el servidor no respeta `.htaccess`: **usa la opción A**; si tampoco puedes, escríbeme y buscamos otra vía |
+| 3 | `http://selectoasesores.es/servicios` | Redirige a `https://www.selectoasesores.es/servicios` | `ERR_TOO_MANY_REDIRECTS` → en `.htaccess` borra las dos reglas del apartado «Dominio único» |
+| 4 | `/servicios`, `/contacto`, `/reserva`, `/test-orden-fiscal`, `/sitemap.xml`, `/robots.txt`, `/up` | Todas cargan (200) | 404 solo en subpáginas → `.htaccess` no se ha subido (están ocultos) |
+| 5 | `/login` con tu usuario | Entras en `/admin` | «Credenciales incorrectas» → repite el paso 4 |
+| 6 | Perfil → cambiar la foto | La foto se ve y se guarda en `www/storage/avatars/` | Error al guardar → permisos de `www/storage` |
+| 7 | Enviar una solicitud desde `/reserva` | Llega el aviso a tu correo y la solicitud aparece en el panel | Aparece en el panel pero no llega el correo → revisa `MAIL_*` |
+| 8 | `https://www.selectoasesores.es/.git/config` y `/web.config` | 403 o 404 | — |
+
+**Dónde ver los errores.** Por FTP, descarga `laravel/storage/logs/laravel-AAAA-MM-DD.log` (solo registra avisos y errores, pero puede
+contener correos u otros datos de la consulta que falló: no lo compartas sin revisarlo). Con `APP_DEBUG=false` la web nunca enseña detalles al visitante.
+
+Errores típicos:
+
+| Síntoma | Causa | Arreglo |
+|---|---|---|
+| «No application encryption key has been specified» | No se subió el `.env` (es un fichero oculto) | Activa «mostrar archivos ocultos» y vuelve a subirlo |
+| Página en blanco o `Class … not found` | `vendor/` incompleto | Vuelve a subir `laravel/vendor` |
+| `SQLSTATE … Access denied` | Datos de la base de datos mal copiados | Revisa `DB_*` en el `.env` del servidor |
+| Las imágenes y el CSS no cargan, la web sale sin estilo | `www/build/` sin subir, o el dominio no es `https://` | Sube `www/build/` completo |
+| Error 419 al enviar formularios | Cookies: el sitio se abrió por `http://` | Entra siempre por `https://www.` |
+
+## 8. Subir HSTS a un año
+
+El `.env` empieza con `SECURITY_HSTS_MAX_AGE=300` (5 minutos): si el HTTPS fallara, el navegador no se «acordaría» de
+obligar a usarlo durante meses. Cuando lleves un par de días y todo vaya bien por `https://`, edita el `.env` del servidor y pon
+`SECURITY_HSTS_MAX_AGE=31536000`. No actives `SECURITY_HSTS_PRELOAD` sin leer [`SEGURIDAD-SERVIDOR.md`](SEGURIDAD-SERVIDOR.md).
+
+## Qué hace cada pieza
+
+| Fichero | Para qué |
+|---|---|
+| `scripts/dinahosting/empaquetar.mjs` | Genera el paquete (copia, `composer --no-dev`, `index.php` adaptado, `.env`, prueba de arranque) |
+| `.env.dinahosting.example` | Plantilla del `.env` de producción (sin contraseñas) |
+| `public/.htaccess` | Dominio único con `www`, HTTPS, ficheros ocultos bloqueados, caché de `build/`, compresión |
+| `database/dinahosting/esquema-mysql.sql` | Esquema para importar en phpMyAdmin (un test avisa si se queda desfasado) |
+| `scripts/dinahosting/generar-esquema-sql.sh` | Regenera ese esquema cuando se añade una migración (necesita MySQL/MariaDB local) |
+| `php artisan usuario:crear` | Crea tu cuenta sin pasar por el seeder de pruebas (con `--sql`, genera el INSERT para phpMyAdmin) |
+| `FILESYSTEM_PUBLIC_ROOT` | Hace que los avatares se guarden dentro de `www/storage`, porque por FTP no se pueden crear enlaces simbólicos |
+
+## Actualizar la web más adelante
+
+1. `git pull`, `composer install`, `npm ci` y `npm run empaquetar:dinahosting`.
+2. Sube **`www/`** (siempre, por el contenido de `build/`) y de **`laravel/`** solo `app/`, `config/`, `routes/`,
+   `resources/`, `lang/`, `database/` y `bootstrap/`. **No vuelvas a subir `vendor/`** salvo que haya cambiado
+   `composer.lock`. **Nunca sobrescribas** `laravel/.env`, ni `laravel/storage/` (ahí están los registros y los
+   documentos de tus clientes), ni `www/storage/` (los avatares).
+3. Si el cambio incluye una migración nueva (carpeta `database/migrations/`), hay que aplicarla en la base de datos:
+   con SSH, `php artisan migrate --force`; sin SSH, pídeme el SQL de esa migración antes de subir.
+
+## Copias de seguridad
+
+Dinahosting hace sus propias copias, pero **no dependas de ellas**. Guarda de vez en cuando:
+
+- La base de datos (phpMyAdmin → *Exportar*).
+- `laravel/storage/app/private/` (documentos de clientes) y `www/storage/avatars/`.
+- Tu `laravel/.env` en un lugar privado (un gestor de contraseñas): sin él no puedes descifrar las sesiones ni restaurar la web igual.
+
+## Qué no hace falta
+
+- **Tareas programadas (cron):** el proyecto no tiene ninguna.
+- **Colas:** van en modo `sync`.
+- **`php artisan storage:link`:** sustituido por `FILESYSTEM_PUBLIC_ROOT`.
+- **`config:cache` y `route:cache`:** opcionales y solo con SSH; la web va bien sin ellos.

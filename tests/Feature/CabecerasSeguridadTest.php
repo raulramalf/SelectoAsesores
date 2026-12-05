@@ -101,3 +101,12 @@ it('admite orígenes extra por configuración sin abrir nada más', function () 
     expect($csp)->toContain('frame-src https://www.ejemplo.test')->toContain('https://cdn.ejemplo.test')
         ->not->toContain("frame-src 'none'");
 });
+
+it('la CSP permite blob: en imágenes (vista previa del avatar) pero no en scripts', function () {
+    $csp = $this->get('/')->headers->get('Content-Security-Policy');
+
+    preg_match('/script-src ([^;]+)/', $csp, $scripts);
+
+    expect($csp)->toContain("img-src 'self' data: blob: https:")
+        ->and($scripts[1])->not->toContain('blob:');
+});

@@ -109,11 +109,12 @@ desarrollo (no se instala con `--no-dev`) y no entra en esta comprobación.
 
 ## 4. Resultado de la última ejecución local
 
-Ejecutado el 3-dic-2026 en un entorno con **PHP 8.3** (el repositorio pide 8.4), sobre una copia con `php ^8.3`:
+Ejecutado el 5-dic-2026 en un entorno con **PHP 8.3** (el repositorio pide 8.4), sobre una copia con `php ^8.3`:
 
 | Capa | Resultado |
 |---|---|
-| Pest | 176 tests, 960 aserciones, todos correctos |
+| Pest (SQLite) | 187 tests, 998 aserciones, todos correctos |
+| Pest (MariaDB 10.11) | Los mismos 187, todos correctos (migraciones incluidas) |
 | `npm run test:js` | 10 correctos |
 | Playwright + axe | 76 correctos (con los dos usuarios de prueba) |
 | `npm audit` | 0 vulnerabilidades |
@@ -124,6 +125,6 @@ La confirmación definitiva en PHP 8.4 la da la primera ejecución de la CI.
 ## 5. Qué no cubre
 
 - **Rendimiento y carga:** no hay pruebas de carga (k6 u otras). Si se hacen, solo contra un entorno de pruebas, nunca contra producción.
-- **Servidor real:** `public/web.config` (IIS) y `docker/nginx/default.conf` no se ejecutan en estas pruebas. Compruébalos con los `curl -I` de [`SEGURIDAD-SERVIDOR.md`](SEGURIDAD-SERVIDOR.md#4-comprobación-posterior-solo-lectura) tras desplegar.
+- **Servidor real:** `public/web.config` (IIS) y `docker/nginx/default.conf` no se ejecutan en estas pruebas. `public/.htaccess` y el paquete de Dinahosting se probaron en un Apache de pruebas (redirecciones, ficheros bloqueados, HTTPS, inicio de sesión, avatar), **no** en el servidor de Dinahosting: sigue la lista de comprobaciones de [`DESPLIEGUE-DINAHOSTING.md`](DESPLIEGUE-DINAHOSTING.md#7-comprobar-que-todo-funciona). Compruébalos con los `curl -I` de [`SEGURIDAD-SERVIDOR.md`](SEGURIDAD-SERVIDOR.md#4-comprobación-posterior-solo-lectura) tras desplegar.
 - **Correo real, n8n real y copias de seguridad:** se prueban con `MAIL_MAILER=log` y peticiones simuladas; hay que verificarlos en el servidor.
 - **Otros navegadores:** solo Chromium. Firefox y Safari quedan para una revisión manual.

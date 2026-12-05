@@ -176,6 +176,11 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 
 ## 7. Publicar en el servidor (producción)
 
+> **Hosting de Dinahosting por FTP** (el caso de www.selectoasesores.es): no sigas esta sección, usa la guía
+> [`docs/DESPLIEGUE-DINAHOSTING.md`](docs/DESPLIEGUE-DINAHOSTING.md). Un solo comando (`npm run empaquetar:dinahosting`)
+> deja lista la carpeta que se sube, con el `.htaccess`, el `.env` de producción y el esquema SQL para phpMyAdmin.
+> Lo que sigue describe el despliegue con acceso a consola (IIS, Docker, un servidor propio).
+
 Requisitos del hosting: **PHP 8.4+**, Composer y Node.js (o compilar en tu PC y subir `public/build`), con el **document root apuntando a `public/`**.
 
 1. Sube el código y crea el `.env` de producción a partir de `.env.example` con, como mínimo:
@@ -211,7 +216,7 @@ Requisitos del hosting: **PHP 8.4+**, Composer y Node.js (o compilar en tu PC y 
 6. Envíate a ti mismo una solicitud desde `/reserva` y comprueba que llega el aviso por email.
 7. Registra el sitio en Google Search Console y envía el `sitemap.xml`.
 
-La base de datos por defecto es SQLite (un fichero en `database/`). Para MySQL o PostgreSQL cambia las variables `DB_*` del `.env` (la consulta de analíticas que antes solo funcionaba en PostgreSQL se ha hecho portable; el resto del código no se ha probado en esos motores en esta actualización).
+La base de datos por defecto es SQLite (un fichero en `database/`). **MySQL/MariaDB está probado**: las 20 migraciones y toda la batería de Pest pasan sobre MariaDB 10.11 (cambia las variables `DB_*` del `.env`). PostgreSQL no se ha probado.
 
 ### Docker (opcional)
 

@@ -28,6 +28,7 @@ depende de que alguna regla del servidor lo bloquee. Mover la raíz a `public/` 
 | Capa | Dónde | Qué pone |
 |---|---|---|
 | Laravel (respuestas dinámicas) | `app/Http/Middleware/SecurityHeaders.php`, `config/security.php` | CSP con *nonce*, HSTS (solo por HTTPS), `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP` |
+| Apache (Dinahosting y hostings con `.htaccess`) | `public/.htaccess` | HTTPS y dominio único con `www`, ficheros ocultos bloqueados, `nosniff` y caché de `build/`, sin `X-Powered-By`. Guía: [`DESPLIEGUE-DINAHOSTING.md`](DESPLIEGUE-DINAHOSTING.md) |
 | IIS (estáticos y servidor) | `public/web.config` | `nosniff` y caché en `build/`, `images/`, `storage/`; quita `X-Powered-By` y `Server`; HTTPS; bloqueo de rutas internas |
 | nginx (Docker) | `docker/nginx/default.conf` | Equivalente al `web.config` |
 
@@ -48,7 +49,7 @@ SECURITY_CSP_CONNECT_EXTRA=
 ### 2.1 Política CSP
 
 ```
-default-src 'self'; script-src 'self' 'nonce-…'; style-src 'self'; img-src 'self' data: https:;
+default-src 'self'; script-src 'self' 'nonce-…'; style-src 'self'; img-src 'self' data: blob: https:;
 font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self';
 form-action 'self'; frame-ancestors 'self'; manifest-src 'self'; worker-src 'self'
 ```
@@ -59,7 +60,7 @@ form-action 'self'; frame-ancestors 'self'; manifest-src 'self'; worker-src 'sel
 - No se carga ningún tercero (la analítica es propia y sin cookies). Si algún día se añade uno
   (Trustpilot, mapa…), se amplía con `SECURITY_CSP_*_EXTRA` y se actualizan la política de cookies
   y la de privacidad **antes**.
-- `img-src https:` es necesario porque las noticias que llegan por n8n pueden traer una imagen remota.
+- `img-src https:` es necesario porque las noticias que llegan por n8n pueden traer una imagen remota. `blob:` permite la vista previa del avatar antes de subirlo (la genera el propio navegador, no es contenido externo).
   Si todas se guardan en local, se puede estrechar a `'self' data:`.
 - **Comprobado en Chromium con el Laravel real**: 0 violaciones en páginas públicas, formularios,
   desplegables, calendario y paneles de admin y cliente. Para que fuera así hubo que sacar a CSS la

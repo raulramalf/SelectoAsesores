@@ -6,7 +6,8 @@
         "build": "vite build",
         "dev": "vite",
         "test:js": "node --test tests/js/diagnostico.test.mjs",
-        "test:e2e": "playwright test"
+        "test:e2e": "playwright test",
+        "empaquetar:dinahosting": "node scripts/dinahosting/empaquetar.mjs"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.10.2",

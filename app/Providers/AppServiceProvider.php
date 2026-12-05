@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -25,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+
+        // En producción la web solo se sirve por HTTPS: los enlaces que genera Laravel (formularios, redirecciones,
+        // sitemap, descargas) son siempre https aunque un proxy del hosting le entregue la petición a PHP por HTTP.
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
 
         // Política de contraseñas única (registro, restablecer, cambiar desde el perfil):
         // mínimo 10, con letras y números. En producción además se rechazan las que constan en
