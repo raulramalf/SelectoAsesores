@@ -29,9 +29,9 @@
         <meta inertia="og:image" property="og:image" content="{{ $seo['image'] }}">
         <meta inertia="twitter:card" name="twitter:card" content="summary_large_image">
 
-        {{-- Iconos propios y ligeros (antes el logo era un favicon.ico de 1,4 MB) --}}
+        {{-- Iconos propios y ligeros (antes el logo era un favicon.ico de 1,4 MB). Google pide un cuadrado múltiplo de 48 px (aquí 192) --}}
         <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.png" type="image/png">
+        <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         @if (! empty($seo['jsonld']))

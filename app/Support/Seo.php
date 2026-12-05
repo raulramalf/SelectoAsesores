@@ -185,7 +185,12 @@ class Seo
         return $urls;
     }
 
-    /** JSON-LD ProfessionalService: solo datos ya confirmados (sin calle ni horario). */
+    /**
+     * JSON-LD de la portada: el sitio web (nombre que Google enseña en los resultados) y el despacho
+     * (ProfessionalService, solo datos ya confirmados: sin calle ni horario). Son dos objetos en una lista.
+     *
+     * @return list<array<string, mixed>>
+     */
     private static function datosEstructurados(string $descripcion): array
     {
         $contacto = config('selecto.contacto');
@@ -193,11 +198,21 @@ class Seo
         $fundador = config('selecto.fundador');
         $redes    = array_values(array_filter([$contacto['linkedin'] ?? null, $contacto['instagram'] ?? null]));
 
-        return [
+        $sitio = [
+            '@context'      => 'https://schema.org',
+            '@type'         => 'WebSite',
+            'name'          => $titular['nombre_comercial'],
+            'alternateName' => parse_url(self::url('/'), PHP_URL_HOST) ?: null,
+            'url'           => self::url('/'),
+            'inLanguage'    => 'es-ES',
+        ];
+
+        $despacho = [
             '@context'    => 'https://schema.org',
             '@type'       => 'ProfessionalService',
             'name'        => $titular['nombre_comercial'],
             'url'         => self::url('/'),
+            'logo'        => self::url('/favicon.png'),
             'image'       => self::url('/images/og-default.png'),
             'description' => $descripcion,
             'telephone'   => '+34' . preg_replace('/\D+/', '', (string) $contacto['telefono']),
@@ -220,5 +235,7 @@ class Seo
             ],
             ...($redes ? ['sameAs' => $redes] : []),
         ];
+
+        return [array_filter($sitio), $despacho];
     }
 }

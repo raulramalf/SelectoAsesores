@@ -239,6 +239,7 @@ Resumen (detalle en [`docs/ACTUALIZACION-AUDITORIA.md`](docs/ACTUALIZACION-AUDIT
 * **Precios de empresas (200 €) y particulares (30 €):** se han mantenido los que ya figuraban en la web. Confírmalos.
 * **Redes sociales:** no se enseñan hasta que haya una URL real.
 * **Analítica:** o bien Plausible/Umami (sin cookies, no requiere banner; rellena `ANALITICA_*`), o bien Google Analytics 4 con banner de cookies (`GOOGLE_ANALYTICS_ID`; Google solo se carga si el visitante acepta). Guía de Google: [`docs/ANALITICA-GOOGLE.md`](docs/ANALITICA-GOOGLE.md).
+* **Google (buscador):** sitemap, robots, icono, nombre del sitio y enlaces adicionales: [`docs/GOOGLE-BUSCADOR.md`](docs/GOOGLE-BUSCADOR.md).
 * **Legal, RGPD y fiscal (revisión de diciembre de 2026):** hallazgos con su norma y evidencia, lo que ya está bien, lo que falta fuera de la web y el orden recomendado en [`docs/AUDITORIA-LEGAL.md`](docs/AUDITORIA-LEGAL.md). Las que más cuentan: domicilio completo en el Aviso legal, fecha de fin de la tarifa especial, si eres sujeto obligado en prevención del blanqueo.
 * **Seguridad y accesibilidad (auditoría de diciembre de 2026):** hallazgos, lista de despliegue, decisiones pendientes y lo que queda **a verificar** en el servidor en [`docs/AUDITORIA-SEGURIDAD.md`](docs/AUDITORIA-SEGURIDAD.md). Las que más cuentan: domicilio completo en el Aviso legal, códigos de recuperación del 2FA (no existen) y copias de seguridad.
 
