@@ -26,12 +26,16 @@ class RecursoController extends Controller
     {
         abort_unless(config('selecto.funciones.calculadora'), 404);
 
-        $maximo = (int) config('calculadora.importe_maximo');
+        // Sin convertir el límite a entero: en un PHP de 32 bits (el de Dinahosting lo es) un (int) de
+        // 1.000.000.000.000.000 se desborda y daba «no pueden superar los -1.530.494.976 €». Se trabaja
+        // con el número como decimal y con su texto exacto, que valen igual con enteros de 32 o de 64 bits.
+        $maximo = (float) config('calculadora.importe_maximo');
+        $maximoRegla = number_format($maximo, 0, '', '');
         $maximoEscrito = number_format($maximo, 0, ',', '.');
 
         $datos = $request->validate([
-            'ingresos'     => ['required', 'numeric', 'min:0', 'max:' . $maximo],
-            'gastos'       => ['required', 'numeric', 'min:0', 'max:' . $maximo],
+            'ingresos'     => ['required', 'numeric', 'min:0', 'max:' . $maximoRegla],
+            'gastos'       => ['required', 'numeric', 'min:0', 'max:' . $maximoRegla],
             'tarifa_plana' => ['nullable', 'boolean'],
         ], [
             'ingresos.required' => 'Indica tus ingresos anuales previstos.',

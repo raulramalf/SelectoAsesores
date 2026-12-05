@@ -116,6 +116,22 @@ it('valida los campos de la calculadora', function () {
     $this->postJson('/calculadora-autonomos/calcular', [])->assertStatus(422)->assertJsonValidationErrors(['ingresos', 'gastos']);
 });
 
+// Regresión: el hosting (Dinahosting) usa un PHP de 32 bits, donde un (int) de 1.000.000.000.000.000 se desborda
+// y el límite salía como «-1.530.494.976 €» (todo importe se rechazaba con un 422). Aquí se reproduce el mismo
+// desbordamiento en 64 bits con un límite mayor que PHP_INT_MAX: si alguien vuelve a convertir el límite a
+// entero, el mensaje saldría con un número negativo y el cálculo normal fallaría.
+it('el límite de importes no se desborda al convertirlo a entero (PHP de 32 bits)', function () {
+    config(['selecto.funciones.calculadora' => true, 'calculadora.importe_maximo' => 1.0E+19]);
+
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 40000, 'gastos' => 10000])
+        ->assertOk()
+        ->assertJsonPath('tramo.nombre', 'General 6');
+
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 2.0E+19, 'gastos' => 0])
+        ->assertStatus(422)
+        ->assertJsonPath('errors.ingresos.0', 'Los ingresos no pueden superar los 10.000.000.000.000.000.000 €.');
+});
+
 it('no admite importes por encima de mil billones de euros y lo dice sin rodeos', function () {
     config(['selecto.funciones.calculadora' => true]);
 

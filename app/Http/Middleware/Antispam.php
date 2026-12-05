@@ -21,8 +21,11 @@ class Antispam
 
     public function handle(Request $request, Closure $next): Response
     {
-        $ahora = (int) (microtime(true) * 1000);
-        $marca = (int) $request->input('_ts');
+        // Milisegundos desde 1970 (≈ 1,7 × 10^12) como decimales, no como enteros: en un PHP de 32 bits (el
+        // de Dinahosting) un (int) de esa cifra se desborda y, al cruzar el desbordamiento, un envío legítimo
+        // parecería un robot y se descartaría sin avisar.
+        $ahora = microtime(true) * 1000;
+        $marca = (float) $request->input('_ts');
 
         $robot = filled($request->input('website'))
             || $marca <= 0
