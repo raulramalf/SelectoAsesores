@@ -170,46 +170,11 @@ it('anuncia el seguro de responsabilidad civil sin inventar aseguradora ni cober
     $this->get('/aviso-legal')->assertInertia(fn (Assert $page) => $page->where('selecto.seguro', null));
 });
 
-it('muestra el logotipo del PAE solo cuando existe el fichero oficial y todo el sello se puede ocultar', function () {
-    $ruta = public_path('images/financiacion/pae.png');
-    $copia = $ruta.'.test-bak';
+it('no anuncia el Punto de Atención al Emprendedor (PAE) hasta estar acreditado', function () {
+    // Ni logotipo, ni dato compartido, ni fichero publicado
+    $this->get('/')->assertInertia(fn (Assert $page) => $page->missing('selecto.pae'));
 
-    // El fichero oficial ya está en el proyecto: se aparta mientras dura la prueba y se devuelve siempre
-    if (is_file($ruta)) {
-        rename($ruta, $copia);
-    }
-
-    try {
-        // Sin fichero oficial no se muestra nada (nunca un logotipo inventado ni roto)
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae', null));
-
-        // PNG mínimo válido de 2 × 1 píxeles
-        file_put_contents($ruta, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAD0lEQVR4nGP8z8Dwn4EIAAAXBAH+DYmNtAAAAABJRU5ErkJggg=='));
-
-        $this->get('/')->assertInertia(fn (Assert $page) => $page
-            ->where('selecto.pae.src', '/images/financiacion/pae.png')
-            ->where('selecto.pae.width', 2)
-            ->where('selecto.pae.height', 1));
-
-        config(['selecto.pae.activo' => false]);
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae', null));
-    } finally {
-        @unlink($ruta);
-        if (is_file($copia)) {
-            rename($copia, $ruta);
-        }
-    }
-});
-
-it('el logotipo oficial de la Red PAE está en el proyecto y se publica en el pie', function () {
-    $ruta = public_path('images/financiacion/pae.png');
-
-    expect(is_file($ruta))->toBeTrue()->and(filesize($ruta))->toBeLessThan(60_000);
-
-    $this->get('/')->assertInertia(fn (Assert $page) => $page
-        ->where('selecto.pae.src', '/images/financiacion/pae.png')
-        ->where('selecto.pae.width', 424)
-        ->where('selecto.pae.height', 73));
+    expect(glob(public_path('images/financiacion/pae.*')))->toBeEmpty();
 });
 
 it('la financiación pública vive en la política de privacidad y ya no en Nosotros', function () {

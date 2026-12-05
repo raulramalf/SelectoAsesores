@@ -175,7 +175,7 @@ microempresas de servicios (**verificar** umbrales en el BOE). En cualquier caso
 axe-core (WCAG 2.2 AA) en 41 vistas y las de teclado (ver `docs/QA.md`). Esas pruebas detectan solo parte de los problemas:
 queda pendiente una revisión con lector de pantalla (NVDA, VoiceOver). Una «Declaración de accesibilidad» es opcional.
 
-**L-16 · Seguro de responsabilidad civil y distintivo «Red PAE»: cómo publicarlos** · *Decisión y datos tuyos*
+**L-16 · Seguro de responsabilidad civil (y, más adelante, distintivo «Red PAE»): cómo publicarlos** · *Decisión y datos tuyos*
 - **Seguro:** la Ley 17/2009 (libre acceso a las actividades de servicios) trata el seguro en su art. 21 (cuándo puede
   exigirse) y, en su art. 22, exige al prestador informar de él: según el extracto consultado (letra i del apartado 1), la
   **entidad aseguradora y la cobertura geográfica** cuando el seguro o la garantía sea exigible. **Verificar** la redacción
@@ -187,11 +187,11 @@ queda pendiente una revisión con lector de pantalla (NVDA, VoiceOver). Una «De
   o sello gráfico no informa (no dice con quién ni dónde cubre) y puede inducir a error si la póliza caduca.
 - **Qué falta:** nombre de la aseguradora y cobertura territorial (`SELECTO_SEGURO_ASEGURADORA`, `SELECTO_SEGURO_COBERTURA`).
   Mientras no estén, la web solo dice que existe un seguro: asegúrate de que la póliza está **vigente** y cubre la actividad.
-- **Red PAE:** las asesorías acreditadas (p. ej. Legálitas, Declarando) lo anuncian con una **frase** («Somos Punto de
-  Atención al Emprendimiento (PAE)», «acreditado por el Ministerio de Industria y Turismo») y/o el distintivo «Red PAE»
-  junto al contenido de alta de autónomos; no he encontrado una norma pública con reglas de uso del logotipo. **Antes de
-  mantenerlo, confirma tu acreditación en paeelectronico.es** y pregunta a la Red PAE si el uso del logotipo tiene
-  condiciones. Solo mientras estés acreditado: si pierdes la condición, hay que retirarlo.
+- **Red PAE (retirado hasta estar acreditado):** las asesorías acreditadas (p. ej. Legálitas, Declarando) lo anuncian con
+  una **frase** («Somos Punto de Atención al Emprendimiento (PAE)», «acreditado por el Ministerio de Industria y Turismo»)
+  y/o el distintivo «Red PAE» junto al contenido de alta de autónomos; no he encontrado una norma pública con reglas de uso
+  del logotipo. Cuando estés acreditado (paeelectronico.es), pregunta a la Red PAE si el uso del logotipo tiene
+  condiciones y retíralo si pierdes la condición.
 
 ---
 

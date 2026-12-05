@@ -12,7 +12,6 @@ const selecto = computed(() => page.props.selecto)
 const contacto = computed(() => selecto.value.contacto)
 const funciones = computed(() => selecto.value.funciones)
 const titular = computed(() => selecto.value.titular)
-const pae = computed(() => selecto.value.pae)
 const seguro = computed(() => selecto.value.seguro)
 // «Aseguradora: X. Cobertura territorial: Y.» con lo que esté configurado (nunca se inventa)
 const detalleSeguro = computed(() => {
@@ -226,14 +225,8 @@ onUnmounted(() => {
                     </div>
                 </div>
 
-                <div v-if="funciones.subvencion || pae || seguro" class="sx-footer__fondos">
-                    <div v-if="funciones.subvencion || pae" class="sx-sellos">
-                        <FinanciacionLogos v-if="funciones.subvencion" />
-                        <div v-if="pae" class="sx-fondos sx-fondos--pae">
-                            <img :src="pae.src" :width="pae.width ?? undefined" :height="pae.height ?? undefined" loading="lazy"
-                                alt="Red PAE, Puntos de Atención al Emprendimiento. Gobierno de España, Ministerio de Industria y Turismo, Secretaría de Estado de Industria" />
-                        </div>
-                    </div>
+                <div v-if="funciones.subvencion || seguro" class="sx-footer__fondos">
+                    <FinanciacionLogos v-if="funciones.subvencion" />
                     <p v-if="funciones.subvencion">
                         <b>Subvención para el fomento del trabajo autónomo en Andalucía.</b>
                         Línea 2: Inicio de actividad económica o profesional.

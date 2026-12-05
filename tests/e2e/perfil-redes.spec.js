@@ -62,7 +62,7 @@ test.describe('redes, perfil de Alejandro y financiación', () => {
         // …pero el pie, en todas las páginas, mantiene los logotipos y enlaza a la nueva ubicación
         const enlace = page.locator('footer .sx-footer__fondos p:not(.sx-footer__seguro)').getByRole('link', { name: 'Más información' })
         await expect(enlace).toHaveAttribute('href', '/politica-de-privacidad#subvencion')
-        await expect(page.locator('footer .sx-fondos:not(.sx-fondos--pae) img')).toHaveCount(3) // los 3 de la subvención (el PAE va aparte)
+        await expect(page.locator('footer .sx-fondos img')).toHaveCount(3) // los 3 logotipos de la subvención
     })
 
     test('el enlace «Más información» del pie lleva al apartado de financiación', async ({ page }) => {
@@ -105,20 +105,20 @@ test.describe('redes, perfil de Alejandro y financiación', () => {
         await expect.poll(() => foto.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true)
     })
 
-    test('el pie incluye los logotipos de la Red PAE y la nota del seguro de responsabilidad civil, como texto', async ({ page }) => {
+    test('el pie lleva la nota del seguro de responsabilidad civil como texto y no anuncia el PAE', async ({ page }) => {
         await page.goto('/contacto', { waitUntil: 'networkidle' })
         const pie = page.locator('footer')
-        const logo = pie.locator('.sx-fondos--pae img')
-        await logo.scrollIntoViewIfNeeded()
-        await expect(logo).toHaveAttribute('src', '/images/financiacion/pae.png')
-        await expect(logo).toHaveAttribute('alt', /Red PAE/)
-        await expect.poll(() => logo.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true)
+        await pie.scrollIntoViewIfNeeded()
 
         // Nota de texto (no un recuadro-botón), con enlace al apartado del Aviso legal
         const seguro = pie.locator('.sx-footer__seguro')
         await expect(seguro).toContainText('Seguro de responsabilidad civil profesional.')
         await expect(seguro.getByRole('link', { name: 'Más información' })).toHaveAttribute('href', '/aviso-legal#seguro')
         await expect(pie.locator('.sx-garantia')).toHaveCount(0)
+
+        // Hasta estar acreditado como PAE no se muestra ni su logotipo ni su nombre
+        await expect(pie.locator('img[alt*="PAE"]')).toHaveCount(0)
+        await expect(pie).not.toContainText(/Punto de Atención al Emprendedor|Red PAE/)
     })
 
     test('«Más información» del seguro lleva al apartado del Aviso legal', async ({ page }) => {

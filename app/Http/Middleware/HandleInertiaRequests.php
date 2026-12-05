@@ -72,7 +72,6 @@ class HandleInertiaRequests extends Middleware
                 'linkedin' => config('selecto.fundador.linkedin') ?: null,
             ],
             'seguro'    => $this->seguro(),
-            'pae'       => $this->pae(),
             'precios'   => config('selecto.precios'),
             'oferta'    => $this->ofertaVigente(),
             'funciones' => [
@@ -148,36 +147,6 @@ class HandleInertiaRequests extends Middleware
             'aseguradora' => $seguro['aseguradora'] ?: null,
             'cobertura'   => $seguro['cobertura'] ?: null,
         ];
-    }
-
-    /**
-     * Logotipo del PAE: la ruta del fichero si existe en public/images/financiacion (pae.svg, .png, .webp o .jpg).
-     * Sin fichero, o con SELECTO_PAE=false, no se muestra nada (nunca un logotipo roto ni inventado).
-     *
-     * @return array{src: string, width: int|null, height: int|null}|null
-     */
-    private function pae(): ?array
-    {
-        if (! config('selecto.pae.activo')) {
-            return null;
-        }
-
-        foreach (['svg', 'png', 'webp', 'jpg'] as $ext) {
-            $ruta = public_path("images/financiacion/pae.{$ext}");
-            if (! is_file($ruta)) {
-                continue;
-            }
-
-            $medidas = $ext === 'svg' ? false : @getimagesize($ruta);
-
-            return [
-                'src'    => "/images/financiacion/pae.{$ext}",
-                'width'  => $medidas ? $medidas[0] : null,
-                'height' => $medidas ? $medidas[1] : null,
-            ];
-        }
-
-        return null;
     }
 
     /** Solo se comparte lo necesario para cargar el script de analítica sin cookies. */

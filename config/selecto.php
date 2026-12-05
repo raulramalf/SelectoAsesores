@@ -84,16 +84,6 @@ return [
     ],
 
     /*
-    | Punto de Atención al Emprendedor (PAE). El pie muestra los logotipos de public/images/financiacion/pae.png
-    | (Ministerio de Industria y Turismo + Red PAE, facilitados por el titular). Si se cambia por .svg/.webp/.jpg
-    | se usa el que haya; sin fichero no se muestra nada. Solo si estás dado de alta como PAE: si no, es
-    | publicidad engañosa. SELECTO_PAE=false lo oculta.
-    */
-    'pae' => [
-        'activo' => (bool) env('SELECTO_PAE', true),
-    ],
-
-    /*
     | Tabla de precios ÚNICA. Autónomos y empresas se indican sin IVA;
     | particulares con IVA incluido (así lo dice el Aviso legal, apartado 5).
     | Decisión recomendada en la auditoría: entrada autónomos = 80 €/mes.
