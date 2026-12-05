@@ -116,19 +116,32 @@ it('valida los campos de la calculadora', function () {
     $this->postJson('/calculadora-autonomos/calcular', [])->assertStatus(422)->assertJsonValidationErrors(['ingresos', 'gastos']);
 });
 
-it('avisa con un mensaje claro cuando un importe de la calculadora es absurdo', function () {
+it('no admite importes por encima de mil millones de euros y lo dice sin rodeos', function () {
     config(['selecto.funciones.calculadora' => true]);
 
-    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 40000, 'gastos' => 5000001])
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 40000, 'gastos' => 1000000001])
         ->assertStatus(422)
-        ->assertJsonPath('errors.gastos.0', 'Los gastos no pueden superar los 5.000.000 €. Revisa la cifra: quizá sobra algún cero.');
+        ->assertJsonPath('errors.gastos.0', 'Los gastos no pueden superar los 1.000.000.000 €.');
+
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 1000000001, 'gastos' => 0])
+        ->assertStatus(422)
+        ->assertJsonPath('errors.ingresos.0', 'Los ingresos no pueden superar los 1.000.000.000 €.');
 
     $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => -1, 'gastos' => 0])
         ->assertStatus(422)
         ->assertJsonPath('errors.ingresos.0', 'Los ingresos no pueden ser negativos.');
 
-    // El límite es inclusivo: 5.000.000 € se calcula.
-    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 5000000, 'gastos' => 5000000])->assertOk();
+    // El límite es inclusivo: mil millones se calcula (y lo que antes se rechazaba, 5.000.001 €, también).
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 1000000000, 'gastos' => 1000000000])->assertOk();
+    $this->postJson('/calculadora-autonomos/calcular', ['ingresos' => 40000, 'gastos' => 5000001])->assertOk();
+});
+
+it('pasa a la calculadora el importe máximo de la configuración', function () {
+    config(['selecto.funciones.calculadora' => true]);
+
+    $this->get('/calculadora-autonomos')->assertInertia(fn (Assert $page) => $page
+        ->component('Public/Recursos/Calculadora')
+        ->where('importeMaximo', 1000000000));
 });
 
 it('enlaza por defecto al LinkedIn y al Instagram de la empresa y los declara en los datos estructurados', function () {

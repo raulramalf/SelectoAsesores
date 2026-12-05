@@ -115,7 +115,7 @@ Ejecutado el 5-dic-2026 en un entorno con **PHP 8.3** (el repositorio pide 8.4),
 |---|---|
 | Pest (SQLite) | 196 tests, 1068 aserciones, todos correctos |
 | Pest (MariaDB 10.11) | 187 correctos (migraciones incluidas); los 8 nuevos (seeder, purga de solicitudes, Aviso legal) usan solo Eloquent y no dependen del motor |
-| `npm run test:js` | 14 correctos |
+| `npm run test:js` | 19 correctos |
 | Playwright + axe | 73 correctos (con los dos usuarios de prueba) |
 | `npm audit` | 0 vulnerabilidades |
 | `composer audit` | 2 avisos de `symfony/yaml` (solo desarrollo) |

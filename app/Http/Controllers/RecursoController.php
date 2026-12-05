@@ -26,19 +26,22 @@ class RecursoController extends Controller
     {
         abort_unless(config('selecto.funciones.calculadora'), 404);
 
+        $maximo = (int) config('calculadora.importe_maximo');
+        $maximoEscrito = number_format($maximo, 0, ',', '.');
+
         $datos = $request->validate([
-            'ingresos'     => ['required', 'numeric', 'min:0', 'max:5000000'],
-            'gastos'       => ['required', 'numeric', 'min:0', 'max:5000000'],
+            'ingresos'     => ['required', 'numeric', 'min:0', 'max:' . $maximo],
+            'gastos'       => ['required', 'numeric', 'min:0', 'max:' . $maximo],
             'tarifa_plana' => ['nullable', 'boolean'],
         ], [
             'ingresos.required' => 'Indica tus ingresos anuales previstos.',
             'ingresos.numeric'  => 'Los ingresos deben ser un número.',
             'ingresos.min'      => 'Los ingresos no pueden ser negativos.',
-            'ingresos.max'      => 'Los ingresos no pueden superar los 5.000.000 €. Revisa la cifra: quizá sobra algún cero.',
+            'ingresos.max'      => "Los ingresos no pueden superar los {$maximoEscrito} €.",
             'gastos.required'   => 'Indica tus gastos deducibles anuales (0 si no tienes).',
             'gastos.numeric'    => 'Los gastos deben ser un número.',
             'gastos.min'        => 'Los gastos no pueden ser negativos.',
-            'gastos.max'        => 'Los gastos no pueden superar los 5.000.000 €. Revisa la cifra: quizá sobra algún cero.',
+            'gastos.max'        => "Los gastos no pueden superar los {$maximoEscrito} €.",
         ]);
 
         $resultado = CalculadoraAutonomo::desdeConfig()->calcular(

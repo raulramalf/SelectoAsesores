@@ -11,10 +11,11 @@ import PageHero from '@/Components/Public/PageHero.vue'
 import ContenidoOrientativo from '@/Components/Public/ContenidoOrientativo.vue'
 import ResourceLeadForm from '@/Components/Public/ResourceLeadForm.vue'
 import { track } from '@/analytics'
-import { parseImporte } from '@/lib/importe'
+import { formatearImporte, parseImporte, posicionCursor } from '@/lib/importe'
 
 const props = defineProps({
     ejercicio: { type: Number, required: true },
+    importeMaximo: { type: Number, default: 1_000_000_000 },
 })
 
 // Casos que esta calculadora NO recoge: si marcas alguno, no calculamos y te lo decimos.
@@ -42,6 +43,34 @@ const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR
 const eurosEnteros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' })
 const formato = (n) => euros.format(n)
 const formatoEntero = (n) => eurosEnteros.format(n)
+
+// Mientras se escribe, los puntos de miles aparecen solos (10000 → 10.000) y no se admiten letras
+// ni cifras por encima del máximo. El cursor se queda donde estaba, aunque se escriba en medio.
+function alEscribir(campo, evento) {
+    const input = evento.target
+    const anterior = datos[campo]
+    const cursor = input.selectionStart ?? input.value.length
+    const significativos = (input.value.slice(0, cursor).match(/[\d,]/g) ?? []).length
+
+    let { texto, excede } = formatearImporte(input.value, props.importeMaximo)
+    let antes = significativos
+
+    if (excede) {
+        // Pegar una cifra enorme la deja en el máximo; al teclear, la última tecla no cuenta.
+        if (evento.inputType === 'insertFromPaste') {
+            texto = formatearImporte(String(props.importeMaximo), props.importeMaximo).texto
+            antes = texto.length
+        } else {
+            texto = anterior
+            antes = Math.max(significativos - 1, 0)
+        }
+    }
+
+    datos[campo] = texto
+    input.value = texto
+    const posicion = posicionCursor(texto, antes)
+    input.setSelectionRange(posicion, posicion)
+}
 
 function alEmpezar() {
     if (empezado) return
@@ -150,8 +179,8 @@ const resumen = computed(() => {
                         <div class="calc-field">
                             <label class="calc-field__label" for="calc-ingresos">Ingresos anuales previstos *</label>
                             <div class="calc-money">
-                                <input id="calc-ingresos" v-model="datos.ingresos" type="text" inputmode="decimal" autocomplete="off"
-                                    placeholder="40.000" :class="{ 'calc-money--error': errores.ingresos }" :disabled="noEncaja" />
+                                <input id="calc-ingresos" :value="datos.ingresos" type="text" inputmode="decimal" autocomplete="off"
+                                    placeholder="40.000" @input="alEscribir('ingresos', $event)" :class="{ 'calc-money--error': errores.ingresos }" :disabled="noEncaja" />
                                 <span class="calc-money__suffix">€ / año</span>
                             </div>
                             <p class="calc-field__hint">Lo que facturas en el año, sin IVA.</p>
@@ -161,8 +190,8 @@ const resumen = computed(() => {
                         <div class="calc-field">
                             <label class="calc-field__label" for="calc-gastos">Gastos deducibles anuales *</label>
                             <div class="calc-money">
-                                <input id="calc-gastos" v-model="datos.gastos" type="text" inputmode="decimal" autocomplete="off"
-                                    placeholder="10.000" :class="{ 'calc-money--error': errores.gastos }" :disabled="noEncaja" />
+                                <input id="calc-gastos" :value="datos.gastos" type="text" inputmode="decimal" autocomplete="off"
+                                    placeholder="10.000" @input="alEscribir('gastos', $event)" :class="{ 'calc-money--error': errores.gastos }" :disabled="noEncaja" />
                                 <span class="calc-money__suffix">€ / año</span>
                             </div>
                             <p class="calc-field__hint">Gastos de tu actividad que puedas justificar, sin contar tu cuota de autónomo. Pon 0 si no tienes.</p>

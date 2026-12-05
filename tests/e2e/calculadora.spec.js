@@ -33,19 +33,46 @@ test.describe('calculadora de autónomo: importes a la española', () => {
         expect(new Set(resultados).size).toBe(1)
     })
 
-    test('si no es un número, lo dice sin enviar nada al servidor', async ({ page }) => {
-        let envios = 0
-        page.on('request', (r) => r.url().includes('/calcular') && envios++)
-        await calcula(page, '40000', 'diez mil')
-        await expect(page.locator('.form-error')).toContainText('Escribe solo números')
-        expect(envios).toBe(0)
-        await expect(page.locator('.calc-result')).toHaveCount(0)
+    test('los puntos de miles aparecen solos mientras se escribe', async ({ page }) => {
+        const campo = page.locator('#calc-gastos')
+        await campo.click()
+        await page.keyboard.type('1234567')
+        await expect(campo).toHaveValue('1.234.567')
     })
 
-    test('un importe absurdo da un mensaje claro y no el texto técnico', async ({ page }) => {
-        await calcula(page, '40000', '6.000.000')
-        const error = page.locator('.form-error')
-        await expect(error).toContainText('Los gastos no pueden superar los 5.000.000 €')
-        await expect(error).not.toContainText('El campo gastos')
+    test('no deja escribir letras', async ({ page }) => {
+        const campo = page.locator('#calc-ingresos')
+        await campo.click()
+        await page.keyboard.type('diez mil')
+        await expect(campo).toHaveValue('')
+        await page.keyboard.type('4a0b0€0')
+        await expect(campo).toHaveValue('4.000')
+    })
+
+    test('escribir en medio de la cifra mantiene el cursor en su sitio', async ({ page }) => {
+        const campo = page.locator('#calc-ingresos')
+        await campo.click()
+        await page.keyboard.type('123456')
+        await expect(campo).toHaveValue('123.456')
+        for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft')
+        await page.keyboard.type('90')
+        await expect(campo).toHaveValue('12.390.456')
+    })
+
+    test('no deja pasar de mil millones de euros', async ({ page }) => {
+        const campo = page.locator('#calc-gastos')
+        await campo.click()
+        await page.keyboard.type('1000000000')
+        await expect(campo).toHaveValue('1.000.000.000')
+        await page.keyboard.type('0')
+        await expect(campo).toHaveValue('1.000.000.000')
+        await page.keyboard.type('9')
+        await expect(campo).toHaveValue('1.000.000.000')
+    })
+
+    test('un campo vacío pide el dato con el mensaje de siempre', async ({ page }) => {
+        await calcula(page, '40000', '')
+        await expect(page.locator('.form-error')).toContainText('Indica tus gastos deducibles anuales')
+        await expect(page.locator('.calc-result')).toHaveCount(0)
     })
 })

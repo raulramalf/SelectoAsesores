@@ -39,3 +39,50 @@ export function parseImporte(texto) {
     const numero = Number(normal)
     return Number.isFinite(numero) ? numero : Number.NaN
 }
+
+// ---------------------------------------------------------------------------------------------
+// Formateo mientras se escribe: los puntos de miles aparecen solos (10000 → 10.000).
+// ---------------------------------------------------------------------------------------------
+
+/** Importe máximo que admite el campo (se pasa desde config/calculadora.php). */
+export const IMPORTE_MAXIMO = 1_000_000_000
+
+/**
+ * Deja el texto como lo escribiría una persona en España: solo cifras, puntos de miles puestos
+ * por nosotros y, si quiere, una coma con un máximo de dos decimales. Las letras y los símbolos
+ * se ignoran, y un punto escrito a mano se descarta porque los volvemos a poner.
+ *
+ * @returns {{ texto: string, excede: boolean }} `excede` es true si supera el máximo.
+ */
+export function formatearImporte(escrito, maximo = IMPORTE_MAXIMO) {
+    const crudo = String(escrito ?? '').replace(/[^\d,]/g, '')
+    const coma = crudo.indexOf(',')
+    const tieneComa = coma !== -1
+
+    const enteros = (tieneComa ? crudo.slice(0, coma) : crudo).replace(/^0+(?=\d)/, '')
+    const decimales = tieneComa ? crudo.slice(coma + 1).replace(/,/g, '').slice(0, 2) : ''
+
+    const valor = Number(enteros || '0')
+    // En el máximo exacto ya no caben decimales.
+    const excede = valor > maximo || (valor === maximo && tieneComa)
+    if (excede) return { texto: '', excede: true }
+
+    const miles = (enteros || (tieneComa ? '0' : '')).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+    return { texto: tieneComa ? `${miles},${decimales}` : miles, excede: false }
+}
+
+/**
+ * Posición del cursor tras reformatear: justo detrás del mismo número de cifras (y coma)
+ * que había delante del cursor antes de reformatear.
+ */
+export function posicionCursor(formateado, significativosAntes) {
+    if (significativosAntes <= 0) return 0
+
+    let cuenta = 0
+    for (let i = 0; i < formateado.length; i++) {
+        if (/[\d,]/.test(formateado[i])) cuenta++
+        if (cuenta === significativosAntes) return i + 1
+    }
+    return formateado.length
+}
+
