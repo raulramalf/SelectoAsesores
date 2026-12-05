@@ -72,6 +72,7 @@ npm run test:e2e
 |---|---|
 | `E2E_BASE_URL` | Dirección de la web (por defecto `http://127.0.0.1:8000`) |
 | `E2E_ADMIN_EMAIL`, `E2E_CLIENT_EMAIL`, `E2E_PASSWORD` | Usuarios de prueba; sin ellas, las pruebas de paneles se **omiten** |
+| `E2E_BASE_URL_GA` | Dirección de un segundo servidor **con** `GOOGLE_ANALYTICS_ID=G-TEST123456` (p. ej. `php artisan serve --port=8001`); sin ella se omiten las pruebas del banner de cookies |
 | `E2E_CHROMIUM` | Ruta de un Chromium ya instalado (contenedores), si no quieres que Playwright descargue el suyo |
 
 Qué hay en `tests/e2e/`:
@@ -81,6 +82,7 @@ Qué hay en `tests/e2e/`:
 | `accesibilidad.spec.js` | axe-core (WCAG 2.0/2.1/2.2 A y AA + buenas prácticas) en 14 páginas públicas × escritorio y móvil, el menú móvil abierto y 12 vistas de panel |
 | `seguridad.spec.js` | Cabeceras y CSP con *nonce*; **ninguna violación de la CSP ni error de consola** al navegar; un invitado no entra en los paneles |
 | `teclado.spec.js` | «Saltar al contenido», panel de Servicios con Esc, menú móvil (foco, `aria-expanded`, Esc), errores del formulario de contacto, diálogos de administración (foco atrapado, Esc, devolución del foco) y la ventana emergente de la portada (a los ~2 s o al bajar, oferta de 200 €, `?popup=1`, una vez por sesión, no para clientes con sesión) |
+| `cookies.spec.js` | Banner de cookies y Google Analytics 4 (con Google **simulado**, sin tráfico real): antes de decidir no hay ninguna petición, cookie ni script de Google; «Aceptar» y «Rechazar» idénticos; rechazar no carga nada nunca; aceptar carga `gtag.js` sin bloqueos de la CSP, sin publicidad y con una visita por página (sin parámetros ajenos a la campaña); retirar el consentimiento borra `_ga…`; el login y los paneles no cargan Google; foco y Esc; política de cookies y de privacidad; axe y maquetación en escritorio, móvil y 320 px |
 
 **Alcance de axe.** Detecta alrededor de un tercio de los problemas de accesibilidad. Que pase no sustituye
 una revisión con lector de pantalla (NVDA, VoiceOver), zoom al 200 % y reflujo a 320 px: ver

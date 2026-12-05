@@ -57,7 +57,9 @@ form-action 'self'; frame-ancestors 'self'; manifest-src 'self'; worker-src 'sel
 - Sin `unsafe-inline` ni `unsafe-eval`. Los dos scripts en línea que existen (Ziggy `@routes`) y los de
   Vite llevan el *nonce* de la petición.
 - Las fuentes (Inter, Instrument Serif) están **autoalojadas**: no hay peticiones a Google Fonts.
-- No se carga ningún tercero (la analítica es propia y sin cookies). Si algún día se añade uno
+- No se carga ningún tercero por defecto (la analítica es propia y sin cookies). La única excepción es **Google Analytics 4**: solo con
+  `GOOGLE_ANALYTICS_ID` la CSP admite `*.googletagmanager.com` (scripts) y `*.google-analytics.com`, `*.analytics.google.com` y
+  `*.googletagmanager.com` (conexiones), y el script solo se descarga si el visitante acepta el banner (`docs/ANALITICA-GOOGLE.md`). Si algún día se añade otro
   (Trustpilot, mapa…), se amplía con `SECURITY_CSP_*_EXTRA` y se actualizan la política de cookies
   y la de privacidad **antes**.
 - `img-src https:` es necesario porque las noticias que llegan por n8n pueden traer una imagen remota. `blob:` permite la vista previa del avatar antes de subirlo (la genera el propio navegador, no es contenido externo).

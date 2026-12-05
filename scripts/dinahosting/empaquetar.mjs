@@ -145,6 +145,12 @@ function comprobarPaquete() {
     absolutas.size
         ? mal(`www/build trae grabada la dirección ${[...absolutas][0]} (la de un ASSET_URL de tu .env LOCAL al compilar): la web cargaría estilos y fuentes de ahí y saldría en blanco. Borra ASSET_URL del .env de la raíz del proyecto y vuelve a generar el paquete`)
         : bien('www/build sin direcciones absolutas grabadas')
+    const analiticaGoogle = valor('GOOGLE_ANALYTICS_ID')
+    if (analiticaGoogle) {
+        /^G-[A-Z0-9]{4,20}$/i.test(analiticaGoogle)
+            ? bien(`Google Analytics 4: ${analiticaGoogle.toUpperCase()} (con banner de cookies; Google solo se carga si el visitante acepta)`)
+            : mal(`GOOGLE_ANALYTICS_ID debe tener la forma G-XXXXXXXXXX (es «${analiticaGoogle}»). Si no usas Google Analytics, déjalo vacío`)
+    }
     valor('ASSET_URL') ? mal(`ASSET_URL del .env del paquete debe estar vacío (es «${valor('ASSET_URL')}»): la web pediría sus ficheros a esa dirección`) : bien('Sin ASSET_URL en el .env')
     existsSync(join(WWW, 'hot')) ? mal('Existe www/hot: es del servidor de desarrollo y rompería la web. Bórralo') : bien('Sin fichero «hot» de desarrollo')
     existsSync(join(app, 'vendor', 'autoload.php')) ? bien('vendor/ instalado') : mal('Falta vendor/autoload.php')

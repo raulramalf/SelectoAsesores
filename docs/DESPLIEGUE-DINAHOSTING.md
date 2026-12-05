@@ -298,6 +298,12 @@ Las carpetas `db`, `log`, `rewrite` y `stats` de la raíz son del hosting: no la
 3. Si el cambio incluye una migración nueva (carpeta `database/migrations/`), hay que aplicarla en la base de datos:
    con SSH, `php artisan migrate --force`; sin SSH, pídeme el SQL de esa migración antes de subir.
 
+## Google Analytics (opcional)
+
+Si quieres medir visitas con Google Analytics 4, la web trae banner de cookies y todo lo legal preparado: solo hay que poner
+`GOOGLE_ANALYTICS_ID=G-XXXXXXXXXX` en `laravel/.env` y subir la versión nueva. Mientras esté vacío no hay banner ni se carga nada
+de Google. Pasos, ajustes recomendados en Google y comprobaciones: [`ANALITICA-GOOGLE.md`](ANALITICA-GOOGLE.md).
+
 ## Copias de seguridad
 
 Dinahosting hace sus propias copias, pero **no dependas de ellas**. Guarda de vez en cuando:

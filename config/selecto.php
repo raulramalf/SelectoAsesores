@@ -147,7 +147,7 @@ return [
     | Fecha de la última modificación de los textos legales (aviso legal,
     | privacidad y cookies). Cámbiala cada vez que los edites.
     */
-    'legal_actualizado' => env('SELECTO_LEGAL_ACTUALIZADO', '2026-12-03'),
+    'legal_actualizado' => env('SELECTO_LEGAL_ACTUALIZADO', '2026-12-05'),
 
     /*
     | Analítica SIN cookies (Plausible o Umami). Vacía = no se carga nada.
@@ -160,13 +160,24 @@ return [
     |            ANALITICA_SCRIPT=https://cloud.umami.is/script.js    (o tu instancia)
     |
     | Con una herramienta sin cookies no se necesita banner de cookies.
-    | Si algún día usas GA4 o similar, HAY que añadir banner y cambiar la
-    | política de cookies.
     */
     'analitica' => [
         'proveedor' => env('ANALITICA_PROVEEDOR'),
         'dominio'   => env('ANALITICA_DOMINIO'),
         'script'    => env('ANALITICA_SCRIPT'),
+    ],
+
+    /*
+    | Google Analytics 4 (con cookies). Vacío = no se carga nada de Google y
+    | no hay banner. Con un ID de medición (G-XXXXXXXXXX, no es secreto):
+    |  · aparece el banner de cookies (Aceptar / Rechazar con el mismo peso);
+    |  · gtag.js solo se descarga DESPUÉS de aceptar, nunca antes;
+    |  · se amplía la CSP con los orígenes de Google (ver App\Support\GoogleAnalytics);
+    |  · las políticas de cookies y de privacidad lo explican solas.
+    | Detalle y pasos: docs/ANALITICA-GOOGLE.md
+    */
+    'google_analytics' => [
+        'id' => env('GOOGLE_ANALYTICS_ID'),
     ],
 
     /*

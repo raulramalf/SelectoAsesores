@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\GoogleAnalytics;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -14,7 +15,9 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * CSP: los scripts solo se ejecutan si son del propio origen o llevan el «nonce» de la
  * petición (el de @vite y el de @routes de Ziggy). No hay 'unsafe-inline' ni 'unsafe-eval'.
- * Las fuentes están autoalojadas y la web no carga terceros, así que todo es 'self'.
+ * Las fuentes están autoalojadas y la web no carga terceros, así que todo es 'self'. La única excepción
+ * es Google Analytics 4: solo si hay un ID válido (GOOGLE_ANALYTICS_ID) se admiten los orígenes de Google
+ * en script-src y connect-src (y gtag.js solo se descarga si el visitante acepta las cookies de análisis).
  */
 class SecurityHeaders
 {
@@ -72,16 +75,19 @@ class SecurityHeaders
         $nonce = Vite::cspNonce();
         $extra = fn (string $clave) => trim((string) config("security.csp.{$clave}"));
 
+        // Google Analytics 4: sus orígenes se añaden solo con un ID de medición válido.
+        $google = GoogleAnalytics::id() !== null;
+
         $directivas = [
             'default-src' => ["'self'"],
-            'script-src' => array_filter(["'self'", $nonce ? "'nonce-{$nonce}'" : null, $extra('script_extra')]),
+            'script-src' => array_filter(["'self'", $nonce ? "'nonce-{$nonce}'" : null, $extra('script_extra'), ...($google ? GoogleAnalytics::origenesScript() : [])]),
             // Vite genera hojas de estilo externas; los estilos de los componentes se aplican por CSSOM.
             'style-src' => ["'self'"],
             // data: para el QR del 2FA y miniaturas; blob: para la vista previa del avatar antes de subirlo
             // (la crea el propio navegador con el archivo elegido); https: para las imágenes de las noticias de n8n.
             'img-src' => ["'self'", 'data:', 'blob:', 'https:'],
             'font-src' => ["'self'"],
-            'connect-src' => array_filter(["'self'", $extra('connect_extra')]),
+            'connect-src' => array_filter(["'self'", $extra('connect_extra'), ...($google ? GoogleAnalytics::origenesConexion() : [])]),
             'frame-src' => array_filter($extra('frame_extra') !== '' ? [$extra('frame_extra')] : ["'none'"]),
             'object-src' => ["'none'"],
             'base-uri' => ["'self'"],

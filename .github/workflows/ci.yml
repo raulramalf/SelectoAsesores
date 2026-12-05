@@ -87,6 +87,7 @@ jobs:
       QUEUE_CONNECTION: sync
       MAIL_MAILER: log
       E2E_BASE_URL: http://127.0.0.1:8000
+      E2E_BASE_URL_GA: http://127.0.0.1:8001
       E2E_ADMIN_EMAIL: admin@e2e.test
       E2E_CLIENT_EMAIL: cliente@e2e.test
       E2E_PASSWORD: Passw0rd!xyz
@@ -119,6 +120,9 @@ jobs:
           php artisan tinker --execute='foreach ([["admin","admin@e2e.test"],["cliente","cliente@e2e.test"]] as [$rol,$email]) { \App\Models\User::forceCreate(["name"=>ucfirst($rol),"email"=>$email,"password"=>bcrypt(getenv("E2E_PASSWORD")),"role"=>$rol,"email_verified_at"=>now()]); }'
           nohup php artisan serve --host=127.0.0.1 --port=8000 > serve.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/up >/dev/null && break; sleep 1; done
+          # Segundo servidor CON Google Analytics (banner de cookies): lo usa tests/e2e/cookies.spec.js
+          GOOGLE_ANALYTICS_ID=G-TEST123456 APP_URL=http://127.0.0.1:8001 nohup php artisan serve --host=127.0.0.1 --port=8001 > serve-ga.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8001/up >/dev/null && break; sleep 1; done
 
       - run: npx playwright install --with-deps chromium
 
@@ -134,5 +138,6 @@ jobs:
             playwright-report
             test-results
             serve.log
+            serve-ga.log
           if-no-files-found: ignore
           retention-days: 7

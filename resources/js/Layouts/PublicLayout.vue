@@ -5,6 +5,9 @@ import SeoHead from '@/Components/Public/SeoHead.vue'
 import CtaLink from '@/Components/Public/CtaLink.vue'
 import FinanciacionLogos from '@/Components/Public/FinanciacionLogos.vue'
 import RedesSociales from '@/Components/Public/RedesSociales.vue'
+import CookieBanner from '@/Components/Public/CookieBanner.vue'
+import { paginaVista, zonaPublica } from '@/analytics'
+import { estado as cookies, reabrir as configurarCookies } from '@/lib/consentimiento.js'
 
 const page = usePage()
 const user = computed(() => page.props.auth?.user)
@@ -76,11 +79,15 @@ function onKey(e) {
 onMounted(() => {
     window.addEventListener('resize', onResize)
     window.addEventListener('keydown', onKey)
+    // Google Analytics (solo si el visitante lo ha aceptado) mide únicamente las páginas con este layout.
+    zonaPublica(true)
+    paginaVista()
 })
 onUnmounted(() => {
     window.removeEventListener('resize', onResize)
     window.removeEventListener('keydown', onKey)
     document.body.style.overflow = ''
+    zonaPublica(false)
 })
 </script>
 
@@ -89,6 +96,9 @@ onUnmounted(() => {
 
     <div>
         <a href="#contenido" class="sx-skip">Saltar al contenido</a>
+
+        <!-- Solo existe con GOOGLE_ANALYTICS_ID; fijo abajo y el primero en el orden del teclado tras «Saltar al contenido» -->
+        <CookieBanner />
 
         <header class="sx-header" :data-cabecera="selecto.cabecera">
             <div class="sx-header__bar">
@@ -247,6 +257,7 @@ onUnmounted(() => {
                         <Link :href="route('legal.notice')">Aviso legal</Link>
                         <Link :href="route('privacy.policy')">Privacidad</Link>
                         <Link :href="route('cookie.policy')">Cookies</Link>
+                        <button v-if="cookies.disponible" type="button" data-cookies="configurar" @click="configurarCookies">Configurar cookies</button>
                     </div>
                 </div>
             </div>

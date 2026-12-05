@@ -20,7 +20,8 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
-import { iniciarAnalitica, registrarClics } from './analytics';
+import { activarGoogle, desactivarGoogle, iniciarAnalitica, registrarClics } from './analytics';
+import { iniciarConsentimiento } from './lib/consentimiento';
 import { dialogo } from './lib/dialogo';
 
 createInertiaApp({
@@ -29,6 +30,8 @@ createInertiaApp({
     resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
         iniciarAnalitica(props.initialPage.props.selecto?.analitica)
+        // Google Analytics 4: sin GOOGLE_ANALYTICS_ID no hace nada; con él, pregunta y solo carga Google tras «Aceptar».
+        iniciarConsentimiento(props.initialPage.props.selecto?.google_analytics, { activar: activarGoogle, desactivar: desactivarGoogle })
         registrarClics()
 
         return createApp({ render: () => h(App, props) })

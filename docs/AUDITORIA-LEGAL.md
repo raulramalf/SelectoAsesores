@@ -162,11 +162,13 @@ interfaz y el riesgo es mínimo. Para ser transparente, basta una línea en la P
 ese servidor (le envía su IP) sin que la política lo diga. Hoy `/noticias` está en `noindex` y vacío. Antes de activarlo,
 alojar las imágenes en el propio servidor o no mostrarlas.
 
-**L-14 · Analítica web (hoy desactivada)** · *Informativo*
+**L-14 · Analítica web (apagada hasta que se configure)** · *Informativo*
 No se carga ninguna analítica por defecto. Si activas Plausible o Umami, la guía de la AEPD de enero de 2024 sobre medición
 de audiencia pide, para quedar exento de consentimiento: informar, contrato de encargo (art. 28 RGPD) con el proveedor y que
 no reutilice los datos. Además hay que añadir el dominio a la configuración CSP (`script_extra`) y actualizar la política (el
-texto condicional ya está preparado). Con Google Analytics haría falta banner de consentimiento.
+texto condicional ya está preparado). Con Google Analytics hace falta banner de consentimiento: **ya está implementado** y se
+enciende con `GOOGLE_ANALYTICS_ID` (Google solo se carga tras «Aceptar», «Rechazar» pesa lo mismo, la decisión se recuerda 12 meses,
+y las políticas de cookies y de privacidad se ajustan solas). Guía: [`ANALITICA-GOOGLE.md`](ANALITICA-GOOGLE.md).
 
 **L-15 · Accesibilidad** · *Informativo*
 La Ley 11/2023 (que traspone la Directiva europea de accesibilidad, aplicable desde el 28/06/2025) afecta a servicios de

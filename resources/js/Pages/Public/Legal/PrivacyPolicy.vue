@@ -10,6 +10,7 @@ const selecto = computed(() => usePage().props.selecto)
 const titular = computed(() => selecto.value.titular)
 const contacto = computed(() => selecto.value.contacto)
 const analiticaActiva = computed(() => !!selecto.value.analitica)
+const googleActivo = computed(() => !!selecto.value.google_analytics)
 const subvencion = computed(() => !!selecto.value.funciones?.subvencion)
 
 const derechos = [
@@ -82,6 +83,12 @@ const derechos = [
                             <td>Saber qué páginas funcionan y mejorar la web.</td>
                             <td>Interés legítimo (art. 6.1.f RGPD).</td>
                         </tr>
+                        <tr v-if="googleActivo">
+                            <td>Navegación por esta web, <strong>solo si aceptas las cookies de análisis</strong></td>
+                            <td>Un identificador aleatorio de tu navegador (cookie), las páginas que ves, el tipo de dispositivo y de navegador, tu ubicación aproximada y el uso de los botones y formularios. Nunca tu nombre, email, teléfono ni importes.</td>
+                            <td>Estadísticas agregadas para saber qué páginas funcionan y mejorar la web, mediante Google Analytics. Sin fines publicitarios.</td>
+                            <td>Tu consentimiento (art. 6.1.a RGPD y art. 22.2 LSSI-CE), que das en el aviso de cookies y puedes retirar cuando quieras.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -111,6 +118,11 @@ const derechos = [
                 Para prestar el servicio utilizamos proveedores tecnológicos (alojamiento web y correo electrónico) que acceden a los datos
                 solo por cuenta del Titular y bajo contrato de encargado del tratamiento. Si algún proveedor implicara una transferencia
                 fuera del Espacio Económico Europeo, se haría con las garantías que exige el RGPD.
+            </p>
+            <p v-if="googleActivo">
+                Si aceptas las cookies de análisis, Google Ireland Limited (Google Analytics) trata los datos de navegación descritos arriba por
+                cuenta del Titular y, para prestar el servicio, puede transferirlos a Google LLC en Estados Unidos, entidad adherida al Marco de
+                Privacidad de Datos UE-EE. UU. Si no aceptas, no se carga ningún servicio de Google ni se le envía ningún dato.
             </p>
         </article>
 
@@ -150,6 +162,7 @@ const derechos = [
             <h2 class="legal-article-title"><span class="legal-article-num">07</span>Cookies</h2>
             <p>
                 Información sobre las cookies de este sitio en la <Link :href="route('cookie.policy')">Política de Cookies</Link>.
+                <template v-if="googleActivo">Las cookies de análisis solo se instalan si las aceptas, y puedes cambiar tu decisión cuando quieras desde «Configurar cookies», en el pie de página.</template>
             </p>
         </article>
 

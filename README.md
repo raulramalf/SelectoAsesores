@@ -172,6 +172,7 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 | _(sin variable)_ | La ventana emergente de la portada sale en cuanto se hace scroll, una vez por pestaña, y no a clientes con sesión. Para verla siempre al revisarla, abre `/?popup=1` |
 | `SELECTO_AVISOS_EMAIL` | Quién recibe el aviso de cada solicitud nueva |
 | `ANALITICA_PROVEEDOR/DOMINIO/SCRIPT` | Analítica sin cookies (Plausible o Umami) |
+| `GOOGLE_ANALYTICS_ID` | Google Analytics 4 (`G-XXXXXXXXXX`). Con ID aparece el banner de cookies y Google solo se carga tras «Aceptar»; vacío = no hay banner ni Google. Ver `docs/ANALITICA-GOOGLE.md` |
 
 ---
 
@@ -237,7 +238,7 @@ Resumen (detalle en [`docs/ACTUALIZACION-AUDITORIA.md`](docs/ACTUALIZACION-AUDIT
 * **Tarifa especial para nuevos autónomos:** 200 € de pago único, activa por defecto (se retira con `SELECTO_OFERTA=false`). La auditoría recomienda que toda oferta tenga fecha de fin: cuando la conozcas, ponla en `SELECTO_OFERTA_HASTA`. No hay precio tachado ni «plazas limitadas».
 * **Precios de empresas (200 €) y particulares (30 €):** se han mantenido los que ya figuraban en la web. Confírmalos.
 * **Redes sociales:** no se enseñan hasta que haya una URL real.
-* **Analítica:** elige Plausible o Umami (sin cookies, no requiere banner) y rellena `ANALITICA_*`.
+* **Analítica:** o bien Plausible/Umami (sin cookies, no requiere banner; rellena `ANALITICA_*`), o bien Google Analytics 4 con banner de cookies (`GOOGLE_ANALYTICS_ID`; Google solo se carga si el visitante acepta). Guía de Google: [`docs/ANALITICA-GOOGLE.md`](docs/ANALITICA-GOOGLE.md).
 * **Legal, RGPD y fiscal (revisión de diciembre de 2026):** hallazgos con su norma y evidencia, lo que ya está bien, lo que falta fuera de la web y el orden recomendado en [`docs/AUDITORIA-LEGAL.md`](docs/AUDITORIA-LEGAL.md). Las que más cuentan: domicilio completo en el Aviso legal, fecha de fin de la tarifa especial, si eres sujeto obligado en prevención del blanqueo.
 * **Seguridad y accesibilidad (auditoría de diciembre de 2026):** hallazgos, lista de despliegue, decisiones pendientes y lo que queda **a verificar** en el servidor en [`docs/AUDITORIA-SEGURIDAD.md`](docs/AUDITORIA-SEGURIDAD.md). Las que más cuentan: domicilio completo en el Aviso legal, códigos de recuperación del 2FA (no existen) y copias de seguridad.
 
@@ -275,7 +276,8 @@ public/images/financiacion/    Logotipos de la subvención (pie y Política de p
 resources/js/Layouts/PublicLayout.vue   Cabecera, menú, pie y botón de WhatsApp
 resources/css/site.css         Sistema de diseño de la web pública (prefijo sx-)
 public/images/fotos/           Fotografías en WebP (ver docs/FOTOGRAFIAS.md)
-resources/js/analytics.js      Eventos de analítica sin cookies (sin datos personales)
+resources/js/analytics.js      Eventos de analítica (sin datos personales) y carga de Google Analytics tras el consentimiento
+resources/js/lib/consentimiento.js  Decisión de cookies (12 meses) que gobierna el banner
 resources/js/data/diagnostico.js   Preguntas y puntuación del test de orden fiscal
 app/Http/Middleware/SecurityHeaders.php   Cabeceras de seguridad y CSP con nonce (config/security.php)
 app/Policies/DocumentPolicy.php   Quién puede descargar cada documento de cliente (disco privado «documentos»)

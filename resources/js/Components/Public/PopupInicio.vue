@@ -16,9 +16,11 @@
 //    el foco vuelve a donde estaba. Cierra con la X, con «Ahora no», con Esc o pulsando fuera.
 //  · Fotografía propia de la web (no una imagen de Unsplash cargada desde fuera) y sin estilos en línea.
 //  · Guarda solo «ya se mostró» en sessionStorage (se borra al cerrar la pestaña; no es una cookie).
+//  · Si hay banner de cookies (Google Analytics configurado), espera a que se cierre para no superponerse.
 import { Link, usePage } from '@inertiajs/vue3'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { importe, modalidad, vigencia } from '@/lib/oferta.js'
+import { estado as cookies } from '@/lib/consentimiento.js'
 import CtaLink from './CtaLink.vue'
 import Foto from './Foto.vue'
 
@@ -44,6 +46,8 @@ function escribiendo() {
 
 function abrir() {
     if (abierto.value || (!forzado && yaVisto())) return
+    // El aviso de cookies va primero: mientras esté a la vista (con Google Analytics configurado) no se superpone la ventana.
+    if (cookies.abierto) { clearTimeout(espera); espera = setTimeout(abrir, 1500); return }
     // Si en ese momento está rellenando un campo, no se le interrumpe: se reintenta en unos segundos.
     if (escribiendo() || document.visibilityState !== 'visible') { espera = setTimeout(abrir, 5000); return }
     quitarAvisos()

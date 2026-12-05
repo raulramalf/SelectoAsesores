@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\ContactMessage;
 use App\Models\News;
+use App\Support\GoogleAnalytics;
 use App\Support\Leads;
 use App\Support\Seo;
 use Illuminate\Http\Request;
@@ -86,6 +87,9 @@ class HandleInertiaRequests extends Middleware
             'contenido_actualizado' => config('selecto.contenido_actualizado'),
             'legal_actualizado'     => config('selecto.legal_actualizado'),
             'analitica' => $this->analitica(),
+            // ID de Google Analytics 4 (G-…) o null. Con ID, la web muestra el banner de cookies y solo carga
+            // gtag.js si el visitante acepta. No es un secreto: va a la vista de todos en el código de la página.
+            'google_analytics' => GoogleAnalytics::id(),
         ];
     }
 
