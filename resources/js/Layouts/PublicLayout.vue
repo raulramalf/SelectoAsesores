@@ -4,6 +4,7 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
 import SeoHead from '@/Components/Public/SeoHead.vue'
 import CtaLink from '@/Components/Public/CtaLink.vue'
 import FinanciacionLogos from '@/Components/Public/FinanciacionLogos.vue'
+import RedesSociales from '@/Components/Public/RedesSociales.vue'
 
 const page = usePage()
 const user = computed(() => page.props.auth?.user)
@@ -11,6 +12,7 @@ const selecto = computed(() => page.props.selecto)
 const contacto = computed(() => selecto.value.contacto)
 const funciones = computed(() => selecto.value.funciones)
 const titular = computed(() => selecto.value.titular)
+const pae = computed(() => selecto.value.pae)
 const anio = new Date().getFullYear()
 
 // Mensaje ya escrito del botón flotante de WhatsApp
@@ -210,19 +212,24 @@ onUnmounted(() => {
                             <li><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></li>
                             <li><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></li>
                             <li class="sx-footer__text">{{ contacto.horario }}</li>
-                            <li v-if="contacto.instagram"><a :href="contacto.instagram" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-                            <li v-if="contacto.linkedin"><a :href="contacto.linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                            <li v-if="contacto.linkedin || contacto.instagram"><RedesSociales /></li>
                         </ul>
                     </div>
                 </div>
 
-                <div v-if="funciones.subvencion" class="sx-footer__fondos">
-                    <FinanciacionLogos />
-                    <p>
+                <div v-if="funciones.subvencion || pae" class="sx-footer__fondos">
+                    <div class="sx-sellos">
+                        <FinanciacionLogos v-if="funciones.subvencion" />
+                        <div v-if="pae" class="sx-fondos sx-fondos--pae">
+                            <img :src="pae.src" :width="pae.width ?? undefined" :height="pae.height ?? undefined" loading="lazy"
+                                alt="Punto de Atención al Emprendedor (PAE)" />
+                        </div>
+                    </div>
+                    <p v-if="funciones.subvencion">
                         <b>Subvención para el fomento del trabajo autónomo en Andalucía.</b>
                         Línea 2: Inicio de actividad económica o profesional.
                         Medida B): Dirigida a hombres trabajadores autónomos menores de 30 años.
-                        <Link href="/nosotros#subvencion">Más información</Link>
+                        <Link href="/politica-de-privacidad#subvencion">Más información</Link>
                     </p>
                 </div>
 

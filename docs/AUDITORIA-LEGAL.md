@@ -135,7 +135,7 @@ Recuento: **4 altos** (1 corregido), **7 medios** (1 corregido y 1 parcialmente)
 
 **L-10 · Publicidad de la subvención: comprobar el texto y los logotipos exactos** · *Decisión tuya*
 - **Norma:** obligaciones de publicidad de las ayudas cofinanciadas (resolución de concesión y Reglamento (UE) 2021/1060).
-- **Evidencia:** el pie y «Nosotros» muestran tres logotipos oficiales («Cofinanciado por la Unión Europea», Ministerio de
+- **Evidencia:** el pie de todas las páginas y el apartado 08 de la Política de privacidad muestran tres logotipos oficiales («Cofinanciado por la Unión Europea», Ministerio de
   Trabajo y Economía Social, Junta de Andalucía). Es correcto que estén y que no estén alterados.
 - **Qué hacer:** comprobar en la resolución de concesión que el lema, el programa y el lugar de exhibición son los que
   exige, y guardar la resolución. No he podido ver ese documento.

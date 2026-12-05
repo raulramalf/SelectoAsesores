@@ -190,6 +190,7 @@ class Seo
     {
         $contacto = config('selecto.contacto');
         $titular  = config('selecto.titular');
+        $fundador = config('selecto.fundador');
         $redes    = array_values(array_filter([$contacto['linkedin'] ?? null, $contacto['instagram'] ?? null]));
 
         return [
@@ -201,7 +202,12 @@ class Seo
             'description' => $descripcion,
             'telephone'   => '+34' . preg_replace('/\D+/', '', (string) $contacto['telefono']),
             'email'       => $contacto['email'],
-            'founder'     => ['@type' => 'Person', 'name' => $titular['nombre']],
+            'founder'     => array_filter([
+                '@type'  => 'Person',
+                'name'   => $titular['nombre'],
+                'image'  => ! empty($fundador['foto']) ? self::url($fundador['foto']) : null,
+                'sameAs' => ! empty($fundador['linkedin']) ? [$fundador['linkedin']] : null,
+            ]),
             'address'     => [
                 '@type'           => 'PostalAddress',
                 'addressLocality' => 'Sevilla',

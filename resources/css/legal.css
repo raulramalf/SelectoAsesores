@@ -4,6 +4,7 @@
 .legal-wrapper { width: min(820px, calc(100% - 2 * var(--sx-gutter))); margin-inline: auto; }
 .legal-card { font-weight: 400; }
 
+.legal-article[id] { scroll-margin-top: 96px; }
 .legal-article { padding-bottom: clamp(32px, 4vw, 52px); margin-bottom: clamp(32px, 4vw, 52px); border-bottom: 1px solid var(--line); }
 .legal-article:last-of-type { margin-bottom: 0; }
 .legal-article-title {
@@ -51,6 +52,8 @@
 .cookie-row__time { text-align: right; font-size: 13.5px; font-weight: 500; color: var(--fg); }
 .cookie-row__time-label { display: block; margin-bottom: 3px; font: 500 10px/1 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-mute); }
 
+/* El último artículo ya lleva su línea inferior: evita la doble raya antes de «Última actualización» */
+.legal-article + .legal-updated { margin-top: 0; padding-top: 0; border-top: 0; }
 .legal-updated { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--fg-mute); }
 
 @media (max-width: 700px) {

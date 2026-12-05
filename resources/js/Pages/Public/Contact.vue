@@ -4,6 +4,7 @@ import { computed, nextTick } from 'vue'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 import PageHero from '@/Components/Public/PageHero.vue'
 import PrivacyFirstLayer from '@/Components/Public/PrivacyFirstLayer.vue'
+import RedesSociales from '@/Components/Public/RedesSociales.vue'
 import { obtenerUtm } from '@/analytics'
 
 const page = usePage()
@@ -33,15 +34,13 @@ function submit() {
     })
 }
 
-// Un solo teléfono y un solo email; redes solo si hay URL real configurada.
+// Un solo teléfono y un solo email; las redes salen aparte, como iconos, solo si hay URL real configurada.
 const contactItems = computed(() => {
     const c = contacto.value
     const items = [
         { label: 'Teléfono', value: c.telefono_visible, href: `tel:${c.telefono}` },
         { label: 'Email', value: c.email, href: `mailto:${c.email}` },
     ]
-    if (c.instagram) items.push({ label: 'Instagram', value: 'Instagram', href: c.instagram, externo: true })
-    if (c.linkedin) items.push({ label: 'LinkedIn', value: 'LinkedIn', href: c.linkedin, externo: true })
     return items
 })
 </script>
@@ -67,6 +66,10 @@ const contactItems = computed(() => {
                             <a :href="item.href"
                                 :target="item.externo ? '_blank' : undefined"
                                 :rel="item.externo ? 'noopener noreferrer' : undefined">{{ item.value }}</a>
+                        </div>
+                        <div v-if="contacto.linkedin || contacto.instagram">
+                            <span>Redes</span>
+                            <RedesSociales />
                         </div>
                         <div>
                             <span>Horario de atención</span>

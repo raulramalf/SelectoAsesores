@@ -9,6 +9,7 @@ const selecto = computed(() => usePage().props.selecto)
 const titular = computed(() => selecto.value.titular)
 const contacto = computed(() => selecto.value.contacto)
 const web = computed(() => selecto.value.sitio)
+const seguro = computed(() => selecto.value.seguro)
 </script>
 
 <template>
@@ -30,6 +31,9 @@ const web = computed(() => selecto.value.sitio)
                 <dt>Correo electrónico</dt><dd><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></dd>
                 <dt>Teléfono</dt><dd><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></dd>
                 <dt>Actividad</dt><dd>Servicios de asesoría fiscal, contable y laboral, y gestión de trámites administrativos para autónomos, empresas y particulares.</dd>
+                <template v-if="seguro">
+                    <dt>Seguro</dt><dd>Responsabilidad civil profesional con {{ seguro.aseguradora }}. Cobertura territorial: {{ seguro.cobertura }}.</dd>
+                </template>
             </dl>
             <p>En adelante, «el Titular».</p>
         </article>

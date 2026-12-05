@@ -67,7 +67,12 @@ class HandleInertiaRequests extends Middleware
                 'instagram'        => $contacto['instagram'] ?: null,
                 'linkedin'         => $contacto['linkedin'] ?: null,
             ],
-            'fundador'  => config('selecto.fundador'),
+            'fundador'  => [
+                ...config('selecto.fundador'),
+                'linkedin' => config('selecto.fundador.linkedin') ?: null,
+            ],
+            'seguro'    => $this->seguro(),
+            'pae'       => $this->logoPae(),
             'precios'   => config('selecto.precios'),
             'oferta'    => $this->ofertaVigente(),
             'funciones' => [
@@ -123,6 +128,46 @@ class HandleInertiaRequests extends Middleware
             'hasta'       => $hasta,
             'condiciones' => $oferta['condiciones'] ?: null,
         ];
+    }
+
+    /** Seguro de responsabilidad civil: solo si hay una aseguradora real configurada. */
+    private function seguro(): ?array
+    {
+        $seguro = config('selecto.seguro');
+
+        return $seguro['aseguradora'] === ''
+            ? null
+            : ['aseguradora' => $seguro['aseguradora'], 'cobertura' => $seguro['cobertura']];
+    }
+
+    /**
+     * Logotipo del PAE: la ruta del fichero si existe en public/images/financiacion (pae.svg, .png, .webp o .jpg).
+     * Sin fichero no se muestra nada (nunca un logotipo roto ni inventado).
+     *
+     * @return array{src: string, width: int|null, height: int|null}|null
+     */
+    private function logoPae(): ?array
+    {
+        if (! config('selecto.pae.activo')) {
+            return null;
+        }
+
+        foreach (['svg', 'png', 'webp', 'jpg'] as $ext) {
+            $ruta = public_path("images/financiacion/pae.{$ext}");
+            if (! is_file($ruta)) {
+                continue;
+            }
+
+            $medidas = $ext === 'svg' ? false : @getimagesize($ruta);
+
+            return [
+                'src'    => "/images/financiacion/pae.{$ext}",
+                'width'  => $medidas ? $medidas[0] : null,
+                'height' => $medidas ? $medidas[1] : null,
+            ];
+        }
+
+        return null;
     }
 
     /** Solo se comparte lo necesario para cargar el script de analítica sin cookies. */

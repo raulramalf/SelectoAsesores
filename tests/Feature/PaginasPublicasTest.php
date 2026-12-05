@@ -115,11 +115,78 @@ it('valida los campos de la calculadora', function () {
     $this->postJson('/calculadora-autonomos/calcular', [])->assertStatus(422)->assertJsonValidationErrors(['ingresos', 'gastos']);
 });
 
-it('enlaza por defecto a la página de empresa de LinkedIn y la declara en los datos estructurados', function () {
+it('enlaza por defecto al LinkedIn y al Instagram de la empresa y los declara en los datos estructurados', function () {
     $this->get('/contacto')->assertInertia(fn (Assert $page) => $page
         ->where('selecto.contacto.linkedin', 'https://www.linkedin.com/company/selecto-asesores/')
-        ->where('selecto.contacto.instagram', null));
+        ->where('selecto.contacto.instagram', 'https://www.instagram.com/selectoasesores/'));
 
     $html = $this->get('/')->getContent();
-    expect($html)->toContain('https://www.linkedin.com/company/selecto-asesores/');
+    expect($html)->toContain('https://www.linkedin.com/company/selecto-asesores/')
+        ->and($html)->toContain('https://www.instagram.com/selectoasesores/');
+});
+
+it('permite ocultar cada red con off o con una URL vacía', function () {
+    config(['selecto.contacto.instagram' => '', 'selecto.contacto.linkedin' => '']);
+
+    $this->get('/contacto')->assertInertia(fn (Assert $page) => $page
+        ->where('selecto.contacto.linkedin', null)
+        ->where('selecto.contacto.instagram', null));
+});
+
+it('muestra la foto de Alejandro y su LinkedIn personal, y los declara en los datos estructurados', function () {
+    $this->get('/nosotros')->assertInertia(fn (Assert $page) => $page
+        ->where('selecto.fundador.foto', '/images/alejandro-ramirez-288.webp')
+        ->where('selecto.fundador.linkedin', 'https://www.linkedin.com/in/alejandro-ram%C3%ADrez-alfaro-28a040189/'));
+
+    // La foto existe de verdad y pesa poco (se sirve en todas las páginas con su perfil)
+    $foto = public_path('images/alejandro-ramirez-288.webp');
+    expect(is_file($foto))->toBeTrue()->and(filesize($foto))->toBeLessThan(40_000);
+
+    $html = $this->get('/')->getContent();
+    expect($html)->toContain('alejandro-ram%C3%ADrez-alfaro-28a040189')
+        ->and($html)->toContain('/images/alejandro-ramirez-288.webp');
+});
+
+it('el LinkedIn personal de Alejandro se puede ocultar con off', function () {
+    config(['selecto.fundador.linkedin' => '']);
+
+    $this->get('/nosotros')->assertInertia(fn (Assert $page) => $page->where('selecto.fundador.linkedin', null));
+});
+
+it('no publica el seguro de responsabilidad civil hasta que haya una aseguradora real', function () {
+    $this->get('/aviso-legal')->assertInertia(fn (Assert $page) => $page->where('selecto.seguro', null));
+
+    config(['selecto.seguro.aseguradora' => 'Aseguradora de Prueba, S.A.', 'selecto.seguro.cobertura' => 'España']);
+
+    $this->get('/aviso-legal')->assertInertia(fn (Assert $page) => $page
+        ->where('selecto.seguro.aseguradora', 'Aseguradora de Prueba, S.A.')
+        ->where('selecto.seguro.cobertura', 'España'));
+});
+
+it('muestra el logotipo del PAE solo cuando existe el fichero oficial y se puede ocultar', function () {
+    $ruta = public_path('images/financiacion/pae.png');
+    @unlink($ruta);
+
+    try {
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae', null));
+
+        // PNG mínimo válido de 2 × 1 píxeles
+        file_put_contents($ruta, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAD0lEQVR4nGP8z8Dwn4EIAAAXBAH+DYmNtAAAAABJRU5ErkJggg=='));
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->where('selecto.pae.src', '/images/financiacion/pae.png')
+            ->where('selecto.pae.width', 2)
+            ->where('selecto.pae.height', 1));
+
+        config(['selecto.pae.activo' => false]);
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae', null));
+    } finally {
+        @unlink($ruta);
+    }
+});
+
+it('la financiación pública vive en la política de privacidad y ya no en Nosotros', function () {
+    $this->get('/politica-de-privacidad')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Public/Legal/PrivacyPolicy')
+        ->where('selecto.funciones.subvencion', true));
 });

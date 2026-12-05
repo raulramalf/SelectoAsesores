@@ -161,12 +161,14 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 
 | Variable | Efecto |
 |---|---|
-| `SELECTO_INSTAGRAM`, `SELECTO_LINKEDIN` | Instagram se muestra en el pie y en Contacto **solo** si pones una URL real. LinkedIn ya apunta a la página de empresa de Selecto Asesores; con `SELECTO_LINKEDIN=off` se oculta |
-| `SELECTO_FUNDADOR_FOTO`, `SELECTO_FUNDADOR_FORMACION` | Foto (ruta en `public/`) y formación (solo si es acreditable) |
+| `SELECTO_INSTAGRAM`, `SELECTO_LINKEDIN` | Iconos de LinkedIn e Instagram en el pie y en Contacto. Ya apuntan a los perfiles de Selecto Asesores; con `=off` se oculta la red, con una URL se cambia |
+| `SELECTO_FUNDADOR_FOTO`, `SELECTO_FUNDADOR_LINKEDIN`, `SELECTO_FUNDADOR_FORMACION` | Foto de Alejandro (por defecto `public/images/alejandro-ramirez-288.webp`), su LinkedIn personal (icono en su perfil, con `=off` se oculta) y formación (solo si es acreditable) |
+| `SELECTO_SEGURO_ASEGURADORA`, `SELECTO_SEGURO_COBERTURA` | Seguro de responsabilidad civil: se publica **como texto** (aseguradora y ámbito territorial) en el Aviso legal y en «Nosotros» solo si rellenas la aseguradora |
+| `SELECTO_PAE` | Logotipo del PAE en el pie: aparece solo si colocas el fichero oficial `public/images/financiacion/pae.(svg\|png\|webp\|jpg)`; `false` lo oculta |
 | `SELECTO_OFERTA/PRECIO/PAGO/MESES/HASTA/CONDICIONES` | Tarifa especial para nuevos autónomos: **200 € de pago único**, activa por defecto y «vigente hasta nuevo aviso». Con `SELECTO_OFERTA_HASTA=AAAA-MM-DD` se publica con fecha de fin y se retira sola al pasar; `SELECTO_OFERTA=false` la quita. El antiguo `SELECTO_OFERTA_ACTIVA` ya no se lee. Se anuncia solo en la ventana emergente de la portada |
 | `SELECTO_TEST_FISCAL` | Activa/desactiva el test de orden fiscal |
 | `SELECTO_CALCULADORA` | Activa la calculadora (**en producción, `false` hasta verificar los parámetros**) |
-| `SELECTO_SUBVENCION` | Muestra u oculta la publicidad de la subvención (logotipos y texto en el pie y en «Nosotros»). Por defecto `true` |
+| `SELECTO_SUBVENCION` | Muestra u oculta la publicidad de la subvención (logotipos y texto en el pie de todas las páginas y el apartado 08 de la Política de privacidad). Por defecto `true` |
 | `SELECTO_CABECERA` | Estilo de la cabecera: `izquierda` (monograma a la izquierda y menú a la derecha; por defecto), `bloque` (monograma en un recuadro propio), `centrada` (monograma en el centro) o `clasica` (monograma con el menú pegado) |
 | _(sin variable)_ | La ventana emergente de la portada sale en cuanto se hace scroll, una vez por pestaña, y no a clientes con sesión. Para verla siempre al revisarla, abre `/?popup=1` |
 | `SELECTO_AVISOS_EMAIL` | Quién recibe el aviso de cada solicitud nueva |
@@ -269,7 +271,7 @@ resources/js/Pages/Public/     Páginas de la web (portada, landings, recursos, 
 resources/js/Components/Public Piezas reutilizables (cabecera de página, foto, asistente «Cuéntanos tu caso», FAQ, perfil…)
 resources/js/Components/Desplegable.vue   Lista desplegable propia (sustituye al select nativo)
 resources/js/Components/Calendario.vue    Selector de día propio (sustituye al calendario nativo)
-public/images/financiacion/    Logotipos de la subvención (pie y sección de Nosotros)
+public/images/financiacion/    Logotipos de la subvención (pie y Política de privacidad) y, si existe, del PAE
 resources/js/Layouts/PublicLayout.vue   Cabecera, menú, pie y botón de WhatsApp
 resources/css/site.css         Sistema de diseño de la web pública (prefijo sx-)
 public/images/fotos/           Fotografías en WebP (ver docs/FOTOGRAFIAS.md)

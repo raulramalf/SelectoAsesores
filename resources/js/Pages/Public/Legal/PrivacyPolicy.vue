@@ -4,11 +4,13 @@
 import { Link, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import LegalPage from '@/Components/Public/LegalPage.vue'
+import FinanciacionLogos from '@/Components/Public/FinanciacionLogos.vue'
 
 const selecto = computed(() => usePage().props.selecto)
 const titular = computed(() => selecto.value.titular)
 const contacto = computed(() => selecto.value.contacto)
 const analiticaActiva = computed(() => !!selecto.value.analitica)
+const subvencion = computed(() => !!selecto.value.funciones?.subvencion)
 
 const derechos = [
     { titulo: 'Acceso', desc: 'Saber qué datos tuyos tratamos y para qué.' },
@@ -149,6 +151,26 @@ const derechos = [
             <p>
                 Información sobre las cookies de este sitio en la <Link :href="route('cookie.policy')">Política de Cookies</Link>.
             </p>
+        </article>
+
+        <!-- Publicidad de la subvención recibida (el pie de todas las páginas enlaza aquí) -->
+        <article v-if="subvencion" id="subvencion" class="legal-article">
+            <h2 class="legal-article-title"><span class="legal-article-num">08</span>Financiación pública</h2>
+            <p>
+                Selecto Asesores cuenta con la «Subvención para el fomento del trabajo autónomo en Andalucía». Lo indicamos aquí y
+                en el pie de todas las páginas para dar publicidad a esta financiación, como corresponde a quien recibe una ayuda pública.
+            </p>
+            <dl class="legal-dl">
+                <dt>Subvención</dt><dd>Fomento del trabajo autónomo en Andalucía.</dd>
+                <dt>Línea</dt><dd>2 · Inicio de actividad económica o profesional.</dd>
+                <dt>Medida</dt><dd>B) Dirigida a hombres trabajadores autónomos menores de 30 años.</dd>
+                <dt>Cofinanciación</dt><dd>Unión Europea · Fondos Europeos.</dd>
+            </dl>
+            <p>
+                Los logotipos son los que figuran en el cartel informativo de la ayuda: la Unión Europea (cofinanciación), el Ministerio
+                de Trabajo y Economía Social (Fondos Europeos) y la Consejería de Empleo, Empresa y Trabajo Autónomo de la Junta de Andalucía.
+            </p>
+            <FinanciacionLogos />
         </article>
 
     </LegalPage>

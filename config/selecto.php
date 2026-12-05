@@ -36,8 +36,8 @@ return [
 
     /*
     | Contacto. Un solo teléfono y un solo email, en el dominio propio.
-    | Instagram no se muestra hasta que haya una URL real. LinkedIn es la página de empresa;
-    | para ocultarla pon SELECTO_LINKEDIN=off, o otra URL para cambiarla.
+    | Instagram y LinkedIn (página de empresa) se muestran como iconos; para ocultar una pon
+    | SELECTO_INSTAGRAM=off o SELECTO_LINKEDIN=off, o escribe otra URL para cambiarla.
     */
     'contacto' => [
         'email'            => env('SELECTO_EMAIL', 'info@selectoasesores.es'),
@@ -45,7 +45,9 @@ return [
         'telefono_visible' => env('SELECTO_TELEFONO_VISIBLE', '684 743 250'),
         'whatsapp'         => env('SELECTO_WHATSAPP', '34684743250'),
         'horario'          => env('SELECTO_HORARIO', 'Lunes a viernes, 9:00–14:00 y 16:00–19:00'),
-        'instagram'        => env('SELECTO_INSTAGRAM'),   // URL completa, p. ej. https://www.instagram.com/...
+        'instagram'        => in_array(strtolower(trim((string) env('SELECTO_INSTAGRAM'))), ['off', 'no', 'false', '0'], true)
+            ? ''
+            : (env('SELECTO_INSTAGRAM') ?: 'https://www.instagram.com/selectoasesores/'),
         'linkedin'         => in_array(strtolower(trim((string) env('SELECTO_LINKEDIN'))), ['off', 'no', 'false', '0'], true)
             ? ''
             : (env('SELECTO_LINKEDIN') ?: 'https://www.linkedin.com/company/selecto-asesores/'),
@@ -58,8 +60,35 @@ return [
     */
     'fundador' => [
         'nombre'    => 'Alejandro Ramírez',
-        'foto'      => env('SELECTO_FUNDADOR_FOTO'),
+        'foto'      => env('SELECTO_FUNDADOR_FOTO') ?: '/images/alejandro-ramirez-288.webp',
         'formacion' => env('SELECTO_FUNDADOR_FORMACION'),
+        // Perfil personal de LinkedIn (icono «contactar» junto a su nombre). SELECTO_FUNDADOR_LINKEDIN=off lo oculta.
+        'linkedin'  => in_array(strtolower(trim((string) env('SELECTO_FUNDADOR_LINKEDIN'))), ['off', 'no', 'false', '0'], true)
+            ? ''
+            : (env('SELECTO_FUNDADOR_LINKEDIN') ?: 'https://www.linkedin.com/in/alejandro-ram%C3%ADrez-alfaro-28a040189/'),
+    ],
+
+    /*
+    | Seguro de responsabilidad civil profesional. NO se muestra nada hasta que rellenes la aseguradora
+    | (así la web nunca afirma un seguro que no conste). Con ella, aparece en el Aviso legal y en «Nosotros»
+    | con los dos datos que pide la normativa de servicios: la entidad aseguradora y la cobertura territorial.
+    | No publiques el número de póliza ni la prima.
+    |   SELECTO_SEGURO_ASEGURADORA="Nombre de la aseguradora"
+    |   SELECTO_SEGURO_COBERTURA="España"   (por defecto)
+    */
+    'seguro' => [
+        'aseguradora' => trim((string) env('SELECTO_SEGURO_ASEGURADORA')),
+        'cobertura'   => trim((string) env('SELECTO_SEGURO_COBERTURA')) ?: 'España',
+    ],
+
+    /*
+    | Logotipo del Punto de Atención al Emprendedor (PAE). Se muestra en el pie en cuanto exista el fichero
+    | public/images/financiacion/pae.(svg|png|webp|jpg) con el logotipo oficial que entrega el Ministerio al
+    | acreditar el punto. Solo si estás dado de alta como PAE: si no, es publicidad engañosa.
+    | SELECTO_PAE=false lo oculta aunque el fichero exista.
+    */
+    'pae' => [
+        'activo' => (bool) env('SELECTO_PAE', true),
     ],
 
     /*

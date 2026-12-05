@@ -1,9 +1,11 @@
 <script setup>
 // Perfil de quien da la cara. Solo muestra lo que está confirmado en config/selecto.php:
 //  - foto propia (si no hay, iniciales; nunca fotos de banco de imágenes)
+//  - icono de LinkedIn con su perfil personal, para contactar con él directamente
 //  - formación SOLO si has rellenado SELECTO_FUNDADOR_FORMACION (con título acreditable)
 import { usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
+import IconoRed from './IconoRed.vue'
 
 defineProps({
     // Versión corta para la home y las landings
@@ -20,7 +22,7 @@ const iniciales = computed(() =>
 
 <template>
     <div class="sx-profile">
-        <img v-if="fundador.foto" :src="fundador.foto" :alt="`Foto de ${fundador.nombre}`" class="sx-monogram" width="76" height="76" loading="lazy" />
+        <img v-if="fundador.foto" :src="fundador.foto" :alt="`Foto de ${fundador.nombre}`" class="sx-monogram" width="96" height="96" loading="lazy" decoding="async" />
         <span v-else class="sx-monogram" role="img" :aria-label="`Iniciales de ${fundador.nombre}`">{{ iniciales }}</span>
 
         <div>
@@ -35,6 +37,13 @@ const iniciales = computed(() =>
                 Me gusta que entiendas lo que firmas: qué se presenta, por qué y cuánto cuesta. Por eso
                 te explico cada trimestre con números y en un lenguaje sin tecnicismos.
             </p>
+            <div v-if="fundador.linkedin" class="sx-profile__links">
+                <a :href="fundador.linkedin" class="sx-red" target="_blank" rel="noopener noreferrer"
+                    :aria-label="`Contactar con ${fundador.nombre} por LinkedIn (se abre en una pestaña nueva)`"
+                    title="Contactar por LinkedIn">
+                    <IconoRed nombre="linkedin" />
+                </a>
+            </div>
         </div>
     </div>
 </template>
