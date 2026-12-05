@@ -13,6 +13,7 @@ const contacto = computed(() => selecto.value.contacto)
 const funciones = computed(() => selecto.value.funciones)
 const titular = computed(() => selecto.value.titular)
 const pae = computed(() => selecto.value.pae)
+const seguro = computed(() => selecto.value.seguro)
 const anio = new Date().getFullYear()
 
 // Mensaje ya escrito del botón flotante de WhatsApp
@@ -217,11 +218,11 @@ onUnmounted(() => {
                     </div>
                 </div>
 
-                <div v-if="funciones.subvencion || pae" class="sx-footer__fondos">
-                    <div class="sx-sellos">
+                <div v-if="funciones.subvencion || pae || seguro" class="sx-footer__fondos">
+                    <div v-if="funciones.subvencion || pae?.logo" class="sx-sellos">
                         <FinanciacionLogos v-if="funciones.subvencion" />
-                        <div v-if="pae" class="sx-fondos sx-fondos--pae">
-                            <img :src="pae.src" :width="pae.width ?? undefined" :height="pae.height ?? undefined" loading="lazy"
+                        <div v-if="pae?.logo" class="sx-fondos sx-fondos--pae">
+                            <img :src="pae.logo.src" :width="pae.logo.width ?? undefined" :height="pae.logo.height ?? undefined" loading="lazy"
                                 alt="Punto de Atención al Emprendedor (PAE)" />
                         </div>
                     </div>
@@ -231,6 +232,17 @@ onUnmounted(() => {
                         Medida B): Dirigida a hombres trabajadores autónomos menores de 30 años.
                         <Link href="/politica-de-privacidad#subvencion">Más información</Link>
                     </p>
+                    <!-- Sellos de texto: PAE (hasta que se añada el logotipo oficial) y seguro de responsabilidad civil -->
+                    <ul v-if="(pae && !pae.logo) || seguro" class="sx-garantias" aria-label="Acreditaciones y garantías">
+                        <li v-if="pae && !pae.logo" class="sx-garantia">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>
+                            <span>Punto de Atención al Emprendedor <b>(PAE)</b></span>
+                        </li>
+                        <li v-if="seguro" class="sx-garantia">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6l7-3z" /><path d="M9 12l2.2 2.2L15.5 10" /></svg>
+                            <span>Seguro de responsabilidad civil profesional<template v-if="seguro.aseguradora"> · <b>{{ seguro.aseguradora }}</b></template></span>
+                        </li>
+                    </ul>
                 </div>
 
                 <div class="sx-footer__bottom">

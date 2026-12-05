@@ -32,7 +32,7 @@ const seguro = computed(() => selecto.value.seguro)
                 <dt>Teléfono</dt><dd><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></dd>
                 <dt>Actividad</dt><dd>Servicios de asesoría fiscal, contable y laboral, y gestión de trámites administrativos para autónomos, empresas y particulares.</dd>
                 <template v-if="seguro">
-                    <dt>Seguro</dt><dd>Responsabilidad civil profesional con {{ seguro.aseguradora }}. Cobertura territorial: {{ seguro.cobertura }}.</dd>
+                    <dt>Seguro</dt><dd>Dispone de seguro de responsabilidad civil profesional<template v-if="seguro.aseguradora"> con {{ seguro.aseguradora }}</template>.<template v-if="seguro.cobertura"> Cobertura territorial: {{ seguro.cobertura }}.</template></dd>
                 </template>
             </dl>
             <p>En adelante, «el Titular».</p>

@@ -42,7 +42,7 @@ const proceso = [
                         <div><dt>Teléfono</dt><dd><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></dd></div>
                         <div><dt>Email</dt><dd><a :href="`mailto:${contacto.email}`">{{ contacto.email }}</a></dd></div>
                         <div><dt>Horario</dt><dd>{{ contacto.horario }}</dd></div>
-                        <div v-if="seguro"><dt>Seguro</dt><dd>Responsabilidad civil profesional · {{ seguro.aseguradora }} · cobertura {{ seguro.cobertura }}</dd></div>
+                        <div v-if="seguro"><dt>Seguro</dt><dd>Responsabilidad civil profesional<template v-if="seguro.aseguradora"> · {{ seguro.aseguradora }}</template><template v-if="seguro.cobertura"> · cobertura {{ seguro.cobertura }}</template></dd></div>
                     </dl>
                     <p class="sx-aside-note">
                         Los datos completos del titular y las condiciones de uso están en el

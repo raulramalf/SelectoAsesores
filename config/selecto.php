@@ -69,23 +69,25 @@ return [
     ],
 
     /*
-    | Seguro de responsabilidad civil profesional. NO se muestra nada hasta que rellenes la aseguradora
-    | (así la web nunca afirma un seguro que no conste). Con ella, aparece en el Aviso legal y en «Nosotros»
-    | con los dos datos que pide la normativa de servicios: la entidad aseguradora y la cobertura territorial.
-    | No publiques el número de póliza ni la prima.
+    | Seguro de responsabilidad civil profesional. Se anuncia en el pie, en el Aviso legal y en «Nosotros»
+    | («Seguro de responsabilidad civil profesional»). Con SELECTO_SEGURO=false deja de mostrarse.
+    | Para cumplir la normativa de servicios conviene indicar también la entidad aseguradora y la cobertura
+    | territorial: se añaden solos en cuanto los rellenes (no se inventa ninguno). No publiques el número
+    | de póliza ni la prima.
     |   SELECTO_SEGURO_ASEGURADORA="Nombre de la aseguradora"
-    |   SELECTO_SEGURO_COBERTURA="España"   (por defecto)
+    |   SELECTO_SEGURO_COBERTURA="España"
     */
     'seguro' => [
+        'activo'      => (bool) env('SELECTO_SEGURO', true),
         'aseguradora' => trim((string) env('SELECTO_SEGURO_ASEGURADORA')),
-        'cobertura'   => trim((string) env('SELECTO_SEGURO_COBERTURA')) ?: 'España',
+        'cobertura'   => trim((string) env('SELECTO_SEGURO_COBERTURA')),
     ],
 
     /*
-    | Logotipo del Punto de Atención al Emprendedor (PAE). Se muestra en el pie en cuanto exista el fichero
-    | public/images/financiacion/pae.(svg|png|webp|jpg) con el logotipo oficial que entrega el Ministerio al
-    | acreditar el punto. Solo si estás dado de alta como PAE: si no, es publicidad engañosa.
-    | SELECTO_PAE=false lo oculta aunque el fichero exista.
+    | Punto de Atención al Emprendedor (PAE). El pie lo indica con una etiqueta de texto y, en cuanto exista el
+    | fichero public/images/financiacion/pae.(svg|png|webp|jpg) con el logotipo oficial que entrega el
+    | Ministerio al acreditar el punto, lo sustituye por el logotipo. Solo si estás dado de alta como PAE:
+    | si no, es publicidad engañosa. SELECTO_PAE=false lo oculta todo.
     */
     'pae' => [
         'activo' => (bool) env('SELECTO_PAE', true),

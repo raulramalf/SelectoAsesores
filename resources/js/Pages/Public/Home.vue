@@ -5,6 +5,7 @@ import PublicLayout from '@/Layouts/PublicLayout.vue'
 import CtaLink from '@/Components/Public/CtaLink.vue'
 import Foto from '@/Components/Public/Foto.vue'
 import FounderProfile from '@/Components/Public/FounderProfile.vue'
+import IconoRed from '@/Components/Public/IconoRed.vue'
 import ProcessSteps from '@/Components/Public/ProcessSteps.vue'
 import FaqList from '@/Components/Public/FaqList.vue'
 import CierreCta from '@/Components/Public/CierreCta.vue'
@@ -161,9 +162,17 @@ const preguntas = [
                         </p>
                     </div>
                     <div class="sx-signature">
-                        <span class="sx-monogram" aria-hidden="true">{{ fundador.nombre.split(/\s+/).slice(0, 2).map((p) => p[0]).join('') }}</span>
+                        <img v-if="fundador.foto" :src="fundador.foto" :alt="`Foto de ${fundador.nombre}`" class="sx-monogram" width="56" height="56" loading="lazy" decoding="async" />
+                        <span v-else class="sx-monogram" aria-hidden="true">{{ fundador.nombre.split(/\s+/).slice(0, 2).map((p) => p[0]).join('') }}</span>
                         <div>
-                            <strong>{{ fundador.nombre }}</strong>
+                            <strong class="sx-namebar">
+                                {{ fundador.nombre }}
+                                <a v-if="fundador.linkedin" :href="fundador.linkedin" class="sx-red sx-red--sm" target="_blank" rel="noopener noreferrer"
+                                    :aria-label="`Contactar con ${fundador.nombre} por LinkedIn (se abre en una pestaña nueva)`"
+                                    title="Contactar por LinkedIn">
+                                    <IconoRed nombre="linkedin" />
+                                </a>
+                            </strong>
                             <span>Asesor fiscal y contable · Selecto Asesores</span>
                         </div>
                     </div>

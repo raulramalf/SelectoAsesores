@@ -163,8 +163,8 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 |---|---|
 | `SELECTO_INSTAGRAM`, `SELECTO_LINKEDIN` | Iconos de LinkedIn e Instagram en el pie y en Contacto. Ya apuntan a los perfiles de Selecto Asesores; con `=off` se oculta la red, con una URL se cambia |
 | `SELECTO_FUNDADOR_FOTO`, `SELECTO_FUNDADOR_LINKEDIN`, `SELECTO_FUNDADOR_FORMACION` | Foto de Alejandro (por defecto `public/images/alejandro-ramirez-288.webp`), su LinkedIn personal (icono en su perfil, con `=off` se oculta) y formación (solo si es acreditable) |
-| `SELECTO_SEGURO_ASEGURADORA`, `SELECTO_SEGURO_COBERTURA` | Seguro de responsabilidad civil: se publica **como texto** (aseguradora y ámbito territorial) en el Aviso legal y en «Nosotros» solo si rellenas la aseguradora |
-| `SELECTO_PAE` | Logotipo del PAE en el pie: aparece solo si colocas el fichero oficial `public/images/financiacion/pae.(svg\|png\|webp\|jpg)`; `false` lo oculta |
+| `SELECTO_SEGURO`, `SELECTO_SEGURO_ASEGURADORA`, `SELECTO_SEGURO_COBERTURA` | Seguro de responsabilidad civil: sello de texto en el pie y mención en el Aviso legal y en «Nosotros». La aseguradora y la cobertura territorial se añaden solas cuando las rellenes (no se inventan); `SELECTO_SEGURO=false` lo oculta |
+| `SELECTO_PAE` | Punto de Atención al Emprendedor: sello de texto en el pie, que se sustituye por el logotipo en cuanto colocas el fichero oficial `public/images/financiacion/pae.(svg\|png\|webp\|jpg)`; `false` lo oculta |
 | `SELECTO_OFERTA/PRECIO/PAGO/MESES/HASTA/CONDICIONES` | Tarifa especial para nuevos autónomos: **200 € de pago único**, activa por defecto y «vigente hasta nuevo aviso». Con `SELECTO_OFERTA_HASTA=AAAA-MM-DD` se publica con fecha de fin y se retira sola al pasar; `SELECTO_OFERTA=false` la quita. El antiguo `SELECTO_OFERTA_ACTIVA` ya no se lee. Se anuncia solo en la ventana emergente de la portada |
 | `SELECTO_TEST_FISCAL` | Activa/desactiva el test de orden fiscal |
 | `SELECTO_CALCULADORA` | Activa la calculadora (**en producción, `false` hasta verificar los parámetros**) |

@@ -153,30 +153,38 @@ it('el LinkedIn personal de Alejandro se puede ocultar con off', function () {
     $this->get('/nosotros')->assertInertia(fn (Assert $page) => $page->where('selecto.fundador.linkedin', null));
 });
 
-it('no publica el seguro de responsabilidad civil hasta que haya una aseguradora real', function () {
-    $this->get('/aviso-legal')->assertInertia(fn (Assert $page) => $page->where('selecto.seguro', null));
+it('anuncia el seguro de responsabilidad civil sin inventar aseguradora ni cobertura', function () {
+    // Por defecto se publica que existe, pero ni la aseguradora ni la cobertura se inventan
+    $this->get('/aviso-legal')->assertInertia(fn (Assert $page) => $page
+        ->where('selecto.seguro.aseguradora', null)
+        ->where('selecto.seguro.cobertura', null));
 
     config(['selecto.seguro.aseguradora' => 'Aseguradora de Prueba, S.A.', 'selecto.seguro.cobertura' => 'España']);
 
     $this->get('/aviso-legal')->assertInertia(fn (Assert $page) => $page
         ->where('selecto.seguro.aseguradora', 'Aseguradora de Prueba, S.A.')
         ->where('selecto.seguro.cobertura', 'España'));
+
+    config(['selecto.seguro.activo' => false]);
+
+    $this->get('/aviso-legal')->assertInertia(fn (Assert $page) => $page->where('selecto.seguro', null));
 });
 
-it('muestra el logotipo del PAE solo cuando existe el fichero oficial y se puede ocultar', function () {
+it('muestra el logotipo del PAE solo cuando existe el fichero oficial y todo el sello se puede ocultar', function () {
     $ruta = public_path('images/financiacion/pae.png');
     @unlink($ruta);
 
     try {
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae', null));
+        // Sin fichero oficial el pie muestra la etiqueta de texto (nunca un logotipo inventado)
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae.logo', null));
 
         // PNG mínimo válido de 2 × 1 píxeles
         file_put_contents($ruta, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAD0lEQVR4nGP8z8Dwn4EIAAAXBAH+DYmNtAAAAABJRU5ErkJggg=='));
 
         $this->get('/')->assertInertia(fn (Assert $page) => $page
-            ->where('selecto.pae.src', '/images/financiacion/pae.png')
-            ->where('selecto.pae.width', 2)
-            ->where('selecto.pae.height', 1));
+            ->where('selecto.pae.logo.src', '/images/financiacion/pae.png')
+            ->where('selecto.pae.logo.width', 2)
+            ->where('selecto.pae.logo.height', 1));
 
         config(['selecto.pae.activo' => false]);
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae', null));
@@ -189,4 +197,14 @@ it('la financiación pública vive en la política de privacidad y ya no en Noso
     $this->get('/politica-de-privacidad')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Public/Legal/PrivacyPolicy')
         ->where('selecto.funciones.subvencion', true));
+});
+
+it('la cabecera de Servicios usa la foto de la balanza de la justicia, ligera y en los dos tamaños', function () {
+    foreach ([900, 1600] as $ancho) {
+        $ruta = public_path("images/fotos/justicia-{$ancho}.webp");
+        expect(is_file($ruta))->toBeTrue()->and(filesize($ruta))->toBeLessThan(80_000);
+    }
+
+    $fuente = file_get_contents(resource_path('js/Pages/Public/Services.vue'));
+    expect($fuente)->toContain('foto="justicia"')->and($fuente)->not->toContain('foto="documentos"');
 });

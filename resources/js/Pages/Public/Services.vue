@@ -103,7 +103,7 @@ const servicios = [
 <template>
     <PublicLayout>
 
-        <PageHero etiqueta="Servicios y precios" foto="documentos">
+        <PageHero etiqueta="Servicios y precios" foto="justicia" foco="50% 35%">
             <template #titulo>Asesoría fiscal y contable, <em>con precios claros</em></template>
             <template #lead>Mira qué incluye cada servicio y desde qué precio, antes de empezar.</template>
         </PageHero>

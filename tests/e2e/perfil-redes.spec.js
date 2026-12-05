@@ -71,4 +71,51 @@ test.describe('redes, perfil de Alejandro y financiación', () => {
         await expect(page).toHaveURL(/\/politica-de-privacidad#subvencion$/)
         await expect(page.locator('#subvencion')).toBeInViewport()
     })
+
+    test('el icono de LinkedIn va en la línea del nombre de Alejandro, no suelto debajo del texto', async ({ page }) => {
+        for (const ruta of ['/', '/nosotros']) {
+            await page.goto(ruta, { waitUntil: 'networkidle' })
+            const perfil = page.locator('.sx-profile').first()
+            await perfil.scrollIntoViewIfNeeded()
+            const nombre = await perfil.locator('.sx-profile__name').boundingBox()
+            const icono = await perfil.getByRole('link', { name: /por LinkedIn/ }).boundingBox()
+            // Misma franja vertical que el nombre y a su derecha
+            expect(icono.y).toBeLessThan(nombre.y + nombre.height + 8)
+            expect(icono.y + icono.height).toBeGreaterThan(nombre.y - 8)
+            expect(icono.x).toBeGreaterThan(nombre.x + nombre.width - 1)
+        }
+    })
+
+    test('la portada muestra la foto de Alejandro (y su LinkedIn) en «Quiénes somos», sin las iniciales', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'networkidle' })
+        const firma = page.locator('.sx-signature')
+        await firma.scrollIntoViewIfNeeded()
+        const foto = firma.locator('img')
+        await expect(foto).toBeVisible()
+        await expect(foto).toHaveAttribute('alt', /Foto de Alejandro Ramírez/)
+        await expect.poll(() => foto.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true)
+        await expect(firma.getByText(/^AR$/)).toHaveCount(0)
+        await compruebaIcono(firma.getByRole('link', { name: /Contactar con Alejandro Ramírez por LinkedIn/ }), LINKEDIN_ALEJANDRO)
+    })
+
+    test('la cabecera de Servicios lleva la foto de la balanza de la justicia', async ({ page }) => {
+        await page.goto('/servicios', { waitUntil: 'networkidle' })
+        const foto = page.locator('.sx-hero__media img')
+        await expect(foto).toHaveAttribute('src', /fotos\/justicia-1600\.webp/)
+        await expect.poll(() => foto.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true)
+    })
+
+    test('el pie incluye el sello del PAE y el del seguro de responsabilidad civil', async ({ page }) => {
+        await page.goto('/contacto', { waitUntil: 'networkidle' })
+        const sellos = page.locator('footer .sx-garantias')
+        await expect(sellos).toContainText('Punto de Atención al Emprendedor')
+        await expect(sellos).toContainText('Seguro de responsabilidad civil profesional')
+    })
+
+    test('el Aviso legal y Nosotros indican que hay seguro de responsabilidad civil', async ({ page }) => {
+        await page.goto('/aviso-legal', { waitUntil: 'networkidle' })
+        await expect(page.getByText('Dispone de seguro de responsabilidad civil profesional')).toBeVisible()
+        await page.goto('/nosotros', { waitUntil: 'networkidle' })
+        await expect(page.locator('.sx-facts-list')).toContainText('Responsabilidad civil profesional')
+    })
 })

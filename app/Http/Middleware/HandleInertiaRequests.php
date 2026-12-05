@@ -72,7 +72,7 @@ class HandleInertiaRequests extends Middleware
                 'linkedin' => config('selecto.fundador.linkedin') ?: null,
             ],
             'seguro'    => $this->seguro(),
-            'pae'       => $this->logoPae(),
+            'pae'       => $this->pae(),
             'precios'   => config('selecto.precios'),
             'oferta'    => $this->ofertaVigente(),
             'funciones' => [
@@ -130,14 +130,35 @@ class HandleInertiaRequests extends Middleware
         ];
     }
 
-    /** Seguro de responsabilidad civil: solo si hay una aseguradora real configurada. */
+    /**
+     * Seguro de responsabilidad civil: la aseguradora y la cobertura solo salen si se han configurado
+     * (nunca se inventan); sin ellas se publica únicamente que existe el seguro.
+     *
+     * @return array{aseguradora: string|null, cobertura: string|null}|null
+     */
     private function seguro(): ?array
     {
         $seguro = config('selecto.seguro');
 
-        return $seguro['aseguradora'] === ''
-            ? null
-            : ['aseguradora' => $seguro['aseguradora'], 'cobertura' => $seguro['cobertura']];
+        if (! $seguro['activo']) {
+            return null;
+        }
+
+        return [
+            'aseguradora' => $seguro['aseguradora'] ?: null,
+            'cobertura'   => $seguro['cobertura'] ?: null,
+        ];
+    }
+
+    /**
+     * Punto de Atención al Emprendedor: null si está desactivado; si no, `logo` con el fichero oficial
+     * (o null mientras no esté, y el pie muestra entonces una etiqueta de texto).
+     *
+     * @return array{logo: array{src: string, width: int|null, height: int|null}|null}|null
+     */
+    private function pae(): ?array
+    {
+        return config('selecto.pae.activo') ? ['logo' => $this->logoPae()] : null;
     }
 
     /**
@@ -148,10 +169,6 @@ class HandleInertiaRequests extends Middleware
      */
     private function logoPae(): ?array
     {
-        if (! config('selecto.pae.activo')) {
-            return null;
-        }
-
         foreach (['svg', 'png', 'webp', 'jpg'] as $ext) {
             $ruta = public_path("images/financiacion/pae.{$ext}");
             if (! is_file($ruta)) {

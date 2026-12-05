@@ -26,7 +26,14 @@ const iniciales = computed(() =>
         <span v-else class="sx-monogram" role="img" :aria-label="`Iniciales de ${fundador.nombre}`">{{ iniciales }}</span>
 
         <div>
-            <p class="sx-profile__name">{{ fundador.nombre }}</p>
+            <div class="sx-profile__head">
+                <p class="sx-profile__name">{{ fundador.nombre }}</p>
+                <a v-if="fundador.linkedin" :href="fundador.linkedin" class="sx-red sx-red--sm" target="_blank" rel="noopener noreferrer"
+                    :aria-label="`Contactar con ${fundador.nombre} por LinkedIn (se abre en una pestaña nueva)`"
+                    title="Contactar por LinkedIn">
+                    <IconoRed nombre="linkedin" />
+                </a>
+            </div>
             <p class="sx-profile__role">Asesor fiscal y contable · Selecto Asesores</p>
             <p v-if="!minimo">
                 Trabajo yo mismo con cada cliente, desde la primera consulta hasta el cierre del trimestre.
@@ -37,13 +44,6 @@ const iniciales = computed(() =>
                 Me gusta que entiendas lo que firmas: qué se presenta, por qué y cuánto cuesta. Por eso
                 te explico cada trimestre con números y en un lenguaje sin tecnicismos.
             </p>
-            <div v-if="fundador.linkedin" class="sx-profile__links">
-                <a :href="fundador.linkedin" class="sx-red" target="_blank" rel="noopener noreferrer"
-                    :aria-label="`Contactar con ${fundador.nombre} por LinkedIn (se abre en una pestaña nueva)`"
-                    title="Contactar por LinkedIn">
-                    <IconoRed nombre="linkedin" />
-                </a>
-            </div>
         </div>
     </div>
 </template>

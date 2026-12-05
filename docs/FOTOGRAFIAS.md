@@ -13,7 +13,7 @@ Las fotos están descargadas y autoalojadas en `public/images/fotos/`: la web no
 | `asesoramiento-*.webp` | Portada, cabecera | Dos personas revisando un documento sobre la mesa | `photo-1565688534245-05d6b5be184a` |
 | `despacho-*.webp` | Portada, «Quiénes somos» | Interior de oficina, pasillo con despachos | `photo-1497366216548-37526070297c` |
 | `firma-*.webp` | Portada, bloque de cierre | Manos firmando documentos | `photo-1450101499163-c8848c66ca85` |
-| `documentos-*.webp` | Servicios | Tableta con gráficos sobre papeles | `photo-1434626881859-194d67b2b86f` |
+| `justicia-*.webp` | Servicios | Estatua de la balanza de la justicia (la foto de la portada de la web anterior; origen 1400 px, el tamaño de 1600 está ampliado) | `photo-1589829545856-d10d557cf95f` |
 | `trabajo-*.webp` | Autónomos | Dos personas con portátiles y notas | `photo-1454165804606-c3d57bc86b40` |
 | `tienda-*.webp` | Ecommerce | Panel de ventas en un portátil | `photo-1556155092-490a1ba16284` |
 | `escritorio-*.webp` | Nosotros | Oficina luminosa con portátil junto a una ventana | `photo-1497215728101-856f4ea42174` |
