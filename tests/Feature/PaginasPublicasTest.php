@@ -20,6 +20,24 @@ it('sirve las páginas públicas con su componente', function (string $ruta, str
     ['/politica-de-cookies', 'Public/Legal/CPInfo'],
 ]);
 
+it('indica en el Aviso legal el dominio real aunque APP_URL sea de pruebas (nunca localhost)', function () {
+    config(['app.url' => 'http://localhost:8000']);
+
+    $this->get('/aviso-legal')->assertInertia(fn (Assert $page) => $page
+        ->where('selecto.sitio', 'www.selectoasesores.es'));
+
+    // Ningún texto que se muestra en las tres páginas legales puede llevar una dirección local o de pruebas.
+    // (El bloque «seo» —canonical e imagen social— sí sigue a APP_URL a propósito: en producción es el dominio real.)
+    foreach (['/aviso-legal', '/politica-de-privacidad', '/politica-de-cookies'] as $ruta) {
+        $this->get($ruta)->assertInertia(function (Assert $page) {
+            $props = $page->toArray()['props'];
+            unset($props['seo'], $props['ziggy']);
+            $props = json_encode($props, JSON_UNESCAPED_UNICODE);
+            expect($props)->not->toMatch('~localhost|127\.0\.0\.1|\.test\b|\.local\b~i');
+        });
+    }
+});
+
 it('comparte un único teléfono y email reales y ningún enlace social vacío', function () {
     config(['selecto.contacto.instagram' => '', 'selecto.contacto.linkedin' => '']);
 

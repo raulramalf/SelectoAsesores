@@ -28,6 +28,13 @@ return [
     ],
 
     /*
+    | Dirección del sitio web que se indica en el Aviso legal (art. 10 LSSI-CE: «su nombre de dominio»).
+    | Es el dominio de la marca y NO sale del .env: así el Aviso legal no puede mostrar nunca
+    | «localhost» ni una dirección de pruebas (APP_URL solo se usa para canonical, sitemap y enlaces).
+    */
+    'sitio' => 'www.selectoasesores.es',
+
+    /*
     | Contacto. Un solo teléfono y un solo email, en el dominio propio.
     | Instagram no se muestra hasta que haya una URL real. LinkedIn es la página de empresa;
     | para ocultarla pon SELECTO_LINKEDIN=off, o otra URL para cambiarla.

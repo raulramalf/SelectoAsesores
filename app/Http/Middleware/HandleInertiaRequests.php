@@ -56,7 +56,7 @@ class HandleInertiaRequests extends Middleware
         $contacto = config('selecto.contacto');
 
         return [
-            'sitio'    => rtrim((string) config('app.url'), '/'),
+            'sitio'    => (string) config('selecto.sitio'),
             'titular'  => config('selecto.titular'),
             'contacto' => [
                 'email'            => $contacto['email'],
