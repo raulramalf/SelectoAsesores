@@ -69,8 +69,8 @@ return [
     ],
 
     /*
-    | Seguro de responsabilidad civil profesional. Se anuncia como nota de texto en el pie (con enlace al Aviso
-    | legal, #seguro), en el Aviso legal y en «Nosotros». Con SELECTO_SEGURO=false deja de mostrarse.
+    | Seguro de responsabilidad civil profesional. Se anuncia como nota de texto en el pie (sin enlace), en el
+    | Aviso legal y en «Nosotros». Con SELECTO_SEGURO=false deja de mostrarse.
     | Para cumplir la normativa de servicios conviene indicar también la entidad aseguradora y la cobertura
     | territorial: se añaden solos en cuanto los rellenes (no se inventa ninguno). No publiques el número
     | de póliza ni la prima.

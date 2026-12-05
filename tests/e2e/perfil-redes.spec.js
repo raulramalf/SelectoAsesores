@@ -110,10 +110,10 @@ test.describe('redes, perfil de Alejandro y financiación', () => {
         const pie = page.locator('footer')
         await pie.scrollIntoViewIfNeeded()
 
-        // Nota de texto (no un recuadro-botón), con enlace al apartado del Aviso legal
+        // Nota de texto (no un recuadro-botón) y sin enlace: no lleva a ninguna parte porque ya lo dice todo
         const seguro = pie.locator('.sx-footer__seguro')
         await expect(seguro).toContainText('Seguro de responsabilidad civil profesional.')
-        await expect(seguro.getByRole('link', { name: 'Más información' })).toHaveAttribute('href', '/aviso-legal#seguro')
+        await expect(seguro.getByRole('link')).toHaveCount(0)
         await expect(pie.locator('.sx-garantia')).toHaveCount(0)
 
         // Hasta estar acreditado como PAE no se muestra ni su logotipo ni su nombre
@@ -121,11 +121,16 @@ test.describe('redes, perfil de Alejandro y financiación', () => {
         await expect(pie).not.toContainText(/Punto de Atención al Emprendedor|Red PAE/)
     })
 
-    test('«Más información» del seguro lleva al apartado del Aviso legal', async ({ page }) => {
-        await page.goto('/servicios', { waitUntil: 'networkidle' })
-        await page.locator('footer .sx-footer__seguro').getByRole('link', { name: 'Más información' }).click()
-        await expect(page).toHaveURL(/\/aviso-legal#seguro$/)
-        await expect(page.locator('#seguro')).toBeInViewport()
+    test('las prohibiciones del Aviso legal son una lista de frases con mayúscula inicial y punto final', async ({ page }) => {
+        await page.goto('/aviso-legal', { waitUntil: 'networkidle' })
+        const items = await page.locator('.legal-article ul li').allTextContents()
+        const prohibiciones = items.filter((t) => /virus|actividades ilícitas|datos falsos/.test(t))
+        expect(prohibiciones.length).toBeGreaterThanOrEqual(3)
+        for (const t of items.slice(0, 5)) {
+            expect(t).toMatch(/^[A-ZÁÉÍÓÚÑ]/)
+            expect(t).toMatch(/\.$/)
+            expect(t).not.toMatch(/;/)
+        }
     })
 
     test('el Aviso legal y Nosotros indican que hay seguro de responsabilidad civil', async ({ page }) => {

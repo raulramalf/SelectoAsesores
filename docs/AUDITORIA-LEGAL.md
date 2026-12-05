@@ -183,7 +183,7 @@ queda pendiente una revisión con lector de pantalla (NVDA, VoiceOver). Una «De
   (fuente secundaria: blog de un proveedor), así que anunciarlo es voluntario; pero si se anuncia, lo prudente es hacerlo
   **completo y comprobable**: aseguradora y cobertura territorial, sin número de póliza ni prima.
 - **Cómo se publica (decisión de diseño):** como **texto** y en el sitio donde se busca: los datos del prestador (Aviso
-  legal, apartado «Seguro»), una mención en «Nosotros» y una nota breve en el pie que enlaza a ese apartado. Un recuadro
+  legal, apartado «Seguro»), una mención en «Nosotros» y una nota breve en el pie (sin enlace: ya contiene los mismos datos). Un recuadro
   o sello gráfico no informa (no dice con quién ni dónde cubre) y puede inducir a error si la póliza caduca.
 - **Qué falta:** nombre de la aseguradora y cobertura territorial (`SELECTO_SEGURO_ASEGURADORA`, `SELECTO_SEGURO_COBERTURA`).
   Mientras no estén, la web solo dice que existe un seguro: asegúrate de que la póliza está **vigente** y cubre la actividad.

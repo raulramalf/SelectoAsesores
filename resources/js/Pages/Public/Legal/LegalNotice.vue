@@ -32,7 +32,7 @@ const seguro = computed(() => selecto.value.seguro)
                 <dt>Teléfono</dt><dd><a :href="`tel:${contacto.telefono}`">{{ contacto.telefono_visible }}</a></dd>
                 <dt>Actividad</dt><dd>Servicios de asesoría fiscal, contable y laboral, y gestión de trámites administrativos para autónomos, empresas y particulares.</dd>
                 <template v-if="seguro">
-                    <dt id="seguro">Seguro</dt><dd>Dispone de seguro de responsabilidad civil profesional<template v-if="seguro.aseguradora"> con {{ seguro.aseguradora }}</template>.<template v-if="seguro.cobertura"> Cobertura territorial: {{ seguro.cobertura }}.</template></dd>
+                    <dt>Seguro</dt><dd>Dispone de seguro de responsabilidad civil profesional<template v-if="seguro.aseguradora"> con {{ seguro.aseguradora }}</template>.<template v-if="seguro.cobertura"> Cobertura territorial: {{ seguro.cobertura }}.</template></dd>
                 </template>
             </dl>
             <p>En adelante, «el Titular».</p>
@@ -53,13 +53,13 @@ const seguro = computed(() => selecto.value.seguro)
                 El acceso al Sitio Web es gratuito, salvo el coste de la conexión a internet. Los servicios profesionales
                 requieren contratación previa y se rigen por la hoja de encargo o el contrato que las partes firmen.
             </p>
-            <p>El usuario se compromete a usar el Sitio Web conforme a la ley, a la buena fe y a este aviso legal. En particular, se compromete a no:</p>
+            <p>El usuario se compromete a usar el Sitio Web conforme a la ley, a la buena fe y a este aviso legal. En particular, queda prohibido:</p>
             <ul>
-                <li>realizar actividades ilícitas o contrarias a la buena fe;</li>
-                <li>introducir virus o programas que dañen o inutilicen el Sitio Web;</li>
-                <li>intentar acceder a zonas restringidas o a cuentas de otros usuarios;</li>
-                <li>facilitar datos falsos o suplantar a otra persona;</li>
-                <li>reproducir los contenidos con fines comerciales sin autorización.</li>
+                <li>Realizar actividades ilícitas o contrarias a la buena fe.</li>
+                <li>Introducir virus o programas que dañen o inutilicen el Sitio Web.</li>
+                <li>Intentar acceder a zonas restringidas o a cuentas de otros usuarios.</li>
+                <li>Facilitar datos falsos o suplantar a otra persona.</li>
+                <li>Reproducir los contenidos con fines comerciales sin autorización.</li>
             </ul>
             <p>
                 Si el usuario dispone de cuenta en el área de clientes, es responsable de custodiar sus credenciales y de avisar

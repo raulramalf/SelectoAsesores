@@ -233,12 +233,11 @@ onUnmounted(() => {
                         Medida B): Dirigida a hombres trabajadores autónomos menores de 30 años.
                         <Link href="/politica-de-privacidad#subvencion">Más información</Link>
                     </p>
-                    <!-- Seguro de responsabilidad civil: nota legal en texto (igual que el aviso de la subvención), con la
-                         aseguradora y la cobertura solo si se han configurado; el detalle está en el Aviso legal -->
+                    <!-- Seguro de responsabilidad civil: nota de texto, sin enlace (ya dice todo lo que hay que decir), con la
+                         aseguradora y la cobertura solo si se han configurado -->
                     <p v-if="seguro" class="sx-footer__seguro">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6l7-3z" /><path d="M9 12l2.2 2.2L15.5 10" /></svg>
                         <b>Seguro de responsabilidad civil profesional.</b> {{ detalleSeguro }}
-                        <Link href="/aviso-legal#seguro">Más información</Link>
                     </p>
                 </div>
 
