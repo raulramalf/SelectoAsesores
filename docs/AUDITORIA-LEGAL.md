@@ -175,6 +175,24 @@ microempresas de servicios (**verificar** umbrales en el BOE). En cualquier caso
 axe-core (WCAG 2.2 AA) en 41 vistas y las de teclado (ver `docs/QA.md`). Esas pruebas detectan solo parte de los problemas:
 queda pendiente una revisión con lector de pantalla (NVDA, VoiceOver). Una «Declaración de accesibilidad» es opcional.
 
+**L-16 · Seguro de responsabilidad civil y distintivo «Red PAE»: cómo publicarlos** · *Decisión y datos tuyos*
+- **Seguro:** la Ley 17/2009 (libre acceso a las actividades de servicios) trata el seguro en su art. 21 (cuándo puede
+  exigirse) y, en su art. 22, exige al prestador informar de él: según el extracto consultado (letra i del apartado 1), la
+  **entidad aseguradora y la cobertura geográfica** cuando el seguro o la garantía sea exigible. **Verificar** la redacción
+  vigente en el BOE: no he podido abrirla. Para un asesor fiscal no colegiado no hay norma estatal que imponga el seguro
+  (fuente secundaria: blog de un proveedor), así que anunciarlo es voluntario; pero si se anuncia, lo prudente es hacerlo
+  **completo y comprobable**: aseguradora y cobertura territorial, sin número de póliza ni prima.
+- **Cómo se publica (decisión de diseño):** como **texto** y en el sitio donde se busca: los datos del prestador (Aviso
+  legal, apartado «Seguro»), una mención en «Nosotros» y una nota breve en el pie que enlaza a ese apartado. Un recuadro
+  o sello gráfico no informa (no dice con quién ni dónde cubre) y puede inducir a error si la póliza caduca.
+- **Qué falta:** nombre de la aseguradora y cobertura territorial (`SELECTO_SEGURO_ASEGURADORA`, `SELECTO_SEGURO_COBERTURA`).
+  Mientras no estén, la web solo dice que existe un seguro: asegúrate de que la póliza está **vigente** y cubre la actividad.
+- **Red PAE:** las asesorías acreditadas (p. ej. Legálitas, Declarando) lo anuncian con una **frase** («Somos Punto de
+  Atención al Emprendimiento (PAE)», «acreditado por el Ministerio de Industria y Turismo») y/o el distintivo «Red PAE»
+  junto al contenido de alta de autónomos; no he encontrado una norma pública con reglas de uso del logotipo. **Antes de
+  mantenerlo, confirma tu acreditación en paeelectronico.es** y pregunta a la Red PAE si el uso del logotipo tiene
+  condiciones. Solo mientras estés acreditado: si pierdes la condición, hay que retirarlo.
+
 ---
 
 ## 3. Conformidades verificadas
@@ -274,5 +292,9 @@ Lo que un auditor te pediría ver en una inspección y que la web no puede darte
   <https://www.sepblac.es/wp-content/uploads/2024/10/sujetos_obligados_ley_10_2010.pdf> y texto consolidado en el BOE
   (BOE-A-2010-6737).
 - Junta de Andalucía, hojas de quejas y reclamaciones (Decreto 82/2022, que sustituye al Decreto 72/2008).
+- Ley 17/2009, de 23 de noviembre, sobre el libre acceso a las actividades de servicios y su ejercicio (BOE-A-2009-18731),
+  arts. 21 y 22: extracto consultado a través de un buscador (no he podido abrir el BOE; **verificar el texto consolidado**).
+- Declarando, Legálitas e Infoautónomos (webs de asesorías acreditadas como PAE): solo extractos del buscador; no se han
+  podido abrir las páginas desde el entorno de desarrollo.
 - Ley 11/2023, de 8 de mayo, de accesibilidad de productos y servicios (BOE-A-2023-11022).
 - Real Decreto-ley 15/2025: aplazamiento de Verifactu (noticias jurídicas del 4/12/2025).

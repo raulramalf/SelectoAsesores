@@ -180,16 +180,16 @@ it('muestra el logotipo del PAE solo cuando existe el fichero oficial y todo el 
     }
 
     try {
-        // Sin fichero oficial el pie muestra la etiqueta de texto (nunca un logotipo inventado)
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae.logo', null));
+        // Sin fichero oficial no se muestra nada (nunca un logotipo inventado ni roto)
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae', null));
 
         // PNG mínimo válido de 2 × 1 píxeles
         file_put_contents($ruta, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAD0lEQVR4nGP8z8Dwn4EIAAAXBAH+DYmNtAAAAABJRU5ErkJggg=='));
 
         $this->get('/')->assertInertia(fn (Assert $page) => $page
-            ->where('selecto.pae.logo.src', '/images/financiacion/pae.png')
-            ->where('selecto.pae.logo.width', 2)
-            ->where('selecto.pae.logo.height', 1));
+            ->where('selecto.pae.src', '/images/financiacion/pae.png')
+            ->where('selecto.pae.width', 2)
+            ->where('selecto.pae.height', 1));
 
         config(['selecto.pae.activo' => false]);
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('selecto.pae', null));
@@ -207,9 +207,9 @@ it('el logotipo oficial de la Red PAE está en el proyecto y se publica en el pi
     expect(is_file($ruta))->toBeTrue()->and(filesize($ruta))->toBeLessThan(60_000);
 
     $this->get('/')->assertInertia(fn (Assert $page) => $page
-        ->where('selecto.pae.logo.src', '/images/financiacion/pae.png')
-        ->where('selecto.pae.logo.width', 424)
-        ->where('selecto.pae.logo.height', 73));
+        ->where('selecto.pae.src', '/images/financiacion/pae.png')
+        ->where('selecto.pae.width', 424)
+        ->where('selecto.pae.height', 73));
 });
 
 it('la financiación pública vive en la política de privacidad y ya no en Nosotros', function () {

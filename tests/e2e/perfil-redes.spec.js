@@ -60,14 +60,14 @@ test.describe('redes, perfil de Alejandro y financiación', () => {
         await page.goto('/nosotros', { waitUntil: 'networkidle' })
         await expect(page.locator('#subvencion')).toHaveCount(0)
         // …pero el pie, en todas las páginas, mantiene los logotipos y enlaza a la nueva ubicación
-        const enlace = page.locator('footer').getByRole('link', { name: 'Más información' })
+        const enlace = page.locator('footer .sx-footer__fondos p:not(.sx-footer__seguro)').getByRole('link', { name: 'Más información' })
         await expect(enlace).toHaveAttribute('href', '/politica-de-privacidad#subvencion')
         await expect(page.locator('footer .sx-fondos:not(.sx-fondos--pae) img')).toHaveCount(3) // los 3 de la subvención (el PAE va aparte)
     })
 
     test('el enlace «Más información» del pie lleva al apartado de financiación', async ({ page }) => {
         await page.goto('/servicios', { waitUntil: 'networkidle' })
-        await page.locator('footer').getByRole('link', { name: 'Más información' }).click()
+        await page.locator('footer .sx-footer__fondos p:not(.sx-footer__seguro)').getByRole('link', { name: 'Más información' }).click()
         await expect(page).toHaveURL(/\/politica-de-privacidad#subvencion$/)
         await expect(page.locator('#subvencion')).toBeInViewport()
     })
@@ -105,7 +105,7 @@ test.describe('redes, perfil de Alejandro y financiación', () => {
         await expect.poll(() => foto.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true)
     })
 
-    test('el pie incluye los logotipos de la Red PAE y el sello del seguro de responsabilidad civil', async ({ page }) => {
+    test('el pie incluye los logotipos de la Red PAE y la nota del seguro de responsabilidad civil, como texto', async ({ page }) => {
         await page.goto('/contacto', { waitUntil: 'networkidle' })
         const pie = page.locator('footer')
         const logo = pie.locator('.sx-fondos--pae img')
@@ -113,9 +113,19 @@ test.describe('redes, perfil de Alejandro y financiación', () => {
         await expect(logo).toHaveAttribute('src', '/images/financiacion/pae.png')
         await expect(logo).toHaveAttribute('alt', /Red PAE/)
         await expect.poll(() => logo.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true)
-        // Con el logotipo oficial ya no hace falta la etiqueta de texto del PAE
-        await expect(pie.locator('.sx-garantia', { hasText: 'Punto de Atención al Emprendedor' })).toHaveCount(0)
-        await expect(pie.locator('.sx-garantias')).toContainText('Seguro de responsabilidad civil profesional')
+
+        // Nota de texto (no un recuadro-botón), con enlace al apartado del Aviso legal
+        const seguro = pie.locator('.sx-footer__seguro')
+        await expect(seguro).toContainText('Seguro de responsabilidad civil profesional.')
+        await expect(seguro.getByRole('link', { name: 'Más información' })).toHaveAttribute('href', '/aviso-legal#seguro')
+        await expect(pie.locator('.sx-garantia')).toHaveCount(0)
+    })
+
+    test('«Más información» del seguro lleva al apartado del Aviso legal', async ({ page }) => {
+        await page.goto('/servicios', { waitUntil: 'networkidle' })
+        await page.locator('footer .sx-footer__seguro').getByRole('link', { name: 'Más información' }).click()
+        await expect(page).toHaveURL(/\/aviso-legal#seguro$/)
+        await expect(page.locator('#seguro')).toBeInViewport()
     })
 
     test('el Aviso legal y Nosotros indican que hay seguro de responsabilidad civil', async ({ page }) => {

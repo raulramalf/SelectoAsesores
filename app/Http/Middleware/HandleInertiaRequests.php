@@ -151,24 +151,17 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Punto de Atención al Emprendedor: null si está desactivado; si no, `logo` con el fichero oficial
-     * (o null mientras no esté, y el pie muestra entonces una etiqueta de texto).
-     *
-     * @return array{logo: array{src: string, width: int|null, height: int|null}|null}|null
-     */
-    private function pae(): ?array
-    {
-        return config('selecto.pae.activo') ? ['logo' => $this->logoPae()] : null;
-    }
-
-    /**
      * Logotipo del PAE: la ruta del fichero si existe en public/images/financiacion (pae.svg, .png, .webp o .jpg).
-     * Sin fichero no se muestra nada (nunca un logotipo roto ni inventado).
+     * Sin fichero, o con SELECTO_PAE=false, no se muestra nada (nunca un logotipo roto ni inventado).
      *
      * @return array{src: string, width: int|null, height: int|null}|null
      */
-    private function logoPae(): ?array
+    private function pae(): ?array
     {
+        if (! config('selecto.pae.activo')) {
+            return null;
+        }
+
         foreach (['svg', 'png', 'webp', 'jpg'] as $ext) {
             $ruta = public_path("images/financiacion/pae.{$ext}");
             if (! is_file($ruta)) {

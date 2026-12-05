@@ -69,8 +69,8 @@ return [
     ],
 
     /*
-    | Seguro de responsabilidad civil profesional. Se anuncia en el pie, en el Aviso legal y en «Nosotros»
-    | («Seguro de responsabilidad civil profesional»). Con SELECTO_SEGURO=false deja de mostrarse.
+    | Seguro de responsabilidad civil profesional. Se anuncia como nota de texto en el pie (con enlace al Aviso
+    | legal, #seguro), en el Aviso legal y en «Nosotros». Con SELECTO_SEGURO=false deja de mostrarse.
     | Para cumplir la normativa de servicios conviene indicar también la entidad aseguradora y la cobertura
     | territorial: se añaden solos en cuanto los rellenes (no se inventa ninguno). No publiques el número
     | de póliza ni la prima.
@@ -85,9 +85,9 @@ return [
 
     /*
     | Punto de Atención al Emprendedor (PAE). El pie muestra los logotipos de public/images/financiacion/pae.png
-    | (Ministerio de Industria y Turismo + Red PAE, facilitados por el titular). Si se borra ese fichero (o se
-    | cambia por .svg/.webp/.jpg) se usa el que haya, y sin ninguno sale una etiqueta de texto. Solo si estás
-    | dado de alta como PAE: si no, es publicidad engañosa. SELECTO_PAE=false lo oculta todo.
+    | (Ministerio de Industria y Turismo + Red PAE, facilitados por el titular). Si se cambia por .svg/.webp/.jpg
+    | se usa el que haya; sin fichero no se muestra nada. Solo si estás dado de alta como PAE: si no, es
+    | publicidad engañosa. SELECTO_PAE=false lo oculta.
     */
     'pae' => [
         'activo' => (bool) env('SELECTO_PAE', true),

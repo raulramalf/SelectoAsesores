@@ -4,7 +4,7 @@
 .legal-wrapper { width: min(820px, calc(100% - 2 * var(--sx-gutter))); margin-inline: auto; }
 .legal-card { font-weight: 400; }
 
-.legal-article[id] { scroll-margin-top: 96px; }
+.legal-article[id], .legal-article dt[id] { scroll-margin-top: 96px; }
 .legal-article { padding-bottom: clamp(32px, 4vw, 52px); margin-bottom: clamp(32px, 4vw, 52px); border-bottom: 1px solid var(--line); }
 .legal-article:last-of-type { margin-bottom: 0; }
 .legal-article-title {
