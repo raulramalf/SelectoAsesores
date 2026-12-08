@@ -3,6 +3,7 @@ import { Link, Head, usePage } from '@inertiajs/vue3'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 const page = usePage()
 const user = computed(() => page.props.auth?.user)
+const seoTitle = computed(() => page.props.seo?.title)
 
 const menuOpen = ref(false)
 function toggleMenu() {
@@ -20,6 +21,7 @@ onUnmounted(() => { window.removeEventListener('resize', onResize); document.bod
 
 <template>
     <Head>
+        <title v-if="seoTitle">{{ seoTitle }}</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inria+Serif:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
     </Head>

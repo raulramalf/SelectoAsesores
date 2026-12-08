@@ -1,9 +1,34 @@
+@php
+    // Metadatos SEO calculados en el servidor (App\Support\Seo) para que los vean
+    // Google y los rastreadores de IA en el HTML inicial, sin ejecutar JavaScript.
+    $seo = $page['props']['seo'] ?? [];
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title inertia>{{ config('app.name', 'Selecto Asesores') }}</title>
+        <title inertia>{{ $seo['title'] ?? config('app.name', 'Selecto Asesores') }}</title>
+        @if (!empty($seo['description']))
+        <meta name="description" content="{{ $seo['description'] }}">
+        @endif
+        <meta name="robots" content="{{ $seo['robots'] ?? 'noindex,nofollow' }}">
+        @if (!empty($seo['canonical']))
+        <link rel="canonical" href="{{ $seo['canonical'] }}">
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="es_ES">
+        <meta property="og:site_name" content="{{ config('seo.name') }}">
+        <meta property="og:title" content="{{ $seo['title'] }}">
+        <meta property="og:description" content="{{ $seo['description'] }}">
+        <meta property="og:url" content="{{ $seo['canonical'] }}">
+        <meta property="og:image" content="{{ $seo['image'] }}">
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:title" content="{{ $seo['title'] }}">
+        <meta name="twitter:description" content="{{ $seo['description'] }}">
+        @endif
+        @if (!empty($seo['schema']))
+        <script type="application/ld+json">{!! json_encode($seo['schema'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+        @endif
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

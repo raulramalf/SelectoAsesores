@@ -14,7 +14,13 @@ import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
-    title: (title) => `${title}  ${appName}`, 
+    // Los títulos SEO de las páginas públicas ya incluyen la marca: no se duplica.
+    title: (title) => {
+        if (!title) return appName
+        return title.includes(appName) || title.includes('Selecto Asesores')
+            ? title
+            : `${title}  ${appName}`
+    },
     resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
         return createApp({ render: () => h(App, props) })

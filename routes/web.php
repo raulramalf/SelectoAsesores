@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ContactController;
@@ -11,6 +12,10 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentController;
+
+// SEO: sitemap y robots dinámicos (sustituyen a public/robots.txt)
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt',  [SitemapController::class, 'robots'])->name('robots');
 
 //RUTAS PÚBLICAS 
 Route::get('/',                [PublicController::class, 'home'])->name('home');
