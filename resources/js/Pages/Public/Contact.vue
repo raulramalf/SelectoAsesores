@@ -15,7 +15,12 @@ const form = useForm({
 })
 
 function submit() {
-    form.post(route('contacto.store'))
+    form.post(route('contacto.store'), {
+        onSuccess: () => {
+            window.dataLayer = window.dataLayer || []
+            window.dataLayer.push({ event: 'contact_form_submit' })
+        },
+    })
 }
 
 const contactItems = [

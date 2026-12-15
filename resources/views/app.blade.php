@@ -8,6 +8,34 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+        {{-- Google Tag Manager + Consent Mode v2 (denegado por defecto hasta que el usuario acepte) --}}
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('consent', 'default', {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                wait_for_update: 500
+            });
+            try {
+                if (localStorage.getItem('cookie_consent') === 'granted') {
+                    gtag('consent', 'update', {
+                        ad_storage: 'granted',
+                        ad_user_data: 'granted',
+                        ad_personalization: 'granted',
+                        analytics_storage: 'granted'
+                    });
+                }
+            } catch (e) {}
+        </script>
+        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-M5SXRZKL');</script>
         <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 
         @routes
@@ -67,6 +95,8 @@
     </script>
     </head>
     <body class="font-sans antialiased bg-brand-dark text-white selection:bg-brand-gold selection:text-brand-dark">
+        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M5SXRZKL"
+        height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         @inertia
     </body>
 </html>

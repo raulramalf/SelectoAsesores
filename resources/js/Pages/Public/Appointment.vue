@@ -26,7 +26,12 @@ const razones = [
 ]
 
 function submit() {
-    form.post(route('reserva.store'))
+    form.post(route('reserva.store'), {
+        onSuccess: () => {
+            window.dataLayer = window.dataLayer || []
+            window.dataLayer.push({ event: 'appointment_submit' })
+        },
+    })
 }
 </script>
 

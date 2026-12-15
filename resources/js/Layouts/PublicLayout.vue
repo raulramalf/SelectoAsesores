@@ -1,6 +1,7 @@
 <script setup>
 import { Link, Head, usePage } from '@inertiajs/vue3'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
+import CookieBanner from '@/Components/CookieBanner.vue'
 const page = usePage()
 const user = computed(() => page.props.auth?.user)
 
@@ -12,6 +13,10 @@ function toggleMenu() {
 function closeMenu() {
     menuOpen.value = false
     document.body.style.overflow = ''
+}
+function trackWhatsapp() {
+    window.dataLayer = window.dataLayer || []
+    window.dataLayer.push({ event: 'whatsapp_click' })
 }
 function onResize() { if (window.innerWidth > 768) closeMenu() }
 onMounted(() => window.addEventListener('resize', onResize))
@@ -140,6 +145,7 @@ onUnmounted(() => { window.removeEventListener('resize', onResize); document.bod
             target="_blank"
             rel="noopener noreferrer"
             class="whatsapp-btn"
+            @click="trackWhatsapp"
             aria-label="Contactar por WhatsApp"
         >
             <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
@@ -147,5 +153,7 @@ onUnmounted(() => { window.removeEventListener('resize', onResize); document.bod
             </svg>
             <span class="whatsapp-btn__text">¿Hablamos?</span>
         </a>
+
+        <CookieBanner />
     </div>
 </template>
