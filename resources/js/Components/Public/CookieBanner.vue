@@ -6,11 +6,13 @@
 //  · No tapa la página como un modal: es un aviso fijo abajo, el primero que alcanza el teclado
 //    después del enlace «Saltar al contenido». Al reabrirlo desde «Configurar cookies» el foco entra
 //    en él, Esc lo cierra sin cambiar nada y el foco vuelve al enlace desde el que se abrió.
-import { Link } from '@inertiajs/vue3'
-import { nextTick, ref, watch } from 'vue'
+import { Link, usePage } from '@inertiajs/vue3'
+import { computed, nextTick, ref, watch } from 'vue'
 import { aceptar, cerrarSinCambios, estado, rechazar } from '@/lib/consentimiento.js'
 
 const panel = ref(null)
+// Con Google Tag Manager (GTM-…) las cookies incluyen publicidad y medición de conversiones de Google Ads.
+const publicidad = computed(() => !!usePage().props.selecto?.google_publicidad)
 let origen = null
 
 watch(() => estado.abierto, async (abierto) => {
@@ -46,8 +48,15 @@ watch(() => estado.abierto, async (abierto) => {
             <h2 id="sx-cookies-titulo" class="sx-cookies__titulo">Cookies y privacidad</h2>
             <p id="sx-cookies-texto">
                 Usamos las cookies técnicas imprescindibles para que la web funcione. Con tu permiso, también
-                cookies de <strong>Google Analytics</strong> para saber qué páginas se visitan y mejorar la web.
-                No las usamos para publicidad. Puedes cambiar tu decisión cuando quieras desde «Configurar cookies»,
+                <template v-if="publicidad">
+                    cookies de <strong>Google</strong> para medir las visitas y para saber si nuestros anuncios en Google
+                    han servido (medición de conversiones de <strong>Google Ads</strong>).
+                </template>
+                <template v-else>
+                    cookies de <strong>Google Analytics</strong> para saber qué páginas se visitan y mejorar la web.
+                    No las usamos para publicidad.
+                </template>
+                Puedes cambiar tu decisión cuando quieras desde «Configurar cookies»,
                 en el pie de página. Más información en la
                 <Link :href="route('cookie.policy')">Política de cookies</Link>.
             </p>

@@ -181,6 +181,16 @@ return [
     ],
 
     /*
+    | Google Tag Manager (GTM-XXXXXXX, no es secreto), para medir conversiones de Google Ads.
+    | Misma regla que Google Analytics: sin ID no hay nada; con ID, banner de cookies y el contenedor
+    | solo se descarga DESPUÉS de aceptar. Tiene prioridad sobre GOOGLE_ANALYTICS_ID (GA4 se añade
+    | dentro del contenedor). La CSP se amplía con los orígenes de Google Ads. Ver docs/GOOGLE-ADS-TAG-MANAGER.md
+    */
+    'google_tag_manager' => [
+        'id' => env('GOOGLE_TAG_MANAGER_ID'),
+    ],
+
+    /*
     | Aviso por email de cada solicitud nueva (reserva, contacto, test,
     | calculadora). Pon MAIL_MAILER=smtp (y credenciales) en producción.
     */

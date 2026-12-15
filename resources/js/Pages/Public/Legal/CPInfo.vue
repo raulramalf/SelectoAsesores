@@ -15,8 +15,11 @@ const props = defineProps({
 const selecto = computed(() => usePage().props.selecto)
 const analiticaActiva = computed(() => !!selecto.value.analitica)
 const googleId = computed(() => selecto.value.google_analytics || null)
+// Con Google Tag Manager (GTM-…) además de analítica hay cookies de publicidad (conversiones de Google Ads).
+const publicidad = computed(() => !!selecto.value.google_publicidad)
 // Google nombra su segunda cookie con el ID sin el «G-»: _ga_ABC123XYZ
-const cookieGoogleMedicion = computed(() => (googleId.value ? '_ga_' + googleId.value.replace(/^G-/, '') : null))
+// (con Tag Manager el ID de medición lo pone el contenedor y no se conoce aquí: se nombra genéricamente)
+const cookieGoogleMedicion = computed(() => (googleId.value ? (googleId.value.startsWith('G-') ? '_ga_' + googleId.value.replace(/^G-/, '') : '_ga_<ID>') : null))
 
 const duracionSesion = computed(() => {
     const horas = props.minutosSesion / 60
@@ -43,6 +46,19 @@ const cookies = computed(() => [
     }] : []),
 ])
 
+const cookiesPublicidad = [
+    {
+        nombre: '_gcl_au / _gcl_aw',
+        funcion: 'Google Ads. Guardan que llegaste a la web desde un anuncio de Google para poder medir si esa visita acaba en una consulta o una cita (conversión).',
+        persistencia: 'Hasta 90 días',
+    },
+    {
+        nombre: 'IDE / test_cookie',
+        funcion: 'Google (DoubleClick). Cookies de terceros de Google asociadas a la medición de anuncios.',
+        persistencia: 'Hasta 13 meses',
+    },
+]
+
 const cookiesGoogle = computed(() => [
     {
         nombre: '_ga',
@@ -54,6 +70,7 @@ const cookiesGoogle = computed(() => [
         funcion: 'Google Analytics. Guarda el estado de la sesión de medición de esta web.',
         persistencia: '1 año',
     },
+    ...(publicidad.value ? cookiesPublicidad : []),
 ])
 
 // Numeración de los apartados según lo que esté activo
@@ -64,7 +81,9 @@ const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (goo
 <template>
     <LegalPage etiqueta="Cookies" titulo="Política de" destacado="cookies"
         :descripcion="googleId
-            ? 'Las cookies técnicas imprescindibles y, solo si lo aceptas, las cookies de análisis de Google Analytics'
+            ? (publicidad
+                ? 'Las cookies técnicas imprescindibles y, solo si lo aceptas, las cookies de análisis y de medición de anuncios de Google'
+                : 'Las cookies técnicas imprescindibles y, solo si lo aceptas, las cookies de análisis de Google Analytics')
             : 'Solo usamos las cookies técnicas imprescindibles para que la web y el área de clientes funcionen'">
 
         <article class="legal-article">
@@ -75,8 +94,11 @@ const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (goo
             </p>
             <p v-else>
                 Esta web utiliza cookies propias de carácter técnico, necesarias para su funcionamiento seguro, y, <strong>solo si tú lo
-                aceptas</strong> en el aviso que aparece al entrar, cookies de análisis de Google Analytics. No utilizamos cookies
-                publicitarias ni de perfilado, y no usamos Google Analytics para mostrarte publicidad.
+                aceptas</strong> en el aviso que aparece al entrar, cookies de
+                <template v-if="publicidad">análisis y de medición de conversiones de Google (Google Tag Manager y Google Ads). Sirven para saber si
+                    los anuncios que ponemos en Google han llevado a alguien a contactarnos; no las usamos para crear perfiles sobre ti.</template>
+                <template v-else>análisis de Google Analytics. No utilizamos cookies publicitarias ni de perfilado, y no usamos Google Analytics
+                    para mostrarte publicidad.</template>
             </p>
         </article>
 
@@ -99,7 +121,7 @@ const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (goo
 
         <div v-if="googleId" class="cookies-table-wrap" data-cookies="tabla-google">
             <div class="cookies-table-header">
-                <span>Análisis: solo se instalan si las aceptas</span>
+                <span>{{ publicidad ? 'Análisis y publicidad: solo se instalan si las aceptas' : 'Análisis: solo se instalan si las aceptas' }}</span>
                 <span class="cookies-badge">Con tu permiso</span>
             </div>
             <div class="cookies-list">
@@ -124,8 +146,14 @@ const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (goo
         </article>
 
         <article v-if="googleId" class="legal-article" id="google-analytics">
-            <h2 class="legal-article-title"><span class="legal-article-num">{{ numGoogle }}</span>Google Analytics</h2>
-            <p>
+            <h2 class="legal-article-title"><span class="legal-article-num">{{ numGoogle }}</span>{{ publicidad ? 'Google Tag Manager y Google Ads' : 'Google Analytics' }}</h2>
+            <p v-if="publicidad">
+                Si aceptas las cookies, cargamos Google Tag Manager, un servicio de Google Ireland Limited, que gestiona las etiquetas de medición de
+                esta web: estadísticas agregadas de uso y <strong>medición de conversiones de Google Ads</strong> (saber si un anuncio nuestro
+                termina en un formulario enviado, una llamada o un mensaje de WhatsApp). No enviamos a Google tu nombre, tu email, tu teléfono ni
+                los importes que escribas en la calculadora, y no usamos tus datos para personalizar anuncios con tu perfil.
+            </p>
+            <p v-else>
                 Si aceptas las cookies de análisis, usamos Google Analytics 4, un servicio de Google Ireland Limited, para saber qué páginas se
                 visitan, desde qué tipo de dispositivo y qué botones y formularios se usan, y así mejorar la web. Las estadísticas son agregadas.
                 No enviamos a Google tu nombre, tu email, tu teléfono ni los importes que escribas en la calculadora, y

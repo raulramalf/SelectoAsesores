@@ -87,9 +87,12 @@ class HandleInertiaRequests extends Middleware
             'contenido_actualizado' => config('selecto.contenido_actualizado'),
             'legal_actualizado'     => config('selecto.legal_actualizado'),
             'analitica' => $this->analitica(),
-            // ID de Google Analytics 4 (G-…) o null. Con ID, la web muestra el banner de cookies y solo carga
+            // ID de Google Tag Manager (GTM-…) o de Google Analytics 4 (G-…), o null. Con ID, la web muestra el banner de cookies y solo carga
             // gtag.js si el visitante acepta. No es un secreto: va a la vista de todos en el código de la página.
-            'google_analytics' => GoogleAnalytics::id(),
+            'google_analytics' => GoogleAnalytics::idConsentimiento(),
+            // true si el ID es de Google Tag Manager (GTM-…): entonces también hay cookies de publicidad/conversiones
+            // y el banner y las políticas lo dicen. Con solo GA4 (G-…) es false.
+            'google_publicidad' => GoogleAnalytics::gtm() !== null,
         ];
     }
 

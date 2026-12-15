@@ -83,11 +83,15 @@ export function zonaPublica(entra) {
     if (entra) cargarGoogle()
 }
 
-const ID_GA4 = /^G-[A-Z0-9]{4,20}$/
+// G-… = Google Analytics 4 directo (solo análisis). GTM-… = Google Tag Manager (análisis + conversiones de Google Ads;
+// las etiquetas se configuran en el contenedor). Con GTM el consentimiento cubre también la publicidad.
+const ID_GOOGLE = /^(G-[A-Z0-9]{4,20}|GTM-[A-Z0-9]{4,12})$/
+const esGtm = () => typeof google.id === 'string' && google.id.startsWith('GTM-')
+const CONSENTIMIENTO_GTM = (valor) => ({ analytics_storage: valor, ad_storage: valor, ad_user_data: valor, ad_personalization: valor })
 
 /** El visitante ha aceptado las cookies de análisis. Si hay una página pública a la vista, empieza a medir ya. */
 export function activarGoogle(id) {
-    if (typeof document === 'undefined' || !ID_GA4.test(String(id))) return
+    if (typeof document === 'undefined' || !ID_GOOGLE.test(String(id))) return
     google.id = id
     google.consentido = true
     if (capasPublicas > 0 && cargarGoogle()) paginaVista()
@@ -95,7 +99,7 @@ export function activarGoogle(id) {
 
 /**
  * Descarga gtag.js (solo la primera vez) y empieza a medir. SOLO se llega aquí con consentimiento y con una
- * página pública a la vista. Sin publicidad: se deniegan ad_storage, ad_user_data y ad_personalization y se
+ * página pública a la vista. Con GA4 directo (G-…) no hay publicidad: se deniegan ad_storage, ad_user_data y ad_personalization y se
  * apagan las señales de Google. Las visitas se envían a mano (página a página), porque la web navega sin recargar.
  * Devuelve true si acaba de empezar a medir.
  */
@@ -106,7 +110,19 @@ function cargarGoogle() {
     window['ga-disable-' + id] = false
     window.dataLayer = window.dataLayer || []
 
-    if (!google.cargado) {
+    if (!google.cargado && id.startsWith('GTM-')) {
+        // Google Tag Manager: se carga SOLO tras «Aceptar», así que el consentimiento nace concedido (analítica y publicidad).
+        // Las etiquetas (conversiones de Google Ads, GA4…) viven en el contenedor y se disparan con los eventos de abajo.
+        window.gtag = function gtag() { window.dataLayer.push(arguments) }
+        window.gtag('consent', 'default', CONSENTIMIENTO_GTM('granted'))
+        window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
+
+        const script = document.createElement('script')
+        script.async = true
+        script.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(id)
+        document.head.appendChild(script)
+        google.cargado = true
+    } else if (!google.cargado) {
         // gtag necesita el objeto «arguments» (no un array): por eso es una función normal.
         window.gtag = function gtag() { window.dataLayer.push(arguments) }
         window.gtag('consent', 'default', {
@@ -131,7 +147,7 @@ function cargarGoogle() {
         google.cargado = true
     } else {
         // Ya estaba cargado (rechazó y volvió a aceptar sin recargar): solo se reanuda.
-        window.gtag('consent', 'update', { analytics_storage: 'granted' })
+        window.gtag('consent', 'update', id.startsWith('GTM-') ? CONSENTIMIENTO_GTM('granted') : { analytics_storage: 'granted' })
     }
 
     google.activo = true
@@ -147,16 +163,18 @@ export function desactivarGoogle(id) {
 
     const clave = id || google.id
     if (clave) window['ga-disable-' + clave] = true // gtag.js, si sigue cargado, deja de enviar
-    if (google.cargado && typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: 'denied' })
+    if (google.cargado && typeof window.gtag === 'function') {
+        window.gtag('consent', 'update', clave && String(clave).startsWith('GTM-') ? CONSENTIMIENTO_GTM('denied') : { analytics_storage: 'denied' })
+    }
 
-    if (!eraActivo && !document.cookie.includes('_ga')) return
+    if (!eraActivo && !/_ga|_gcl_/.test(document.cookie)) return
     const partes = window.location.hostname.split('.')
     const dominios = [undefined, window.location.hostname]
     for (let i = 0; i < partes.length - 1; i++) dominios.push('.' + partes.slice(i).join('.'))
 
     for (const trozo of document.cookie.split(';')) {
         const nombre = trozo.split('=')[0].trim()
-        if (!/^_ga(_|$)|^_gid$|^_gat/.test(nombre)) continue
+        if (!/^_ga(_|$)|^_gid$|^_gat|^_gcl_/.test(nombre)) continue
         for (const dominio of dominios) {
             document.cookie = `${nombre}=; Max-Age=0; Path=/` + (dominio ? `; Domain=${dominio}` : '')
         }
@@ -177,10 +195,13 @@ export function paginaVista() {
             if (valor) utm.set(clave, valor.slice(0, 100))
         }
         const consulta = utm.toString()
-        window.gtag('event', 'page_view', {
+        const datos = {
             page_title: document.title,
             page_location: actual.origin + actual.pathname + (consulta ? '?' + consulta : ''),
-        })
+        }
+        // Con Tag Manager, el evento va a la capa de datos como objeto (lo que esperan los activadores del contenedor).
+        if (esGtm()) window.dataLayer.push({ event: 'page_view', ...datos })
+        else window.gtag('event', 'page_view', datos)
     }, 150)
 }
 
@@ -202,7 +223,8 @@ export function track(evento, propiedades = {}) {
             window.umami.track(evento, limpias)
         }
         if (google.activo && capasPublicas > 0 && typeof window.gtag === 'function') {
-            window.gtag('event', evento, limpias)
+            if (esGtm()) window.dataLayer.push({ event: evento, ...limpias })
+            else window.gtag('event', evento, limpias)
         }
     } catch {
         // La analítica nunca debe romper la web.
