@@ -87,6 +87,11 @@ export function zonaPublica(entra) {
 // las etiquetas se configuran en el contenedor). Con GTM el consentimiento cubre también la publicidad.
 const ID_GOOGLE = /^(G-[A-Z0-9]{4,20}|GTM-[A-Z0-9]{4,12})$/
 const esGtm = () => typeof google.id === 'string' && google.id.startsWith('GTM-')
+// Con Tag Manager, el evento de «reserva enviada» tiene un nombre propio. `form_submit` lo usa también la medición mejorada de
+// Google (detecta sola los formularios, incluso antes de que el servidor responda) y una etiqueta de conversión asociada a
+// ese nombre se dispararía varias veces y con envíos que fallan. Este nombre solo lo manda esta web, tras guardar la reserva.
+const EVENTO_GTM = { form_submit: 'reserva_enviada' }
+const nombreGtm = (evento) => EVENTO_GTM[evento] || evento
 const CONSENTIMIENTO_GTM = (valor) => ({ analytics_storage: valor, ad_storage: valor, ad_user_data: valor, ad_personalization: valor })
 
 /** El visitante ha aceptado las cookies de análisis. Si hay una página pública a la vista, empieza a medir ya. */
@@ -223,7 +228,7 @@ export function track(evento, propiedades = {}) {
             window.umami.track(evento, limpias)
         }
         if (google.activo && capasPublicas > 0 && typeof window.gtag === 'function') {
-            if (esGtm()) window.dataLayer.push({ event: evento, ...limpias })
+            if (esGtm()) window.dataLayer.push({ event: nombreGtm(evento), ...limpias })
             else window.gtag('event', evento, limpias)
         }
     } catch {

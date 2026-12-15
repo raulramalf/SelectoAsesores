@@ -26,7 +26,7 @@ Solo después de aceptar y solo desde las páginas públicas. Son los mismos eve
 | Evento (`event`) | Cuándo ocurre |
 |---|---|
 | `page_view` | Cada página pública que se ve (la web navega sin recargar, por eso se envía a mano) |
-| `form_submit` | Se envía un formulario (contacto, reserva…). La propiedad `formulario` dice cuál |
+| `reserva_enviada` | Se guarda correctamente una reserva (`/reserva` y las páginas de autónomos y ecommerce). La propiedad `formulario` dice cuál. **Es la que se usa para la conversión.** Se llama así y no `form_submit` a propósito: la medición mejorada de Google Analytics también lanza un `form_submit` por su cuenta y duplicaría la conversión |
 | `whatsapp_click` | Clic en un enlace de WhatsApp |
 | `phone_click` | Clic en un teléfono (`tel:`) |
 | `email_click` | Clic en un correo (`mailto:`) |
@@ -47,7 +47,7 @@ Contenedor **Selectoasesores** (`GTM-M5SXRZKL`).
 1. En Google Ads: **Objetivos → Conversiones → Resumen → + Nueva acción de conversión → Sitio web → Añadir manualmente**.
    Al crearla, Google muestra el **ID de conversión** (`AW-XXXXXXXXXX`) y la **etiqueta de conversión**. Cópialos.
 2. En GTM: **Etiquetas → Nueva → «Seguimiento de conversiones de Google Ads»**. Pega el ID y la etiqueta de conversión.
-3. **Activador → Nuevo → «Evento personalizado»**, con el nombre exacto del evento de la tabla de arriba (por ejemplo `form_submit`).
+3. **Activador → Nuevo → «Evento personalizado»**, con el nombre exacto del evento de la tabla de arriba (por ejemplo `reserva_enviada`), en «Todos los eventos personalizados» y sin condiciones.
    Si solo quieres un formulario concreto, añade la condición «Variable de capa de datos `formulario` es igual a …».
 4. Repite para `whatsapp_click` y `phone_click`.
 
