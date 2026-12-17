@@ -39,7 +39,8 @@ test.describe('redes, perfil de Alejandro y financiación', () => {
             const foto = perfil.locator('img')
             await expect(foto).toBeVisible()
             await expect(foto).toHaveAttribute('alt', /Foto de Alejandro Ramírez/)
-            expect(await foto.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true)
+            // La foto es de carga diferida (loading=lazy): se espera a que termine de bajar en vez de mirarla al instante
+            await expect.poll(() => foto.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true)
             const enlace = perfil.getByRole('link', { name: /Contactar con Alejandro Ramírez por LinkedIn/ })
             await compruebaIcono(enlace, LINKEDIN_ALEJANDRO)
         })

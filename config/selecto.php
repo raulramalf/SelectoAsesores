@@ -147,7 +147,7 @@ return [
     | Fecha de la última modificación de los textos legales (aviso legal,
     | privacidad y cookies). Cámbiala cada vez que los edites.
     */
-    'legal_actualizado' => env('SELECTO_LEGAL_ACTUALIZADO', '2026-12-05'),
+    'legal_actualizado' => env('SELECTO_LEGAL_ACTUALIZADO', '2026-12-17'),
 
     /*
     | Analítica SIN cookies (Plausible o Umami). Vacía = no se carga nada.

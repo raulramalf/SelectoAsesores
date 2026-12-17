@@ -129,8 +129,14 @@ const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (goo
                 Si aceptas las cookies de análisis, usamos Google Analytics 4, un servicio de Google Ireland Limited, para saber qué páginas se
                 visitan, desde qué tipo de dispositivo y qué botones y formularios se usan, y así mejorar la web. Las estadísticas son agregadas.
                 No enviamos a Google tu nombre, tu email, tu teléfono ni los importes que escribas en la calculadora, y
-                <strong>no usamos Google Analytics con fines publicitarios</strong>: están desactivadas la personalización de anuncios y las
+                <strong>no usamos Google Analytics para personalizar anuncios</strong>: están desactivadas la personalización de anuncios y las
                 señales de Google.
+            </p>
+            <p>
+                Si llegas a la web desde uno de nuestros anuncios de Google, la dirección de la página incluye un identificador del clic (por
+                ejemplo, <em>gclid</em>). <strong>Solo si has aceptado las cookies de análisis</strong>, ese identificador se envía a Google
+                Analytics junto con la página visitada, para saber qué campaña te ha traído y cuántos anuncios acaban en una consulta. No contiene
+                tu nombre ni tu email, y no lo usamos para mostrarte anuncios personalizados ni para seguirte por otras webs.
             </p>
             <p>
                 Para prestar el servicio, Google trata datos de tu navegador (como tu dirección IP, que no se guarda en los informes) y puede

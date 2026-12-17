@@ -177,6 +177,18 @@ test.describe('aceptar', () => {
         expect(segunda.page_title).not.toBe(primera.page_title)
     })
 
+    test('desde un anuncio de Google conserva el identificador del clic y descarta lo demás', async ({ page }) => {
+        await preparar(page)
+        await page.goto('/?utm_source=google&utm_medium=cpc&gclid=Cj0KCQ_test-123&wbraid=x%3Cscript%3E&email=ana@correo.es', { waitUntil: 'networkidle' })
+        await aceptar(page).click()
+        await expect.poll(async () => (await vistas(page)).length).toBe(1)
+
+        const primera = (await vistas(page))[0]
+        expect(primera.page_location).toBe(`${BASE_GA}/?utm_source=google&utm_medium=cpc&gclid=Cj0KCQ_test-123`)
+        expect(JSON.stringify(primera)).not.toContain('ana@correo.es')
+        expect(JSON.stringify(primera)).not.toContain('script')
+    })
+
     test('al volver (con la decisión guardada) no pregunta y mide una sola vez la página cargada', async ({ page }) => {
         const { peticiones } = await preparar(page)
         await page.goto('/', { waitUntil: 'networkidle' })
@@ -325,7 +337,7 @@ test.describe('políticas', () => {
         const tabla = page.locator('[data-cookies="tabla-google"]')
         await expect(tabla).toContainText('_ga')
         await expect(tabla).toContainText('_ga_' + ID.slice(2))
-        await expect(page.getByText('no usamos Google Analytics con fines publicitarios')).toBeVisible()
+        await expect(page.getByText('no usamos Google Analytics para personalizar anuncios')).toBeVisible()
         await expect(page.getByText('Por eso no mostramos un banner de cookies')).toHaveCount(0)
 
         await rechazar(page).click()

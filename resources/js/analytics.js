@@ -169,14 +169,20 @@ export function paginaVista() {
 
     setTimeout(() => {
         if (!google.activo || typeof window.gtag !== 'function') return
-        // De la dirección solo viajan la ruta y las UTM de campaña; nunca otros parámetros.
+        // De la dirección solo viajan la ruta, las UTM de campaña y el identificador del clic de un anuncio de
+        // Google (gclid/gbraid/wbraid: sin él Analytics no sabe qué campaña de Google Ads trajo la visita);
+        // nunca otros parámetros (emails, nombres, importes…).
         const actual = new URL(window.location.href)
-        const utm = new URLSearchParams()
+        const campana = new URLSearchParams()
         for (const clave of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) {
             const valor = actual.searchParams.get(clave)
-            if (valor) utm.set(clave, valor.slice(0, 100))
+            if (valor) campana.set(clave, valor.slice(0, 100))
         }
-        const consulta = utm.toString()
+        for (const clave of ['gclid', 'gbraid', 'wbraid']) {
+            const valor = actual.searchParams.get(clave)
+            if (valor && /^[A-Za-z0-9_-]{1,255}$/.test(valor)) campana.set(clave, valor)
+        }
+        const consulta = campana.toString()
         window.gtag('event', 'page_view', {
             page_title: document.title,
             page_location: actual.origin + actual.pathname + (consulta ? '?' + consulta : ''),

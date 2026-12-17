@@ -28,7 +28,7 @@ Más detalles de comportamiento:
 - «Aceptar» y «Rechazar» son **idénticos** (tamaño, color, nivel): la guía de cookies de la AEPD exige que rechazar sea tan fácil como aceptar.
 - Solo se miden las **páginas públicas**. El panel de administración, el área de clientes y el login nunca envían nada a Google.
 - Sin publicidad: están denegados `ad_storage`, `ad_user_data` y `ad_personalization`, y apagadas las señales de Google y la personalización de anuncios.
-- Las visitas se envían una a una (la web navega sin recargar), solo con la ruta y las UTM de campaña: ningún otro parámetro de la dirección.
+- Las visitas se envían una a una (la web navega sin recargar), solo con la ruta, las UTM de campaña y, si llegas desde un anuncio de Google, el identificador del clic (`gclid`, `gbraid` o `wbraid`): ningún otro parámetro de la dirección. Para anunciarse en Google, ver [`GOOGLE-ADS.md`](GOOGLE-ADS.md).
 - Se envían los mismos eventos que ya existían (`cta_click`, `phone_click`, `email_click`, `whatsapp_click`, `form_start`, `form_submit`,
   `diag_start`, `diag_complete`, `calc_start`, `calc_result`, `lead_submit_resource`) con una lista blanca de propiedades
   (`resources/js/analytics.js`). **Nunca** nombre, email, teléfono ni importes.

@@ -85,8 +85,8 @@ const derechos = [
                         </tr>
                         <tr v-if="googleActivo">
                             <td>Navegación por esta web, <strong>solo si aceptas las cookies de análisis</strong></td>
-                            <td>Un identificador aleatorio de tu navegador (cookie), las páginas que ves, el tipo de dispositivo y de navegador, tu ubicación aproximada y el uso de los botones y formularios. Nunca tu nombre, email, teléfono ni importes.</td>
-                            <td>Estadísticas agregadas para saber qué páginas funcionan y mejorar la web, mediante Google Analytics. Sin fines publicitarios.</td>
+                            <td>Un identificador aleatorio de tu navegador (cookie), las páginas que ves, el tipo de dispositivo y de navegador, tu ubicación aproximada y el uso de los botones y formularios y, si llegas desde un anuncio de Google, el identificador del clic de ese anuncio. Nunca tu nombre, email, teléfono ni importes.</td>
+                            <td>Estadísticas agregadas para saber qué páginas funcionan y mejorar la web, mediante Google Analytics, y saber qué campañas de anuncios traen consultas. Sin personalización de anuncios.</td>
                             <td>Tu consentimiento (art. 6.1.a RGPD y art. 22.2 LSSI-CE), que das en el aviso de cookies y puedes retirar cuando quieras.</td>
                         </tr>
                     </tbody>
