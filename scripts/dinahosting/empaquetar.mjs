@@ -151,6 +151,21 @@ function comprobarPaquete() {
             ? bien(`Google Analytics 4: ${analiticaGoogle.toUpperCase()} (con banner de cookies; Google solo se carga si el visitante acepta)`)
             : mal(`GOOGLE_ANALYTICS_ID debe tener la forma G-XXXXXXXXXX (es «${analiticaGoogle}»). Si no usas Google Analytics, déjalo vacío`)
     }
+    const anunciosGoogle = valor('GOOGLE_ADS_ID')
+    if (anunciosGoogle) {
+        /^AW-[0-9]{6,15}$/i.test(anunciosGoogle)
+            ? bien(`Google Ads: ${anunciosGoogle.toUpperCase()} (categoría «Publicidad» en el banner; solo se carga si el visitante la acepta)`)
+            : mal(`GOOGLE_ADS_ID debe tener la forma AW-1234567890 (es «${anunciosGoogle}»). Si no usas Google Ads, déjalo vacío`)
+        const conversiones = valor('GOOGLE_ADS_CONVERSIONES')
+        if (conversiones) {
+            const malas = conversiones.split(',').map((p) => p.trim()).filter((p) => p && !/^[a-z][a-z0-9_]{1,40}=[A-Za-z0-9_-]{6,40}$/.test(p))
+            malas.length
+                ? mal(`GOOGLE_ADS_CONVERSIONES tiene partes que no valen: ${malas.join(' | ')}. Forma correcta: evento=ETIQUETA, separados por comas`)
+                : bien(`Conversiones de Google Ads: ${conversiones.split(',').filter((p) => p.trim()).length}`)
+        } else {
+            aviso('GOOGLE_ADS_ID sin GOOGLE_ADS_CONVERSIONES: se carga la etiqueta pero no se envía ninguna conversión')
+        }
+    }
     valor('ASSET_URL') ? mal(`ASSET_URL del .env del paquete debe estar vacío (es «${valor('ASSET_URL')}»): la web pediría sus ficheros a esa dirección`) : bien('Sin ASSET_URL en el .env')
     existsSync(join(WWW, 'hot')) ? mal('Existe www/hot: es del servidor de desarrollo y rompería la web. Bórralo') : bien('Sin fichero «hot» de desarrollo')
     existsSync(join(app, 'vendor', 'autoload.php')) ? bien('vendor/ instalado') : mal('Falta vendor/autoload.php')

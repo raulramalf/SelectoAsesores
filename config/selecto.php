@@ -181,6 +181,20 @@ return [
     ],
 
     /*
+    | Google Ads (opcional): mide qué anuncios acaban en una consulta.
+    |  · GOOGLE_ADS_ID = ID de la etiqueta de Google Ads (AW-1234567890). Vacío = no hay categoría «Publicidad».
+    |  · GOOGLE_ADS_CONVERSIONES = «evento=ETIQUETA» separados por comas (la etiqueta sale de cada conversión
+    |    creada en Google Ads → Objetivos → Conversiones → Sitio web → Ver la etiqueta de Google).
+    |    Eventos de la web: form_submit, phone_click, whatsapp_click, email_click, diag_complete.
+    | Solo se carga si el visitante acepta «Publicidad» en el banner. Sin personalización de anuncios.
+    | Detalle y pasos: docs/GOOGLE-ADS.md
+    */
+    'google_ads' => [
+        'id' => env('GOOGLE_ADS_ID'),
+        'conversiones' => env('GOOGLE_ADS_CONVERSIONES'),
+    ],
+
+    /*
     | Aviso por email de cada solicitud nueva (reserva, contacto, test,
     | calculadora). Pon MAIL_MAILER=smtp (y credenciales) en producción.
     */

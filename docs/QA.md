@@ -73,6 +73,7 @@ npm run test:e2e
 | `E2E_BASE_URL` | Dirección de la web (por defecto `http://127.0.0.1:8000`) |
 | `E2E_ADMIN_EMAIL`, `E2E_CLIENT_EMAIL`, `E2E_PASSWORD` | Usuarios de prueba; sin ellas, las pruebas de paneles se **omiten** |
 | `E2E_BASE_URL_GA` | Dirección de un segundo servidor **con** `GOOGLE_ANALYTICS_ID=G-TEST123456` (p. ej. `php artisan serve --port=8001`); sin ella se omiten las pruebas del banner de cookies |
+| `E2E_BASE_URL_ADS` | Dirección de un tercer servidor con `GOOGLE_ANALYTICS_ID=G-TEST123456`, `GOOGLE_ADS_ID=AW-123456789` y `GOOGLE_ADS_CONVERSIONES="form_submit=AbC123xyz-1,phone_click=Ph0ne-Label2"` (p. ej. `--port=8002`); sin ella se omiten las pruebas de `tests/e2e/ads.spec.js` (banner con «Analítica» y «Publicidad») |
 | `E2E_CHROMIUM` | Ruta de un Chromium ya instalado (contenedores), si no quieres que Playwright descargue el suyo |
 
 Qué hay en `tests/e2e/`:

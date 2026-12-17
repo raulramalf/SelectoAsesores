@@ -8,9 +8,9 @@
  * - No se guarda nada en cookies ni en el almacenamiento del navegador. Las UTM de la
  *   primera carga se mantienen en memoria mientras el visitante navega por la web.
  *
- * Google Analytics 4 (opcional, CON cookies) es otra cosa y va aparte: solo se carga si
- * hay GOOGLE_ANALYTICS_ID y el visitante acepta el banner (lib/consentimiento.js llama a
- * activarGoogle). Antes de aceptar no se descarga ni un byte de Google. Recibe los mismos
+ * Google Analytics 4 y Google Ads (opcionales, CON cookies) son otra cosa y van aparte: solo se cargan si
+ * hay GOOGLE_ANALYTICS_ID y el visitante acepta alguna categoría del banner (lib/consentimiento.js llama a
+ * aplicarConsentimiento). Antes de aceptar no se descarga ni un byte de Google. Recibe los mismos
  * eventos y las mismas propiedades de la lista blanca, y solo desde las páginas públicas.
  *
  * Eventos (sección «Medición, eventos y KPI» de la auditoría):
@@ -26,9 +26,20 @@ const PROPIEDADES_PERMITIDAS = [
 
 let proveedor = null
 
-// Google Analytics 4: id = ID de medición (G-…); consentido = el visitante ha aceptado; cargado = gtag.js ya está en la
-// página; activo = está midiendo ahora mismo (consentido + una página pública a la vista).
-const google = { id: null, consentido: false, cargado: false, activo: false }
+// Google: ids = identificadores configurados (analytics = G-…, ads = { id: AW-…, conversiones: {evento: etiqueta} });
+// permiso = categorías aceptadas por el visitante; cargado = gtag.js ya está en la página; gaConfig/adsConfig = ya se
+// ha enviado el «config» de cada servicio; activo = Analytics está midiendo ahora mismo (permiso + página pública a la
+// vista); adsActivo = lo mismo para las conversiones de Google Ads.
+const google = {
+    analytics: null,
+    ads: null,
+    permiso: { analitica: false, publicidad: false },
+    cargado: false,
+    gaConfig: false,
+    adsConfig: false,
+    activo: false,
+    adsActivo: false,
+}
 // Cuántos layouts públicos hay montados (en una navegación pueden solaparse un instante: por eso un contador).
 let capasPublicas = 0
 
@@ -80,87 +91,146 @@ export function iniciarAnalitica(config) {
  */
 export function zonaPublica(entra) {
     capasPublicas = Math.max(0, capasPublicas + (entra ? 1 : -1))
-    if (entra) cargarGoogle()
+    if (entra) sincronizarGoogle(false) // la visita de la página la envía el propio layout
 }
 
 const ID_GA4 = /^G-[A-Z0-9]{4,20}$/
+const ID_ADS = /^AW-[0-9]{6,15}$/
+const ETIQUETA = /^[A-Za-z0-9_-]{6,40}$/
 
-/** El visitante ha aceptado las cookies de análisis. Si hay una página pública a la vista, empieza a medir ya. */
-export function activarGoogle(id) {
-    if (typeof document === 'undefined' || !ID_GA4.test(String(id))) return
-    google.id = id
-    google.consentido = true
-    if (capasPublicas > 0 && cargarGoogle()) paginaVista()
+/**
+ * Qué servicios de Google existen en esta web (lo comparte el servidor). Sin ID válido de Analytics no hay nada.
+ * `ads` = { id, conversiones } o null.
+ */
+export function configurarGoogle(analytics, ads) {
+    google.analytics = ID_GA4.test(String(analytics)) ? String(analytics) : null
+    google.ads = google.analytics && ads && ID_ADS.test(String(ads.id)) ? { id: String(ads.id), conversiones: {} } : null
+    if (google.ads) {
+        for (const [evento, etiqueta] of Object.entries(ads.conversiones || {})) {
+            if (/^[a-z][a-z0-9_]{1,40}$/.test(evento) && ETIQUETA.test(String(etiqueta))) google.ads.conversiones[evento] = String(etiqueta)
+        }
+    }
 }
 
 /**
- * Descarga gtag.js (solo la primera vez) y empieza a medir. SOLO se llega aquí con consentimiento y con una
- * página pública a la vista. Sin publicidad: se deniegan ad_storage, ad_user_data y ad_personalization y se
- * apagan las señales de Google. Las visitas se envían a mano (página a página), porque la web navega sin recargar.
- * Devuelve true si acaba de empezar a medir.
+ * El visitante ha decidido: { analitica, publicidad }. Con una página pública a la vista se aplica ya; si no, se
+ * aplica al llegar a la primera. Quitar una categoría detiene su medición y borra sus cookies.
  */
-function cargarGoogle() {
-    if (!google.consentido || google.activo || !google.id) return false
-    const id = google.id
+export function aplicarConsentimiento(permiso) {
+    if (typeof document === 'undefined') return
+    const antes = google.permiso
+    google.permiso = { analitica: !!permiso.analitica && !!google.analytics, publicidad: !!permiso.publicidad && !!google.ads }
 
-    window['ga-disable-' + id] = false
+    if (antes.analitica && !google.permiso.analitica) retirarAnalitica()
+    if (antes.publicidad && !google.permiso.publicidad) retirarPublicidad()
+    // Sin aceptar nada (o primera carga rechazando) también se limpian restos de una decisión antigua.
+    if (!google.permiso.analitica && !google.permiso.publicidad) {
+        limpiarCookies(/^_ga(_|$)|^_gid$|^_gat/)
+        limpiarCookies(/^_gcl_|^_gac_/)
+        if (google.cargado && typeof window.gtag === 'function') {
+            // Google ya estaba cargado: se le avisa de que ya no hay ningún permiso
+            window.gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
+        }
+    }
+    sincronizarGoogle(true)
+}
+
+/**
+ * Pone Google al día con lo permitido: descarga gtag.js (solo la primera vez), envía el «config» de cada servicio
+ * permitido y actualiza el consentimiento. SOLO hace algo con permiso y con una página pública a la vista.
+ * Sin publicidad: ad_storage, ad_user_data y ad_personalization denegados y señales de Google apagadas. Nunca hay
+ * personalización de anuncios ni remarketing. Las visitas se envían a mano (página a página): la web navega sin recargar.
+ */
+function sincronizarGoogle(conVisita) {
+    const { analitica, publicidad } = google.permiso
+    if ((!analitica && !publicidad) || capasPublicas < 1) return
+
     window.dataLayer = window.dataLayer || []
+    const concedido = (b) => (b ? 'granted' : 'denied')
+    let empiezaAnalitica = false
 
     if (!google.cargado) {
         // gtag necesita el objeto «arguments» (no un array): por eso es una función normal.
         window.gtag = function gtag() { window.dataLayer.push(arguments) }
         window.gtag('consent', 'default', {
-            analytics_storage: 'granted',
-            ad_storage: 'denied',
-            ad_user_data: 'denied',
+            analytics_storage: concedido(analitica),
+            ad_storage: concedido(publicidad),
+            ad_user_data: concedido(publicidad),
             ad_personalization: 'denied',
         })
         window.gtag('js', new Date())
-        window.gtag('config', id, {
-            send_page_view: false,
-            allow_google_signals: false,
-            allow_ad_personalization_signals: false,
-            cookie_expires: 31536000, // 1 año (lo que dice la política de cookies)
-            cookie_flags: window.location.protocol === 'https:' ? 'SameSite=Lax;Secure' : 'SameSite=Lax',
-        })
 
         const script = document.createElement('script')
         script.async = true
-        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id)
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(analitica ? google.analytics : google.ads.id)
         document.head.appendChild(script)
         google.cargado = true
     } else {
-        // Ya estaba cargado (rechazó y volvió a aceptar sin recargar): solo se reanuda.
-        window.gtag('consent', 'update', { analytics_storage: 'granted' })
+        window.gtag('consent', 'update', {
+            analytics_storage: concedido(analitica),
+            ad_storage: concedido(publicidad),
+            ad_user_data: concedido(publicidad),
+            ad_personalization: 'denied',
+        })
     }
 
-    google.activo = true
-    return true
+    if (analitica && google.analytics) {
+        window['ga-disable-' + google.analytics] = false
+        if (!google.gaConfig) {
+            window.gtag('config', google.analytics, {
+                send_page_view: false,
+                allow_google_signals: false,
+                allow_ad_personalization_signals: false,
+                cookie_expires: 31536000, // 1 año (lo que dice la política de cookies)
+                cookie_flags: window.location.protocol === 'https:' ? 'SameSite=Lax;Secure' : 'SameSite=Lax',
+            })
+            google.gaConfig = true
+        }
+        empiezaAnalitica = !google.activo
+        google.activo = true
+    }
+
+    if (publicidad && google.ads) {
+        if (!google.adsConfig) {
+            window.gtag('config', google.ads.id, {
+                send_page_view: false,
+                allow_ad_personalization_signals: false,
+                cookie_expires: 7776000, // 90 días (lo que dice la política de cookies)
+                cookie_flags: window.location.protocol === 'https:' ? 'SameSite=Lax;Secure' : 'SameSite=Lax',
+            })
+            google.adsConfig = true
+        }
+        google.adsActivo = true
+    }
+
+    if (empiezaAnalitica && conVisita) paginaVista()
 }
 
-/** Retirar el consentimiento: se detienen las mediciones y se borran las cookies de Google (_ga, _ga_XXXX…). */
-export function desactivarGoogle(id) {
-    const eraActivo = google.activo
-    google.consentido = false
-    google.activo = false
-    if (typeof document === 'undefined') return
-
-    const clave = id || google.id
-    if (clave) window['ga-disable-' + clave] = true // gtag.js, si sigue cargado, deja de enviar
-    if (google.cargado && typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: 'denied' })
-
-    if (!eraActivo && !document.cookie.includes('_ga')) return
+function limpiarCookies(patron) {
     const partes = window.location.hostname.split('.')
     const dominios = [undefined, window.location.hostname]
     for (let i = 0; i < partes.length - 1; i++) dominios.push('.' + partes.slice(i).join('.'))
 
     for (const trozo of document.cookie.split(';')) {
         const nombre = trozo.split('=')[0].trim()
-        if (!/^_ga(_|$)|^_gid$|^_gat/.test(nombre)) continue
+        if (!patron.test(nombre)) continue
         for (const dominio of dominios) {
             document.cookie = `${nombre}=; Max-Age=0; Path=/` + (dominio ? `; Domain=${dominio}` : '')
         }
     }
+}
+
+/** Retirar «Analítica»: se detienen las mediciones y se borran las cookies de Google Analytics (_ga, _ga_XXXX…). */
+function retirarAnalitica() {
+    google.activo = false
+    if (google.analytics) window['ga-disable-' + google.analytics] = true // gtag.js, si sigue cargado, deja de enviar
+    limpiarCookies(/^_ga(_|$)|^_gid$|^_gat/)
+}
+
+/** Retirar «Publicidad»: se dejan de enviar conversiones y se borran las cookies de Google Ads (_gcl_*, _gac_*). */
+function retirarPublicidad() {
+    google.adsActivo = false
+    limpiarCookies(/^_gcl_|^_gac_/)
 }
 
 /** Visita a la página actual. El título se lee un instante después, cuando Inertia ya lo ha actualizado. */
@@ -191,7 +261,7 @@ export function paginaVista() {
 }
 
 export function track(evento, propiedades = {}) {
-    if (!proveedor && !google.activo) return
+    if (!proveedor && !google.activo && !google.adsActivo) return
 
     const limpias = {}
     for (const clave of PROPIEDADES_PERMITIDAS) {
@@ -207,8 +277,11 @@ export function track(evento, propiedades = {}) {
         } else if (proveedor === 'umami' && window.umami) {
             window.umami.track(evento, limpias)
         }
-        if (google.activo && capasPublicas > 0 && typeof window.gtag === 'function') {
-            window.gtag('event', evento, limpias)
+        if (capasPublicas > 0 && typeof window.gtag === 'function') {
+            if (google.activo) window.gtag('event', evento, limpias)
+            // Conversión de Google Ads: solo con «Publicidad» aceptada y solo los eventos que tienen etiqueta.
+            const etiqueta = google.adsActivo ? google.ads?.conversiones?.[evento] : null
+            if (etiqueta) window.gtag('event', 'conversion', { send_to: google.ads.id + '/' + etiqueta })
         }
     } catch {
         // La analítica nunca debe romper la web.

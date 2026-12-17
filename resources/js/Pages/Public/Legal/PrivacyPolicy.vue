@@ -11,6 +11,7 @@ const titular = computed(() => selecto.value.titular)
 const contacto = computed(() => selecto.value.contacto)
 const analiticaActiva = computed(() => !!selecto.value.analitica)
 const googleActivo = computed(() => !!selecto.value.google_analytics)
+const adsActivo = computed(() => !!selecto.value.google_ads)
 const subvencion = computed(() => !!selecto.value.funciones?.subvencion)
 
 const derechos = [
@@ -89,6 +90,12 @@ const derechos = [
                             <td>Estadísticas agregadas para saber qué páginas funcionan y mejorar la web, mediante Google Analytics, y saber qué campañas de anuncios traen consultas. Sin personalización de anuncios.</td>
                             <td>Tu consentimiento (art. 6.1.a RGPD y art. 22.2 LSSI-CE), que das en el aviso de cookies y puedes retirar cuando quieras.</td>
                         </tr>
+                        <tr v-if="adsActivo">
+                            <td>Clics en nuestros anuncios de Google y consultas posteriores, <strong>solo si aceptas las cookies de publicidad</strong></td>
+                            <td>El identificador del clic del anuncio, la página visitada, datos técnicos del navegador (como la dirección IP) y qué tipo de consulta se ha hecho (formulario, llamada, WhatsApp, correo o test fiscal). Nunca tu nombre, email, teléfono ni importes.</td>
+                            <td>Medir qué anuncios de Google Ads acaban en una consulta y decidir dónde invertir. Sin anuncios personalizados ni remarketing.</td>
+                            <td>Tu consentimiento (art. 6.1.a RGPD y art. 22.2 LSSI-CE), que das en la categoría «Publicidad» del aviso de cookies y puedes retirar cuando quieras.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -110,7 +117,7 @@ const derechos = [
         <article class="legal-article">
             <h2 class="legal-article-title"><span class="legal-article-num">04</span>A quién comunicamos tus datos</h2>
             <p>
-                No cedemos tus datos a terceros para fines publicitarios ni los vendemos. Solo los comunicamos cuando hay una obligación
+                No cedemos tus datos a terceros para que te envíen publicidad ni los vendemos. Solo los comunicamos cuando hay una obligación
                 legal o cuando es necesario para el encargo que nos haces (por ejemplo, para presentar un impuesto ante la Agencia Tributaria
                 o la Seguridad Social en tu nombre).
             </p>
@@ -123,6 +130,11 @@ const derechos = [
                 Si aceptas las cookies de análisis, Google Ireland Limited (Google Analytics) trata los datos de navegación descritos arriba por
                 cuenta del Titular y, para prestar el servicio, puede transferirlos a Google LLC en Estados Unidos, entidad adherida al Marco de
                 Privacidad de Datos UE-EE. UU. Si no aceptas, no se carga ningún servicio de Google ni se le envía ningún dato.
+            </p>
+            <p v-if="adsActivo">
+                Si aceptas las cookies de publicidad, Google Ireland Limited (Google Ads) recibe el identificador del clic de nuestro anuncio y el
+                tipo de consulta realizada, para decirnos qué anuncios funcionan. Puede transferirlos a Google LLC en Estados Unidos, entidad adherida
+                al Marco de Privacidad de Datos UE-EE. UU. No le enviamos listas de clientes ni usamos los datos para mostrarte anuncios personalizados.
             </p>
         </article>
 
@@ -162,7 +174,7 @@ const derechos = [
             <h2 class="legal-article-title"><span class="legal-article-num">07</span>Cookies</h2>
             <p>
                 Información sobre las cookies de este sitio en la <Link :href="route('cookie.policy')">Política de Cookies</Link>.
-                <template v-if="googleActivo">Las cookies de análisis solo se instalan si las aceptas, y puedes cambiar tu decisión cuando quieras desde «Configurar cookies», en el pie de página.</template>
+                <template v-if="googleActivo">Las cookies de análisis{{ adsActivo ? ' y de publicidad' : '' }} solo se instalan si las aceptas, y puedes cambiar tu decisión cuando quieras desde «Configurar cookies», en el pie de página.</template>
             </p>
         </article>
 

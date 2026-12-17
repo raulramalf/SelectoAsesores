@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\GoogleAds;
 use App\Support\GoogleAnalytics;
 use Closure;
 use Illuminate\Http\Request;
@@ -75,19 +76,22 @@ class SecurityHeaders
         $nonce = Vite::cspNonce();
         $extra = fn (string $clave) => trim((string) config("security.csp.{$clave}"));
 
-        // Google Analytics 4: sus orígenes se añaden solo con un ID de medición válido.
+        // Google Analytics 4 y Google Ads: sus orígenes se añaden solo con un ID válido de cada uno.
         $google = GoogleAnalytics::id() !== null;
+        $ads = GoogleAds::id() !== null;
+        $origenesScript = [...($google ? GoogleAnalytics::origenesScript() : []), ...($ads ? GoogleAds::origenesScript() : [])];
+        $origenesConexion = [...($google ? GoogleAnalytics::origenesConexion() : []), ...($ads ? GoogleAds::origenesConexion() : [])];
 
         $directivas = [
             'default-src' => ["'self'"],
-            'script-src' => array_filter(["'self'", $nonce ? "'nonce-{$nonce}'" : null, $extra('script_extra'), ...($google ? GoogleAnalytics::origenesScript() : [])]),
+            'script-src' => array_filter(["'self'", $nonce ? "'nonce-{$nonce}'" : null, $extra('script_extra'), ...array_unique($origenesScript)]),
             // Vite genera hojas de estilo externas; los estilos de los componentes se aplican por CSSOM.
             'style-src' => ["'self'"],
             // data: para el QR del 2FA y miniaturas; blob: para la vista previa del avatar antes de subirlo
             // (la crea el propio navegador con el archivo elegido); https: para las imágenes de las noticias de n8n.
             'img-src' => ["'self'", 'data:', 'blob:', 'https:'],
             'font-src' => ["'self'"],
-            'connect-src' => array_filter(["'self'", $extra('connect_extra'), ...($google ? GoogleAnalytics::origenesConexion() : [])]),
+            'connect-src' => array_filter(["'self'", $extra('connect_extra'), ...array_unique($origenesConexion)]),
             'frame-src' => array_filter($extra('frame_extra') !== '' ? [$extra('frame_extra')] : ["'none'"]),
             'object-src' => ["'none'"],
             'base-uri' => ["'self'"],

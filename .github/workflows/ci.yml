@@ -88,6 +88,7 @@ jobs:
       MAIL_MAILER: log
       E2E_BASE_URL: http://127.0.0.1:8000
       E2E_BASE_URL_GA: http://127.0.0.1:8001
+      E2E_BASE_URL_ADS: http://127.0.0.1:8002
       E2E_ADMIN_EMAIL: admin@e2e.test
       E2E_CLIENT_EMAIL: cliente@e2e.test
       E2E_PASSWORD: Passw0rd!xyz
@@ -123,6 +124,9 @@ jobs:
           # Segundo servidor CON Google Analytics (banner de cookies): lo usa tests/e2e/cookies.spec.js
           GOOGLE_ANALYTICS_ID=G-TEST123456 APP_URL=http://127.0.0.1:8001 nohup php artisan serve --host=127.0.0.1 --port=8001 > serve-ga.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8001/up >/dev/null && break; sleep 1; done
+          # Tercer servidor con Analytics y Google Ads (banner con «Analítica» y «Publicidad»): tests/e2e/ads.spec.js
+          GOOGLE_ANALYTICS_ID=G-TEST123456 GOOGLE_ADS_ID=AW-123456789 GOOGLE_ADS_CONVERSIONES="form_submit=AbC123xyz-1,phone_click=Ph0ne-Label2" APP_URL=http://127.0.0.1:8002 nohup php artisan serve --host=127.0.0.1 --port=8002 > serve-ads.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8002/up >/dev/null && break; sleep 1; done
 
       - run: npx playwright install --with-deps chromium
 
@@ -139,5 +143,6 @@ jobs:
             test-results
             serve.log
             serve-ga.log
+            serve-ads.log
           if-no-files-found: ignore
           retention-days: 7

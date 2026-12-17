@@ -172,6 +172,7 @@ Variables del `.env` que controlan la web (todas opcionales; ver `.env.example`)
 | _(sin variable)_ | La ventana emergente de la portada sale en cuanto se hace scroll, una vez por pestaña, y no a clientes con sesión. Para verla siempre al revisarla, abre `/?popup=1` |
 | `SELECTO_AVISOS_EMAIL` | Quién recibe el aviso de cada solicitud nueva |
 | `ANALITICA_PROVEEDOR/DOMINIO/SCRIPT` | Analítica sin cookies (Plausible o Umami) |
+| `GOOGLE_ADS_ID` / `GOOGLE_ADS_CONVERSIONES` | Google Ads (opcional, necesita `GOOGLE_ANALYTICS_ID`): `AW-XXXXXXXXX` y las etiquetas de conversión `evento=ETIQUETA,…`. Añade la categoría «Publicidad» al banner; la etiqueta solo se carga si el visitante la acepta. Ver `docs/GOOGLE-ADS.md` |
 | `GOOGLE_ANALYTICS_ID` | Google Analytics 4 (`G-XXXXXXXXXX`). Con ID aparece el banner de cookies y Google solo se carga tras «Aceptar»; vacío = no hay banner ni Google. Ver `docs/ANALITICA-GOOGLE.md` |
 
 ---
@@ -240,7 +241,7 @@ Resumen (detalle en [`docs/ACTUALIZACION-AUDITORIA.md`](docs/ACTUALIZACION-AUDIT
 * **Redes sociales:** no se enseñan hasta que haya una URL real.
 * **Analítica:** o bien Plausible/Umami (sin cookies, no requiere banner; rellena `ANALITICA_*`), o bien Google Analytics 4 con banner de cookies (`GOOGLE_ANALYTICS_ID`; Google solo se carga si el visitante acepta). Guía de Google: [`docs/ANALITICA-GOOGLE.md`](docs/ANALITICA-GOOGLE.md).
 * **Google (buscador):** sitemap, robots, icono, nombre del sitio y enlaces adicionales: [`docs/GOOGLE-BUSCADOR.md`](docs/GOOGLE-BUSCADOR.md).
-* **Google Ads (anuncios):** cómo está preparada la web y cómo montar la primera campaña, sin cookies de publicidad: [`docs/GOOGLE-ADS.md`](docs/GOOGLE-ADS.md).
+* **Google Ads (anuncios):** etiqueta de conversiones con consentimiento («Publicidad» en el banner) y cómo montar la campaña: [`docs/GOOGLE-ADS.md`](docs/GOOGLE-ADS.md).
 * **Legal, RGPD y fiscal (revisión de diciembre de 2026):** hallazgos con su norma y evidencia, lo que ya está bien, lo que falta fuera de la web y el orden recomendado en [`docs/AUDITORIA-LEGAL.md`](docs/AUDITORIA-LEGAL.md). Las que más cuentan: domicilio completo en el Aviso legal, fecha de fin de la tarifa especial, si eres sujeto obligado en prevención del blanqueo.
 * **Seguridad y accesibilidad (auditoría de diciembre de 2026):** hallazgos, lista de despliegue, decisiones pendientes y lo que queda **a verificar** en el servidor en [`docs/AUDITORIA-SEGURIDAD.md`](docs/AUDITORIA-SEGURIDAD.md). Las que más cuentan: domicilio completo en el Aviso legal, códigos de recuperación del 2FA (no existen) y copias de seguridad.
 

@@ -34,7 +34,13 @@ const rechazar = (page) => banner(page).locator('[data-cookies="rechazar"]')
 const configurar = (page) => page.locator('[data-cookies="configurar"]')
 const capa = (page) => page.evaluate(() => (window.dataLayer || []).map((a) => Array.from(a)))
 const vistas = async (page) => (await capa(page)).filter((e) => e[0] === 'event' && e[1] === 'page_view').map((e) => e[2])
-const decision = (page) => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('sx_cookies') || 'null')?.decision ?? null } catch { return 'ilegible' } })
+const decision = (page) => page.evaluate(() => {
+    try {
+        const d = JSON.parse(localStorage.getItem('sx_cookies') || 'null')
+        if (!d) return null
+        return d.analitica || d.publicidad ? 'aceptado' : 'rechazado'
+    } catch { return 'ilegible' }
+})
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
 
 test.describe('antes de decidir', () => {

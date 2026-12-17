@@ -1,7 +1,8 @@
 <script setup>
 // Política de cookies. Sin Google Analytics: solo cookies técnicas (exentas de consentimiento, sin banner).
 // Con GOOGLE_ANALYTICS_ID: además, cookies de análisis de Google que solo se instalan si se aceptan en el banner
-// (lib/consentimiento.js). La analítica sin cookies (Plausible/Umami), si se activa, se explica aparte.
+// (lib/consentimiento.js). Con GOOGLE_ADS_ID: una segunda categoría, «Publicidad» (medición de conversiones de
+// Google Ads, sin anuncios personalizados), también solo con consentimiento. La analítica sin cookies (Plausible/Umami), si se activa, se explica aparte.
 import { Link, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import LegalPage from '@/Components/Public/LegalPage.vue'
@@ -16,6 +17,7 @@ const selecto = computed(() => usePage().props.selecto)
 const analiticaActiva = computed(() => !!selecto.value.analitica)
 const googleId = computed(() => selecto.value.google_analytics || null)
 // Google nombra su segunda cookie con el ID sin el «G-»: _ga_ABC123XYZ
+const adsId = computed(() => selecto.value.google_ads?.id || null)
 const cookieGoogleMedicion = computed(() => (googleId.value ? '_ga_' + googleId.value.replace(/^G-/, '') : null))
 
 const duracionSesion = computed(() => {
@@ -38,7 +40,9 @@ const cookies = computed(() => [
     },
     ...(googleId.value ? [{
         nombre: 'sx_cookies',
-        funcion: 'No es una cookie, sino un dato del almacenamiento local de tu navegador: recuerda si has aceptado o rechazado las cookies de análisis, para no preguntarte en cada visita.',
+        funcion: adsId.value
+            ? 'No es una cookie, sino un dato del almacenamiento local de tu navegador: recuerda qué categorías de cookies (análisis y publicidad) has aceptado o rechazado, para no preguntarte en cada visita.'
+            : 'No es una cookie, sino un dato del almacenamiento local de tu navegador: recuerda si has aceptado o rechazado las cookies de análisis, para no preguntarte en cada visita.',
         persistencia: '12 meses',
     }] : []),
 ])
@@ -56,15 +60,39 @@ const cookiesGoogle = computed(() => [
     },
 ])
 
+const cookiesAds = [
+    {
+        nombre: '_gcl_aw',
+        funcion: 'Google Ads. Guarda el identificador del clic del anuncio con el que llegaste para poder contar después si acabó en una consulta.',
+        persistencia: '90 días',
+    },
+    {
+        nombre: '_gcl_au',
+        funcion: 'Google Ads. Ayuda a relacionar tu visita con el anuncio en el que hiciste clic, solo para medir resultados.',
+        persistencia: '90 días',
+    },
+]
+
+// Decisión vigente, para enseñarla junto al botón «Configurar cookies»
+const decisionActual = computed(() => {
+    if (!estadoCookies.decision) return null
+    if (!adsId.value) return estadoCookies.analitica ? 'has aceptado las cookies de análisis' : 'has rechazado las cookies de análisis'
+    const aceptadas = [estadoCookies.analitica && 'análisis', estadoCookies.publicidad && 'publicidad'].filter(Boolean)
+    return aceptadas.length ? `has aceptado las cookies de ${aceptadas.join(' y de ')}` : 'has rechazado las cookies de análisis y de publicidad'
+})
+
 // Numeración de los apartados según lo que esté activo
 const numGoogle = computed(() => (analiticaActiva.value ? '03' : '02'))
-const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (googleId.value ? 1 : 0)).padStart(2, '0'))
+const numAds = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + 1).padStart(2, '0'))
+const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (googleId.value ? 1 : 0) + (adsId.value ? 1 : 0)).padStart(2, '0'))
 </script>
 
 <template>
     <LegalPage etiqueta="Cookies" titulo="Política de" destacado="cookies"
         :descripcion="googleId
-            ? 'Las cookies técnicas imprescindibles y, solo si lo aceptas, las cookies de análisis de Google Analytics'
+            ? (adsId
+                ? 'Las cookies técnicas imprescindibles y, solo si lo aceptas, las de análisis (Google Analytics) y las de publicidad (Google Ads)'
+                : 'Las cookies técnicas imprescindibles y, solo si lo aceptas, las cookies de análisis de Google Analytics')
             : 'Solo usamos las cookies técnicas imprescindibles para que la web y el área de clientes funcionen'">
 
         <article class="legal-article">
@@ -75,8 +103,9 @@ const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (goo
             </p>
             <p v-else>
                 Esta web utiliza cookies propias de carácter técnico, necesarias para su funcionamiento seguro, y, <strong>solo si tú lo
-                aceptas</strong> en el aviso que aparece al entrar, cookies de análisis de Google Analytics. No utilizamos cookies
-                publicitarias ni de perfilado, y no usamos Google Analytics para mostrarte publicidad.
+                aceptas</strong> en el aviso que aparece al entrar, cookies de análisis de Google Analytics
+                <template v-if="adsId">y cookies de publicidad de Google Ads, que solo sirven para medir qué anuncios nuestros acaban en una consulta</template>.
+                No utilizamos cookies de perfilado ni de personalización de anuncios, y no hacemos remarketing.
             </p>
         </article>
 
@@ -104,6 +133,23 @@ const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (goo
             </div>
             <div class="cookies-list">
                 <div v-for="c in cookiesGoogle" :key="c.nombre" class="cookie-row">
+                    <div class="cookie-row__name">{{ c.nombre }}</div>
+                    <div class="cookie-row__desc">{{ c.funcion }}</div>
+                    <div class="cookie-row__time">
+                        <span class="cookie-row__time-label">Duración</span>
+                        {{ c.persistencia }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="adsId" class="cookies-table-wrap" data-cookies="tabla-ads">
+            <div class="cookies-table-header">
+                <span>Publicidad: solo se instalan si las aceptas</span>
+                <span class="cookies-badge">Con tu permiso</span>
+            </div>
+            <div class="cookies-list">
+                <div v-for="c in cookiesAds" :key="c.nombre" class="cookie-row">
                     <div class="cookie-row__name">{{ c.nombre }}</div>
                     <div class="cookie-row__desc">{{ c.funcion }}</div>
                     <div class="cookie-row__time">
@@ -147,6 +193,23 @@ const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (goo
             </p>
         </article>
 
+        <article v-if="adsId" class="legal-article" id="google-ads">
+            <h2 class="legal-article-title"><span class="legal-article-num">{{ numAds }}</span>Google Ads</h2>
+            <p>
+                Si aceptas las cookies de publicidad, usamos Google Ads, un servicio de Google Ireland Limited, únicamente para <strong>medir qué
+                anuncios nuestros acaban en una consulta</strong> (formulario enviado, llamada, WhatsApp, correo o test fiscal terminado) y así
+                decidir en qué anuncios invertir. <strong>No mostramos anuncios personalizados ni hacemos remarketing</strong>: la personalización de
+                anuncios está desactivada y no enviamos a Google listas de clientes.
+            </p>
+            <p>
+                Al registrarse una consulta, Google recibe el identificador del clic del anuncio, la página visitada, datos técnicos de tu navegador
+                (como tu dirección IP) y el tipo de consulta, nunca tu nombre, tu email ni tu teléfono. Para medirlo, Google puede usar también sus
+                propios dominios (por ejemplo, google.com o doubleclick.net) y las cookies que estos establezcan, que no controlamos. Google puede
+                transferir estos datos a Google LLC, en Estados Unidos, adherida al Marco de Privacidad de Datos UE-EE. UU.
+                Mientras no aceptes la categoría «Publicidad», <strong>no se carga ningún script de Google Ads ni se envía nada a sus servidores</strong>.
+            </p>
+        </article>
+
         <article class="legal-article">
             <h2 class="legal-article-title"><span class="legal-article-num">{{ numBase }}</span>Base legal y cómo gestionarlas</h2>
             <p v-if="!googleId">
@@ -156,20 +219,22 @@ const numBase = computed(() => String(2 + (analiticaActiva.value ? 1 : 0) + (goo
             <template v-else>
                 <p>
                     Las cookies técnicas son necesarias para prestar un servicio que has solicitado o para la seguridad del sitio, y están
-                    exentas de consentimiento según el artículo 22.2 de la Ley 34/2002 (LSSI-CE). Las cookies de análisis de Google
-                    <strong>solo se instalan con tu consentimiento</strong> (art. 22.2 LSSI-CE y art. 6.1.a RGPD), que das pulsando «Aceptar» en
-                    el aviso. Rechazar tiene el mismo peso que aceptar y no te impide usar la web.
+                    exentas de consentimiento según el artículo 22.2 de la Ley 34/2002 (LSSI-CE). Las cookies de
+                    {{ adsId ? 'análisis y de publicidad' : 'análisis' }} de Google
+                    <strong>solo se instalan con tu consentimiento</strong> (art. 22.2 LSSI-CE y art. 6.1.a RGPD), que das pulsando
+                    «{{ adsId ? 'Aceptar todas' : 'Aceptar' }}» en el aviso{{ adsId ? ' o eligiendo cada categoría en «Configurar»' : '' }}.
+                    {{ adsId ? 'Rechazar todas' : 'Rechazar' }} tiene el mismo peso que aceptar y no te impide usar la web.
                 </p>
                 <p>
-                    Puedes cambiar o retirar tu decisión cuando quieras. Al retirarla dejamos de medir y se borran las cookies de Google. Volvemos a
+                    Puedes cambiar o retirar tu decisión cuando quieras. Al retirarla dejamos de medir (o de contar conversiones) y se borran las cookies de Google que hubiéramos instalado. Volvemos a
                     preguntarte pasados 12 meses.
                 </p>
                 <p>
                     <button type="button" class="sx-btn sx-btn--small sx-btn--outline" data-cookies="configurar-politica" @click="configurarCookies">
                         Configurar cookies
                     </button>
-                    <span v-if="estadoCookies.decision" class="cookies-estado" role="status">
-                        Tu decisión actual: <strong>{{ estadoCookies.decision === 'aceptado' ? 'has aceptado las cookies de análisis' : 'has rechazado las cookies de análisis' }}</strong>.
+                    <span v-if="decisionActual" class="cookies-estado" role="status">
+                        Tu decisión actual: <strong>{{ decisionActual }}</strong>.
                     </span>
                 </p>
             </template>

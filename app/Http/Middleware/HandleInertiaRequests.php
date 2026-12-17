@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\ContactMessage;
 use App\Models\News;
+use App\Support\GoogleAds;
 use App\Support\GoogleAnalytics;
 use App\Support\Leads;
 use App\Support\Seo;
@@ -90,6 +91,7 @@ class HandleInertiaRequests extends Middleware
             // ID de Google Analytics 4 (G-…) o null. Con ID, la web muestra el banner de cookies y solo carga
             // gtag.js si el visitante acepta. No es un secreto: va a la vista de todos en el código de la página.
             'google_analytics' => GoogleAnalytics::id(),
+            'google_ads'       => GoogleAds::id() === null ? null : ['id' => GoogleAds::id(), 'conversiones' => GoogleAds::conversiones()],
         ];
     }
 
